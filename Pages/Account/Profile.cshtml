@@ -167,4 +167,163 @@
 					</ul>
 				</section>
 			</div>
+
+			<dialog class="profile-dialog" data-profile-dialog aria-labelledby="profile-editor-title">
+				<div class="profile-dialog__scroll">
+					<header class="profile-dialog__header">
+						<div>
+							<p class="profile-eyebrow" data-i18n="profile.editor_eyebrow">Tài khoản của bạn</p>
+							<h2 id="profile-editor-title" data-i18n="profile.editor_title">Chỉnh sửa hồ sơ</h2>
+						</div>
+						<button class="profile-icon-button" type="button" data-profile-close aria-label="Đóng" data-i18n-aria-label="profile.modal_close">
+							<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+						</button>
+					</header>
+
+					<form class="profile-editor-form" data-profile-form>
+						<section class="profile-editor-section" aria-labelledby="profile-editor-details-title">
+							<h3 id="profile-editor-details-title" data-i18n="profile.editor_details">Thông tin cá nhân</h3>
+							<div class="profile-editor-grid">
+								<label class="profile-editor-field">
+									<span data-i18n="profile.edit_display_name">Tên hiển thị</span>
+									<input name="displayName" type="text" maxlength="80" required autocomplete="name" data-edit-display-name />
+								</label>
+								<label class="profile-editor-field">
+									<span data-i18n="profile.edit_username">Tên đăng nhập</span>
+									<input name="username" type="text" minlength="3" maxlength="30" required autocomplete="username" autocapitalize="none" spellcheck="false" data-edit-username />
+									<small data-username-status aria-live="polite" data-i18n="profile.username_hint">3–30 ký tự: chữ thường, số, dấu chấm hoặc gạch dưới.</small>
+								</label>
+								<label class="profile-editor-field profile-editor-field--wide">
+									<span data-i18n="profile.edit_bio">Giới thiệu</span>
+									<textarea name="bio" maxlength="160" rows="3" data-edit-bio></textarea>
+								</label>
+							</div>
+
+							<div class="profile-editor-avatar-row">
+								<div class="profile-editor-avatar" data-editor-avatar aria-hidden="true">--</div>
+								<div class="profile-editor-avatar-actions">
+									<label class="profile-editor-field">
+										<span data-i18n="profile.edit_avatar">Ảnh đại diện</span>
+										<input type="file" accept="image/png,image/jpeg,image/webp" data-avatar-file />
+									</label>
+									<button class="profile-button profile-button--quiet" type="button" data-remove-avatar data-i18n="profile.remove_avatar">Xóa ảnh đại diện</button>
+									<small data-i18n="profile.avatar_limits">PNG, JPEG hoặc WebP, tối đa 2 MB.</small>
+								</div>
+							</div>
+						</section>
+
+						<section class="profile-editor-section" aria-labelledby="profile-editor-preferences-title">
+							<h3 id="profile-editor-preferences-title" data-i18n="profile.editor_preferences">Cài đặt học tập</h3>
+							<div class="profile-editor-grid">
+								<label class="profile-editor-field">
+									<span data-i18n="profile.edit_learning_reason">Mục tiêu học tập</span>
+									<select name="learningReason" data-edit-learning-reason>
+										<option value="" data-i18n="profile.reason_none">Chưa chọn</option>
+										<option value="travel" data-i18n="profile.reason_travel">Du lịch</option>
+										<option value="work" data-i18n="profile.reason_work">Công việc</option>
+										<option value="school" data-i18n="profile.reason_school">Học tập</option>
+										<option value="exam" data-i18n="profile.reason_exam">Luyện thi</option>
+										<option value="fun" data-i18n="profile.reason_fun">Giải trí</option>
+										<option value="other" data-i18n="profile.reason_other">Khác</option>
+									</select>
+								</label>
+								<label class="profile-editor-field">
+									<span data-i18n="profile.edit_daily_goal">Mục tiêu XP mỗi ngày</span>
+									<select name="dailyGoalXp" data-edit-daily-goal>
+										<option value="10">10 XP</option>
+										<option value="20">20 XP</option>
+										<option value="30">30 XP</option>
+										<option value="50">50 XP</option>
+									</select>
+								</label>
+								<label class="profile-editor-field">
+									<span data-i18n="profile.edit_language">Ngôn ngữ</span>
+									<select name="uiLocale" data-edit-locale>
+										<option value="vi">Tiếng Việt</option>
+										<option value="en">English</option>
+									</select>
+								</label>
+								<label class="profile-editor-field">
+									<span data-i18n="profile.edit_timezone">Múi giờ (IANA)</span>
+									<input name="timezone" type="text" maxlength="64" required autocomplete="off" data-edit-timezone />
+								</label>
+								<label class="profile-editor-field">
+									<span data-i18n="profile.edit_theme">Giao diện</span>
+									<select name="theme" data-edit-theme>
+										<option value="light" data-i18n="profile.theme_light">Sáng</option>
+										<option value="dark" data-i18n="profile.theme_dark">Tối</option>
+										<option value="system" data-i18n="profile.theme_system">Theo hệ thống</option>
+									</select>
+								</label>
+								<label class="profile-editor-field">
+									<span data-i18n="profile.edit_visibility">Hiển thị hồ sơ</span>
+									<select name="profileVisibility" data-edit-visibility>
+										<option value="private" data-i18n="profile.visibility_private">Riêng tư</option>
+										<option value="public" data-i18n="profile.visibility_public">Công khai</option>
+									</select>
+								</label>
+								<label class="profile-editor-field profile-editor-field--check">
+									<input name="soundEnabled" type="checkbox" data-edit-sound />
+									<span data-i18n="profile.edit_sound">Âm thanh trong ứng dụng</span>
+								</label>
+								<label class="profile-editor-field profile-editor-field--check">
+									<input name="reminderEnabled" type="checkbox" data-edit-reminder />
+									<span data-i18n="profile.edit_reminder">Nhắc học mỗi ngày</span>
+								</label>
+								<label class="profile-editor-field" data-reminder-time-field>
+									<span data-i18n="profile.edit_reminder_time">Giờ nhắc học</span>
+									<input name="reminderTime" type="time" data-edit-reminder-time />
+								</label>
+							</div>
+						</section>
+
+						<div class="profile-dialog__actions">
+							<button class="profile-button profile-button--quiet" type="button" data-profile-close data-i18n="profile.cancel">Hủy</button>
+							<button class="profile-button profile-button--primary" type="submit" data-profile-save data-i18n="profile.save_changes">Lưu thay đổi</button>
+						</div>
+					</form>
+
+					<section class="profile-editor-section profile-security-section" aria-labelledby="profile-security-title">
+						<h3 id="profile-security-title" data-i18n="profile.security_title">Bảo mật tài khoản</h3>
+						<form class="profile-editor-form" data-password-form>
+							<div class="profile-editor-grid">
+								<label class="profile-editor-field">
+									<span data-i18n="profile.new_password">Mật khẩu mới</span>
+									<input name="newPassword" type="password" minlength="8" autocomplete="new-password" required data-new-password />
+								</label>
+								<label class="profile-editor-field">
+									<span data-i18n="profile.confirm_password">Xác nhận mật khẩu</span>
+									<input name="confirmPassword" type="password" minlength="8" autocomplete="new-password" required data-confirm-password />
+								</label>
+							</div>
+							<div class="profile-dialog__actions">
+								<button class="profile-button profile-button--quiet" type="reset" data-i18n="profile.clear">Xóa nội dung</button>
+								<button class="profile-button profile-button--primary" type="submit" data-password-save data-i18n="profile.change_password">Đổi mật khẩu</button>
+							</div>
+						</form>
+						<div class="profile-editor-section profile-key-section">
+							<h3 data-i18n="profile.gemini_key_title">Gemini API key</h3>
+							<p data-i18n="profile.gemini_key_note">Key chỉ được lưu trong trình duyệt này và không gửi lên máy chủ Wordfox.</p>
+							<div class="profile-editor-grid profile-key-controls">
+								<label class="profile-editor-field profile-editor-field--wide">
+									<span data-i18n="profile.gemini_key_label">API key cá nhân</span>
+									<input type="password" autocomplete="off" spellcheck="false" data-gemini-key />
+								</label>
+								<div class="profile-key-actions">
+									<button class="profile-button profile-button--primary" type="button" data-save-gemini-key data-i18n="profile.save">Lưu</button>
+									<button class="profile-button profile-button--quiet" type="button" data-delete-gemini-key data-i18n="profile.delete_key">Xóa key</button>
+								</div>
+							</div>
+							<p class="profile-key-status" data-gemini-key-status role="status" aria-live="polite"></p>
+						</div>
+						<div class="profile-deactivate-row">
+							<div>
+								<h3 data-i18n="profile.deactivate_title">Vô hiệu hóa tài khoản</h3>
+								<p data-i18n="profile.deactivate_note">Hồ sơ sẽ chuyển sang riêng tư và bạn sẽ bị đăng xuất.</p>
+							</div>
+							<button class="profile-button profile-button--danger" type="button" data-deactivate-account data-i18n="profile.deactivate_action">Vô hiệu hóa</button>
+						</div>
+					</section>
+				</div>
+			</dialog>
 		</main>

@@ -845,3 +845,303 @@ html body .profile-activity-icon--orange { background: var(--surface-orange); }
         text-align: left;
     }
 }
+
+.profile-dialog {
+    width: min(820px, calc(100vw - 32px));
+    max-width: none;
+    max-height: min(90dvh, 920px);
+    padding: 0;
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    color: var(--text-primary);
+    background: var(--bg-card);
+    box-shadow: var(--shadow-md);
+}
+
+.profile-dialog::backdrop {
+    background: rgb(15 23 42 / 58%);
+    backdrop-filter: blur(2px);
+}
+
+.profile-dialog__scroll {
+    max-height: min(90dvh, 920px);
+    overflow-y: auto;
+    padding: 24px;
+}
+
+.profile-dialog__header,
+.profile-dialog__actions,
+.profile-editor-avatar-row,
+.profile-deactivate-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.profile-dialog__header {
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.profile-dialog__header h2 {
+    margin: 0;
+    font-size: 1.35rem;
+}
+
+.profile-icon-button {
+    display: grid;
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+    place-items: center;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    color: var(--text-primary);
+    background: var(--bg-card);
+    cursor: pointer;
+}
+
+.profile-icon-button svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+}
+
+.profile-editor-section {
+    padding: 22px 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.profile-editor-section h3,
+.profile-deactivate-row h3 {
+    margin: 0 0 14px;
+    color: var(--text-primary);
+    font-size: 1rem;
+}
+
+.profile-editor-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.profile-editor-field {
+    display: grid;
+    min-width: 0;
+    gap: 7px;
+    color: var(--text-primary);
+    font-size: 0.88rem;
+    font-weight: 700;
+}
+
+.profile-editor-field input:not([type="checkbox"]),
+.profile-editor-field select,
+.profile-editor-field textarea {
+    width: 100%;
+    min-height: 42px;
+    padding: 9px 11px;
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    color: var(--text-primary);
+    background: var(--bg-main);
+    font: inherit;
+    font-weight: 500;
+}
+
+.profile-editor-field textarea {
+    min-height: 88px;
+    resize: vertical;
+}
+
+.profile-editor-field input:focus-visible,
+.profile-editor-field select:focus-visible,
+.profile-editor-field textarea:focus-visible,
+.profile-icon-button:focus-visible,
+.profile-button:focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+.profile-editor-field small,
+.profile-key-section > p,
+.profile-deactivate-row p {
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+    font-weight: 500;
+    line-height: 1.5;
+}
+
+.profile-editor-field--wide {
+    grid-column: 1 / -1;
+}
+
+.profile-editor-field--check {
+    display: flex;
+    align-items: center;
+    align-self: end;
+    min-height: 42px;
+    gap: 10px;
+}
+
+.profile-editor-field--check input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--color-primary);
+}
+
+.profile-editor-avatar-row {
+    justify-content: flex-start;
+    margin-top: 18px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border-color);
+}
+
+.profile-editor-avatar {
+    display: grid;
+    width: 72px;
+    height: 72px;
+    flex: 0 0 72px;
+    place-items: center;
+    overflow: hidden;
+    border-radius: 50%;
+    color: var(--text-on-primary);
+    background: var(--color-primary);
+    font-weight: 800;
+}
+
+.profile-editor-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.profile-editor-avatar-actions {
+    display: grid;
+    justify-items: start;
+    gap: 8px;
+}
+
+.profile-editor-avatar-actions .profile-editor-field {
+    gap: 5px;
+}
+
+.profile-editor-avatar-actions input[type="file"] {
+    max-width: 100%;
+    font-size: 0.82rem;
+}
+
+.profile-button {
+    display: inline-flex;
+    min-height: 40px;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 14px;
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    color: var(--text-primary);
+    background: var(--bg-card);
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.88rem;
+    font-weight: 700;
+}
+
+.profile-button:disabled {
+    cursor: wait;
+    opacity: 0.65;
+}
+
+.profile-button--primary {
+    border-color: var(--color-primary);
+    color: var(--text-on-primary);
+    background: var(--color-primary);
+}
+
+.profile-button--quiet:hover,
+.profile-icon-button:hover {
+    background: var(--bg-soft);
+}
+
+.profile-button--danger {
+    border-color: var(--status-error, #b42318);
+    color: var(--status-error, #b42318);
+}
+
+.profile-dialog__actions {
+    justify-content: flex-end;
+    padding-top: 18px;
+}
+
+.profile-security-section {
+    border-bottom: 0;
+}
+
+.profile-key-section {
+    padding: 20px 0 0;
+    border-bottom: 0;
+}
+
+.profile-key-section h3 {
+    margin-bottom: 4px;
+}
+
+.profile-key-section > p {
+    margin: 0 0 14px;
+}
+
+.profile-key-controls {
+    align-items: end;
+}
+
+.profile-key-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.profile-key-status {
+    min-height: 1.2em;
+    margin: 8px 0 0;
+    color: var(--text-secondary);
+    font-size: 0.82rem;
+}
+
+.profile-deactivate-row {
+    margin-top: 20px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border-color);
+}
+
+.profile-deactivate-row h3,
+.profile-deactivate-row p {
+    margin: 0;
+}
+
+@media (max-width: 600px) {
+    .profile-dialog {
+        width: calc(100vw - 20px);
+        max-height: 94dvh;
+    }
+
+    .profile-dialog__scroll {
+        max-height: 94dvh;
+        padding: 18px;
+    }
+
+    .profile-editor-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .profile-editor-field--wide {
+        grid-column: auto;
+    }
+
+    .profile-deactivate-row {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
