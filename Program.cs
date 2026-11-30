@@ -62,6 +62,8 @@ else
 builder.Services.AddScoped<IUserProfileInitializer, UserProfileInitializer>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddHttpClient<IAuthService, AuthService>();
+builder.Services.AddHttpClient<IAvatarStorage, SupabaseAvatarStorage>(client => client.Timeout = TimeSpan.FromSeconds(30));
+builder.Services.AddScoped<IMyProfileService, MyProfileService>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<ILessonService, LessonService>();
 builder.Services.AddSingleton<ILessonLookup, FileLessonLookup>();
@@ -69,6 +71,7 @@ builder.Services.AddScoped<IProgressService, ProgressService>();
 builder.Services.AddScoped<ILessonAccessService, LessonAccessService>();
 builder.Services.AddScoped<ILearningPathService, LearningPathService>();
 builder.Services.AddScoped<ILearningResultService, LearningResultService>();
+builder.Services.AddScoped<IRankingService, RankingService>();
 
 // CORS chỉ dùng khi dev: frontend chạy ở origin khác (Live Server, Vite) gọi /api/*.
 // Production phục vụ trang và API cùng origin nên không bật. Danh sách origin: Cors:DevOrigins.
@@ -185,6 +188,7 @@ app.MapAuthEndpoints();
 app.MapProgressEndpoints();
 app.MapLessonEndpoints();
 app.MapLearningPathEndpoints();
+app.MapRankingEndpoints();
 app.MapHealthEndpoints();
 
 // robots.txt và sitemap.xml luôn phản ánh host hiện tại, không bị khóa vào hostname môi trường deploy.
