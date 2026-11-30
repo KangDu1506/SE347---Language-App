@@ -151,7 +151,7 @@ namespace SE347.Tests
 
             Assert.Equal(100, result!.Attempt.Score);
             Assert.Equal(20, result.Attempt.XpAwarded);
-            // Đọc lại lịch sử từ DB: không báo "vừa hoàn thành" dù lần nộp đó đã được cộng XP (ProgressService.GetLatestQuizAttemptAsync)
+            // Đọc lại từ DB luôn trả false, kể cả lần nộp đã cộng XP, để trang Kết quả không hiện lại badge "vừa hoàn thành"
             Assert.False(result.Attempt.LessonCompletedNow);
             Assert.Equal(lessonId, result.Attempt.Progress.LessonId);
             Assert.Equal(["q1", "q2"], result.Questions.Select(q => q.QuestionId));
