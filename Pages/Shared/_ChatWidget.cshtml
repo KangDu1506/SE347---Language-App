@@ -15,13 +15,68 @@
                  role="dialog"
                  aria-modal="true"
                  aria-label="Chatbot">
-            <button class="chat-widget__close"
-                    type="button"
-                    aria-label="Đóng hộp thoại chatbot">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="m6 6 12 12M18 6 6 18" />
-                </svg>
-            </button>
+            <header class="chat-widget__header">
+                <h2>Chat bot</h2>
+                <div class="chat-widget__actions">
+                    <button class="chat-widget__settings-trigger"
+                            type="button"
+                            aria-label="Mở cài đặt chatbot"
+                            aria-controls="chat-widget-settings"
+                            aria-expanded="false">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z" />
+                            <path d="m19.4 15 .1.1a1.8 1.8 0 1 1-2.5 2.5l-.1-.1a1.8 1.8 0 0 0-3 .9v.2a1.8 1.8 0 1 1-3.6 0v-.2a1.8 1.8 0 0 0-3-.9l-.1.1a1.8 1.8 0 1 1-2.5-2.5l.1-.1a1.8 1.8 0 0 0-.9-3h-.2a1.8 1.8 0 1 1 0-3.6h.2a1.8 1.8 0 0 0 .9-3l-.1-.1a1.8 1.8 0 1 1 2.5-2.5l.1.1a1.8 1.8 0 0 0 3-.9v-.2a1.8 1.8 0 1 1 3.6 0v.2a1.8 1.8 0 0 0 3 .9l.1-.1a1.8 1.8 0 1 1 2.5 2.5l-.1.1a1.8 1.8 0 0 0 .9 3h.2a1.8 1.8 0 1 1 0 3.6h-.2a1.8 1.8 0 0 0-.9 3Z" />
+                        </svg>
+                    </button>
+                    <button class="chat-widget__close"
+                            type="button"
+                            aria-label="Đóng hộp thoại chatbot">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="m6 6 12 12M18 6 6 18" />
+                        </svg>
+                    </button>
+                </div>
+            </header>
+            <div class="chat-widget__body"></div>
+        </section>
+        <section class="chat-widget__settings"
+                 id="chat-widget-settings"
+                 role="dialog"
+                 aria-modal="true"
+                 aria-label="Chat bot setup (cài đặt chat bot)"
+                 hidden>
+            <header class="chat-widget__header">
+                <h2>Chat bot setup (cài đặt chat bot)</h2>
+                <button class="chat-widget__settings-close"
+                        type="button"
+                        aria-label="Đóng cài đặt chatbot">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="m6 6 12 12M18 6 6 18" />
+                    </svg>
+                </button>
+            </header>
+            <form class="chat-widget__setup-form">
+                <label for="chat-widget-api-key">API key</label>
+                <div class="chat-widget__key-row">
+                    <input id="chat-widget-api-key"
+                           name="apiKey"
+                           type="password"
+                           autocomplete="off"
+                           spellcheck="false"
+                           required>
+                    <button class="chat-widget__confirm" type="submit">Confirm</button>
+                </div>
+            </form>
+            <p class="chat-widget__status" role="status" aria-live="polite"></p>
+            <div class="chat-widget__model-picker" hidden>
+                <label for="chat-widget-model-search">Tìm kiếm model</label>
+                <input id="chat-widget-model-search"
+                       class="chat-widget__model-search"
+                       type="search"
+                       autocomplete="off">
+                <label for="chat-widget-model">Model khả dụng</label>
+                <select id="chat-widget-model" size="6"></select>
+            </div>
         </section>
     </div>
 </div>
