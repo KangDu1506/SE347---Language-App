@@ -49,10 +49,25 @@ document.addEventListener('DOMContentLoaded', async () => {
     const achievementsCountEl = page.querySelector('#profile-achievements-count');
     const achievementsListEl = page.querySelector('#profile-achievements-list');
     const editButtonEl = page.querySelector('.profile-edit-button');
-
-    editButtonEl?.addEventListener('click', () => {
-        window.AppToast?.info(t('profile.edit_unavailable', 'Tính năng chỉnh sửa hồ sơ đang được hoàn thiện.'));
-    });
+    const editorDialogEl = page.querySelector('[data-profile-dialog]');
+    const profileFormEl = page.querySelector('[data-profile-form]');
+    const usernameInputEl = page.querySelector('[data-edit-username]');
+    const usernameStatusEl = page.querySelector('[data-username-status]');
+    const avatarFileInputEl = page.querySelector('[data-avatar-file]');
+    const editorAvatarEl = page.querySelector('[data-editor-avatar]');
+    const profileSaveButtonEl = page.querySelector('[data-profile-save]');
+    const reminderInputEl = page.querySelector('[data-edit-reminder]');
+    const reminderTimeInputEl = page.querySelector('[data-edit-reminder-time]');
+    const passwordFormEl = page.querySelector('[data-password-form]');
+    const passwordSaveButtonEl = page.querySelector('[data-password-save]');
+    const geminiKeyInputEl = page.querySelector('[data-gemini-key]');
+    const geminiKeyStatusEl = page.querySelector('[data-gemini-key-status]');
+    const GEMINI_KEY_STORAGE = 'wordfox.geminiApiKey';
+    let usernameCheckTimer = 0;
+    let usernameCheckRequest = 0;
+    let avatarPreviewUrl = null;
+    let removeAvatarRequested = false;
+    let isSavingProfile = false;
 
     let loadedState = null;
     let isLoading = false;
@@ -98,6 +113,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     function renderProfile() {
         if (!loadedState) return;
         const { profile, authUser, userEmail, overview, lessons, profileError, progressError } = loadedState;
+        if (editButtonEl) editButtonEl.disabled = !profile || profile.status !== 'active';
         const email = profile?.email || userEmail || '';
         const meta = authUser?.user_metadata || {};
         const fallbackName = meta.display_name || meta.full_name || meta.fullName || meta.username || (email ? email.split('@')[0] : '');
@@ -519,6 +535,10 @@ document.addEventListener('DOMContentLoaded', async () => {
                 progressError
             };
 
+            if (profile) {
+                window.AppI18n?.setLanguage(profile.uiLocale || 'vi');
+                window.AppI18n?.setTheme(profile.setting?.theme || 'light');
+            }
             await window.AppI18n?.ready;
             renderProfile();
         } finally {
@@ -526,6 +546,336 @@ document.addEventListener('DOMContentLoaded', async () => {
             if (retryBtnEl) retryBtnEl.disabled = false;
         }
     }
+
+    function setUsernameStatus(key, fallback, state) {
+        if (!usernameStatusEl) return;
+        usernameStatusEl.removeAttribute('data-i18n');
+        usernameStatusEl.dataset.state = state;
+        usernameStatusEl.textContent = t(key, fallback);
+    }
+
+    function syncReminderControls() {
+        if (!reminderInputEl || !reminderTimeInputEl) return;
+        reminderTimeInputEl.disabled = !reminderInputEl.checked;
+        reminderTimeInputEl.required = reminderInputEl.checked;
+    }
+
+    function renderEditorAvatar(profile = loadedState?.profile) {
+        if (!editorAvatarEl) return;
+        const email = profile?.email || loadedState?.userEmail || '';
+        const displayName = profile?.displayName || profile?.username || '';
+        window.AppUserBadge?.renderAvatar(editorAvatarEl, {
+            displayName,
+            username: profile?.username || '',
+            email,
+            avatarPath: profile?.avatarPath,
+            imgClass: 'profile-editor-avatar__img',
+            alt: displayName,
+            supabaseUrl
+        });
+        if (!window.AppUserBadge) {
+            editorAvatarEl.textContent = String(displayName || profile?.username || 'U').slice(0, 2).toUpperCase();
+        }
+    }
+
+    function hasLocalGeminiKey() {
+        try {
+            return Boolean(localStorage.getItem(GEMINI_KEY_STORAGE));
+        } catch {
+            return false;
+        }
+    }
+
+    function setGeminiKeyStatus(key, fallback) {
+        if (geminiKeyStatusEl) geminiKeyStatusEl.textContent = t(key, fallback);
+    }
+
+    function openProfileEditor() {
+        const profile = loadedState?.profile;
+        if (!profile || profile.status !== 'active') {
+            window.AppToast?.warning(t('profile.account_not_editable', 'Tài khoản hiện không thể chỉnh sửa.'));
+            return;
+        }
+
+        profileFormEl?.reset();
+        profileFormEl.querySelector('[data-edit-display-name]').value = profile.displayName || '';
+        usernameInputEl.value = profile.username || '';
+        profileFormEl.querySelector('[data-edit-bio]').value = profile.bio || '';
+        profileFormEl.querySelector('[data-edit-learning-reason]').value = profile.learningProfile?.learningReason || '';
+        profileFormEl.querySelector('[data-edit-daily-goal]').value = String(profile.setting?.dailyGoalXp ?? 20);
+        profileFormEl.querySelector('[data-edit-locale]').value = profile.uiLocale || 'vi';
+        profileFormEl.querySelector('[data-edit-timezone]').value = profile.timezone || 'Asia/Ho_Chi_Minh';
+        profileFormEl.querySelector('[data-edit-theme]').value = profile.setting?.theme || 'light';
+        profileFormEl.querySelector('[data-edit-visibility]').value = profile.profileVisibility || 'private';
+        profileFormEl.querySelector('[data-edit-sound]').checked = profile.setting?.soundEnabled ?? true;
+        reminderInputEl.checked = profile.setting?.reminderEnabled ?? false;
+        reminderTimeInputEl.value = String(profile.setting?.reminderTime || '').slice(0, 5);
+        syncReminderControls();
+
+        usernameInputEl.setCustomValidity('');
+        setUsernameStatus('profile.username_hint', '3–30 ký tự: chữ thường, số, dấu chấm hoặc gạch dưới.', 'hint');
+        removeAvatarRequested = false;
+        avatarFileInputEl.value = '';
+        const removeAvatarButton = page.querySelector('[data-remove-avatar]');
+        if (removeAvatarButton) removeAvatarButton.disabled = !profile.avatarPath;
+        renderEditorAvatar(profile);
+
+        if (geminiKeyInputEl) geminiKeyInputEl.value = '';
+        setGeminiKeyStatus(
+            hasLocalGeminiKey() ? 'profile.gemini_key_saved' : 'profile.gemini_key_empty',
+            hasLocalGeminiKey() ? 'Đã lưu key trên trình duyệt này.' : 'Chưa lưu key trên trình duyệt này.'
+        );
+        editorDialogEl?.showModal();
+    }
+
+    async function checkUsernameAvailability() {
+        if (!usernameInputEl || !loadedState?.profile) return false;
+        const normalized = usernameInputEl.value.trim().toLowerCase();
+        const currentUsername = loadedState.profile.username?.toLowerCase();
+        const requestId = ++usernameCheckRequest;
+
+        if (normalized === currentUsername) {
+            usernameInputEl.setCustomValidity('');
+            setUsernameStatus('profile.username_unchanged', 'Đang dùng tên đăng nhập này.', 'hint');
+            return true;
+        }
+
+        if (!/^[a-z0-9][a-z0-9._]{1,28}[a-z0-9]$/.test(normalized) || /[._]{2}/.test(normalized)) {
+            const message = t('profile.username_invalid', 'Tên đăng nhập không hợp lệ.');
+            usernameInputEl.setCustomValidity(message);
+            setUsernameStatus('profile.username_invalid', message, 'error');
+            return false;
+        }
+
+        setUsernameStatus('profile.username_checking', 'Đang kiểm tra tên đăng nhập…', 'checking');
+        try {
+            const result = await window.AppApi.get(`/api/users/username-available?username=${encodeURIComponent(normalized)}`);
+            if (requestId !== usernameCheckRequest || normalized !== usernameInputEl.value.trim().toLowerCase()) return false;
+            if (!result?.available) {
+                const message = t('profile.username_taken', 'Tên đăng nhập đã được sử dụng hoặc không hợp lệ.');
+                usernameInputEl.setCustomValidity(message);
+                setUsernameStatus('profile.username_taken', message, 'error');
+                return false;
+            }
+
+            usernameInputEl.setCustomValidity('');
+            setUsernameStatus('profile.username_available', 'Tên đăng nhập khả dụng.', 'success');
+            return true;
+        } catch {
+            if (requestId === usernameCheckRequest) {
+                const message = t('profile.username_check_failed', 'Không kiểm tra được tên đăng nhập lúc này.');
+                usernameInputEl.setCustomValidity(message);
+                setUsernameStatus('profile.username_check_failed', message, 'error');
+            }
+            return false;
+        }
+    }
+
+    function applyProfileUpdate(profile) {
+        if (!profile || !loadedState) return;
+        loadedState.profile = profile;
+        if (profile.uiLocale) window.AppI18n?.setLanguage(profile.uiLocale);
+        if (profile.setting?.theme) window.AppI18n?.setTheme(profile.setting.theme);
+        renderProfile();
+        renderEditorAvatar(profile);
+        window.AppUserBadge?.syncProfile(profile, loadedState.authUser);
+        window.dispatchEvent(new CustomEvent('app:profileupdated', { detail: { profile } }));
+    }
+
+    editButtonEl?.addEventListener('click', openProfileEditor);
+    window.addEventListener('app:profileupdated', event => {
+        const profile = event.detail?.profile;
+        if (profile && loadedState && profile !== loadedState.profile) applyProfileUpdate(profile);
+    });
+    reminderInputEl?.addEventListener('change', syncReminderControls);
+    usernameInputEl?.addEventListener('input', () => {
+        window.clearTimeout(usernameCheckTimer);
+        usernameCheckRequest++;
+        usernameInputEl.setCustomValidity('');
+        usernameCheckTimer = window.setTimeout(checkUsernameAvailability, 350);
+    });
+
+    avatarFileInputEl?.addEventListener('change', () => {
+        const file = avatarFileInputEl.files?.[0];
+        if (!file) return;
+        const acceptedTypes = ['image/png', 'image/jpeg', 'image/webp'];
+        if (!acceptedTypes.includes(file.type) || file.size > 2 * 1024 * 1024) {
+            avatarFileInputEl.value = '';
+            window.AppToast?.warning(t('profile.avatar_limits', 'Chỉ nhận PNG, JPEG hoặc WebP, tối đa 2 MB.'));
+            return;
+        }
+
+        removeAvatarRequested = false;
+        const removeAvatarButton = page.querySelector('[data-remove-avatar]');
+        if (removeAvatarButton) removeAvatarButton.disabled = false;
+        if (avatarPreviewUrl) URL.revokeObjectURL(avatarPreviewUrl);
+        avatarPreviewUrl = URL.createObjectURL(file);
+        const image = document.createElement('img');
+        image.src = avatarPreviewUrl;
+        image.alt = '';
+        editorAvatarEl?.replaceChildren(image);
+    });
+
+    page.querySelector('[data-remove-avatar]')?.addEventListener('click', () => {
+        removeAvatarRequested = true;
+        avatarFileInputEl.value = '';
+        renderEditorAvatar({ ...loadedState?.profile, avatarPath: null });
+    });
+
+    profileFormEl?.addEventListener('submit', async event => {
+        event.preventDefault();
+        if (isSavingProfile || !loadedState?.profile) return;
+
+        window.clearTimeout(usernameCheckTimer);
+        usernameInputEl.setCustomValidity('');
+        syncReminderControls();
+        if (!profileFormEl.reportValidity()) return;
+        if (!(await checkUsernameAvailability())) {
+            usernameInputEl.reportValidity();
+            return;
+        }
+
+        const body = {
+            displayName: profileFormEl.querySelector('[data-edit-display-name]').value.trim(),
+            username: usernameInputEl.value.trim().toLowerCase(),
+            bio: profileFormEl.querySelector('[data-edit-bio]').value.trim() || null,
+            learningReason: profileFormEl.querySelector('[data-edit-learning-reason]').value || null,
+            dailyGoalXp: Number(profileFormEl.querySelector('[data-edit-daily-goal]').value),
+            uiLocale: profileFormEl.querySelector('[data-edit-locale]').value,
+            timezone: profileFormEl.querySelector('[data-edit-timezone]').value.trim(),
+            theme: profileFormEl.querySelector('[data-edit-theme]').value,
+            profileVisibility: profileFormEl.querySelector('[data-edit-visibility]').value,
+            soundEnabled: profileFormEl.querySelector('[data-edit-sound]').checked,
+            reminderEnabled: reminderInputEl.checked,
+            reminderTime: reminderTimeInputEl.value || null
+        };
+
+        isSavingProfile = true;
+        profileSaveButtonEl.disabled = true;
+        try {
+            let updatedProfile = await window.AppApi.patch('/api/users/me', body);
+            applyProfileUpdate(updatedProfile);
+
+            const file = avatarFileInputEl.files?.[0];
+            if (file) {
+                const formData = new FormData();
+                formData.append('file', file);
+                updatedProfile = await window.AppApi.post('/api/users/me/avatar', formData);
+                avatarFileInputEl.value = '';
+                removeAvatarRequested = false;
+                applyProfileUpdate(updatedProfile);
+            } else if (removeAvatarRequested && loadedState.profile.avatarPath) {
+                updatedProfile = await window.AppApi.delete('/api/users/me/avatar');
+                removeAvatarRequested = false;
+                applyProfileUpdate(updatedProfile);
+            }
+
+            editorDialogEl.close();
+            window.AppToast?.success(t('profile.account_update_saved', 'Đã lưu thay đổi hồ sơ.'));
+        } catch (error) {
+            if (error.body?.field === 'username') {
+                usernameInputEl.setCustomValidity(error.message || t('profile.username_taken', 'Tên đăng nhập đã được sử dụng hoặc không hợp lệ.'));
+                setUsernameStatus('profile.username_taken', error.message, 'error');
+                usernameInputEl.reportValidity();
+            } else {
+                const fallback = error.body?.field === 'file'
+                    ? t('profile.avatar_update_failed', 'Không cập nhật được ảnh đại diện.')
+                    : t('profile.account_update_failed', 'Không lưu được thay đổi. Vui lòng thử lại.');
+                window.AppToast?.error(error.message || fallback);
+            }
+        } finally {
+            isSavingProfile = false;
+            profileSaveButtonEl.disabled = false;
+        }
+    });
+
+    page.querySelectorAll('[data-profile-close]').forEach(button => {
+        button.addEventListener('click', () => editorDialogEl?.close());
+    });
+    editorDialogEl?.addEventListener('click', event => {
+        if (event.target === editorDialogEl) editorDialogEl.close();
+    });
+    editorDialogEl?.addEventListener('close', () => {
+        window.clearTimeout(usernameCheckTimer);
+        if (avatarPreviewUrl) URL.revokeObjectURL(avatarPreviewUrl);
+        avatarPreviewUrl = null;
+        if (avatarFileInputEl) avatarFileInputEl.value = '';
+        editButtonEl?.focus({ preventScroll: true });
+    });
+
+    passwordFormEl?.querySelectorAll('[data-new-password], [data-confirm-password]').forEach(input => {
+        input.addEventListener('input', () => {
+            passwordFormEl.querySelector('[data-confirm-password]').setCustomValidity('');
+        });
+    });
+
+    passwordFormEl?.addEventListener('submit', async event => {
+        event.preventDefault();
+        if (!passwordFormEl.reportValidity()) return;
+        const password = passwordFormEl.querySelector('[data-new-password]').value;
+        const confirmation = passwordFormEl.querySelector('[data-confirm-password]');
+        confirmation.setCustomValidity(password === confirmation.value ? '' : t('profile.password_mismatch', 'Mật khẩu xác nhận chưa khớp.'));
+        if (!passwordFormEl.reportValidity()) return;
+        if (!window.sb?.auth?.updateUser) {
+            window.AppToast?.error(t('profile.password_unavailable', 'Không thể kết nối dịch vụ xác thực.'));
+            return;
+        }
+
+        passwordSaveButtonEl.disabled = true;
+        try {
+            const { error } = await window.sb.auth.updateUser({ password });
+            if (error) throw error;
+            passwordFormEl.reset();
+            window.AppToast?.success(t('profile.password_changed', 'Đã đổi mật khẩu.'));
+        } catch (error) {
+            window.AppToast?.error(error.message || t('profile.password_failed', 'Không đổi được mật khẩu. Vui lòng thử lại.'));
+        } finally {
+            passwordSaveButtonEl.disabled = false;
+        }
+    });
+
+    page.querySelector('[data-save-gemini-key]')?.addEventListener('click', () => {
+        const key = geminiKeyInputEl?.value.trim();
+        if (!key) {
+            window.AppToast?.warning(t('profile.gemini_key_required', 'Nhập API key trước khi lưu.'));
+            geminiKeyInputEl?.focus();
+            return;
+        }
+        try {
+            localStorage.setItem(GEMINI_KEY_STORAGE, key);
+            geminiKeyInputEl.value = '';
+            setGeminiKeyStatus('profile.gemini_key_saved', 'Đã lưu key trên trình duyệt này.');
+            window.AppToast?.success(t('profile.gemini_key_saved', 'Đã lưu key trên trình duyệt này.'));
+        } catch {
+            window.AppToast?.error(t('profile.gemini_key_storage_failed', 'Trình duyệt không cho phép lưu key.'));
+        }
+    });
+
+    page.querySelector('[data-delete-gemini-key]')?.addEventListener('click', () => {
+        try {
+            localStorage.removeItem(GEMINI_KEY_STORAGE);
+            if (geminiKeyInputEl) geminiKeyInputEl.value = '';
+            setGeminiKeyStatus('profile.gemini_key_empty', 'Chưa lưu key trên trình duyệt này.');
+            window.AppToast?.success(t('profile.gemini_key_deleted', 'Đã xóa key khỏi trình duyệt này.'));
+        } catch {
+            window.AppToast?.error(t('profile.gemini_key_storage_failed', 'Trình duyệt không cho phép xóa key.'));
+        }
+    });
+
+    page.querySelector('[data-deactivate-account]')?.addEventListener('click', async event => {
+        if (!window.confirm(t('profile.deactivate_confirm', 'Bạn có chắc muốn vô hiệu hóa tài khoản? Hồ sơ sẽ chuyển sang riêng tư.'))) return;
+        const button = event.currentTarget;
+        button.disabled = true;
+        try {
+            await window.AppApi.delete('/api/users/me');
+            window.AppUserBadge?.clearCache();
+            try { await window.sb?.auth.signOut(); } catch { /* The account is already deactivated server-side. */ }
+            window.location.replace('/Account/Login?deactivated=1');
+        } catch (error) {
+            button.disabled = false;
+            window.AppToast?.error(error.message || t('profile.deactivate_failed', 'Không vô hiệu hóa được tài khoản.'));
+        }
+    });
 
     retryBtnEl?.addEventListener('click', loadProfileData);
     window.addEventListener('app:languagechange', renderProfile);

@@ -1,8 +1,11 @@
 const protectedPage = document.querySelector(
-    '.home-page, .study-page, .profile-page, .ranking-page, .trial-page, .create-quiz-page'
+    '.home-page, .study-page, .profile-page, .ranking-page, .trial-page, .create-quiz-page, .lesson-page, .flashcard-page, .result-page'
 );
 const localAuthBypassEnabled = document.querySelector('meta[name="local-auth-bypass"]')?.content === 'true';
+const isDevelopment = document.querySelector('meta[name="app-environment"]')?.content === 'development';
 const hasTestSessionToken = (() => {
+    if (!isDevelopment) return false;
+
     try {
         return sessionStorage.getItem('userToken') === 'authenticated';
     } catch {
@@ -13,7 +16,7 @@ const hasTestSessionToken = (() => {
 if (protectedPage) {
     protectedPage.hidden = true;
 
-    if (localAuthBypassEnabled || hasTestSessionToken) {
+    if (localAuthBypassEnabled || (isDevelopment && hasTestSessionToken)) {
         protectedPage.hidden = false;
     } else if (!window.sb) {
         console.error('Không thể xác thực phiên: Supabase client chưa được khởi tạo.');

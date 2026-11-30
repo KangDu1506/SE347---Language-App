@@ -3,8 +3,17 @@
     const dictionaries = {};
     const originals = new WeakMap();
     let language = root.lang === 'en' ? 'en' : 'vi';
-    let theme = root.dataset.theme === 'dark' ? 'dark' : 'light';
+    const savedTheme = (() => { try { return localStorage.getItem('se347.theme'); } catch { return null; } })();
+    let themePreference = ['light', 'dark', 'system'].includes(savedTheme)
+        ? savedTheme
+        : (root.dataset.theme === 'dark' ? 'dark' : 'light');
+    let theme = resolveTheme(themePreference);
     const write = (key, value) => { try { localStorage.setItem(key, value); } catch { /* Session still works. */ } };
+    function resolveTheme(value) {
+        return value === 'system'
+            ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+            : value;
+    }
     const t = (key, fallback = '') => {
         const value = dictionaries[language]?.[key] ?? dictionaries.vi?.[key];
         return typeof value === 'string' ? value : fallback;
@@ -59,9 +68,10 @@
         window.dispatchEvent(new CustomEvent('app:languagechange', { detail: { language } }));
     }
     function setTheme(value, persist = true) {
-        if (!['light', 'dark'].includes(value)) return;
-        theme = value;
-        root.dataset.theme = value;
+        if (!['light', 'dark', 'system'].includes(value)) return;
+        themePreference = value;
+        theme = resolveTheme(value);
+        root.dataset.theme = theme;
         if (persist) write('se347.theme', value);
         syncControls();
     }
@@ -80,7 +90,7 @@
     window.AppI18n = {
         t, setText, translate, setLanguage, setTheme, ready,
         get language() { return language; },
-        get theme() { return theme; },
+        get theme() { return themePreference; },
         // Call from Vue setup(), mark the mount root data-i18n-vue.
         useVue(Vue) {
             const locale = Vue.ref(language);
@@ -93,8 +103,16 @@
         }
     };
     document.addEventListener('click', event => {
-        if (event.target.closest('[data-language-toggle]')) setLanguage(language === 'vi' ? 'en' : 'vi');
-        if (event.target.closest('[data-theme-toggle]')) setTheme(theme === 'dark' ? 'light' : 'dark');
+        if (event.target.closest('[data-language-toggle]')) {
+            const value = language === 'vi' ? 'en' : 'vi';
+            setLanguage(value);
+            window.dispatchEvent(new CustomEvent('app:preferencecontrol', { detail: { uiLocale: value } }));
+        }
+        if (event.target.closest('[data-theme-toggle]')) {
+            const value = theme === 'dark' ? 'light' : 'dark';
+            setTheme(value);
+            window.dispatchEvent(new CustomEvent('app:preferencecontrol', { detail: { theme: value } }));
+        }
         document.querySelectorAll('[data-preferences-menu][open]').forEach(menu => {
             if (!menu.contains(event.target)) menu.open = false;
         });
@@ -108,7 +126,16 @@
     });
     window.addEventListener('storage', event => {
         if (event.key === 'se347.language' || event.key === null) setLanguage(event.newValue === 'en' ? 'en' : 'vi', false);
-        if (event.key === 'se347.theme' || event.key === null) setTheme(event.newValue === 'dark' ? 'dark' : 'light', false);
+        if (event.key === 'se347.theme' || event.key === null) {
+            const value = ['light', 'dark', 'system'].includes(event.newValue) ? event.newValue : 'light';
+            setTheme(value, false);
+        }
+    });
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => {
+        if (themePreference !== 'system') return;
+        theme = resolveTheme('system');
+        root.dataset.theme = theme;
+        syncControls();
     });
     new MutationObserver(records => {
         for (const record of records) {

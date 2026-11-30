@@ -10,9 +10,12 @@
 @section Scripts {
     <partial name="_SupabaseClient" />
     <script src="~/js/Shared/api.js" asp-append-version="true" defer></script>
+    <script src="~/js/auth-guard.js" asp-append-version="true" defer></script>
     <script src="~/js/lesson.js" asp-append-version="true" defer></script>
 }
 ```
+
+Trang cần đăng nhập nạp `auth-guard.js` sau `_SupabaseClient` và trước script trang. Trang preview local không khởi tạo Supabase thì không nạp guard.
 
 ## Dùng
 
@@ -20,11 +23,27 @@
 const lessons = await AppApi.get('/api/lessons?category=vocabulary');
 const lesson = await AppApi.get(`/api/lessons/${encodeURIComponent(id)}`);
 await AppApi.post(`/api/progress/lessons/${encodeURIComponent(id)}/open`);
+await AppApi.patch('/api/users/me', { displayName: 'Minh Anh' });
+await AppApi.put(`/api/quiz-attempts/${attemptId}/answers`, { answers: [] });
+await AppApi.delete('/api/users/me/avatar');
 ```
+
+Các method JSON hỗ trợ `get`, `post`, `put`, `patch`, `delete`. Body object được JSON-serialize; `Blob`, `FormData`, `ArrayBuffer` và typed array được gửi nguyên dạng.
+
+Tải audio trả về `Blob` bằng `postBlob` (POST, body thường là JSON) hoặc `fetchBlob` (GET):
+
+```js
+const audio = await AppApi.postBlob('/api/speaking/tts', { text: replyText });
+const audioUrl = URL.createObjectURL(audio);
+audioElement.src = audioUrl;
+```
+
+Gọi `URL.revokeObjectURL(audioUrl)` khi không còn dùng URL audio.
 
 | Trường hợp | Kết quả |
 |---|---|
 | 2xx | Trả về JSON đã parse (`null` nếu body rỗng) |
+| 2xx với `postBlob` / `fetchBlob` | Trả về `Blob` |
 | 401 | Chuyển sang `/Account/Login`, ném `ApiError(401)` |
 | 4xx/5xx khác | Ném `ApiError(status, message)`; `message` lấy từ `{ error }` của backend nếu có |
 | Mất mạng | Ném `ApiError(0)` |
@@ -93,6 +112,80 @@ Lỗi trả về `{ error }`:
 | 404 | Không có bài học hoặc mục nội dung, hay nộp quiz cho bài không có quiz |
 | 409 | Gọi `/complete` cho bài có quiz, hoặc khi chưa học hết các mục nội dung |
 
+## Tự sửa hồ sơ, cài đặt và avatar (SCRUM-92)
+
+Cả bốn endpoint cần Bearer token. Server lấy user từ claim `sub` của token, body không có `userId`.
+
+| Method | URL | Dùng khi |
+|---|---|---|
+| PATCH | `/api/users/me` | Sửa hồ sơ và cài đặt. Trả `MyProfileDto` mới, cùng shape với `GET /api/users/me` |
+| POST | `/api/users/me/avatar` | Tải ảnh đại diện (multipart, field `file`). Trả `MyProfileDto` mới |
+| DELETE | `/api/users/me/avatar` | Gỡ ảnh đại diện, `avatarPath` thành `null`. Gọi khi chưa có ảnh vẫn trả 200 |
+| DELETE | `/api/users/me` | Tự vô hiệu hóa tài khoản: `status = "deactivated"`, hồ sơ chuyển `private`. Trả 204, gọi lại vẫn 204 |
+
+`AppApi.patch` và `AppApi.delete` có thể dùng trực tiếp cho cập nhật hồ sơ và xóa avatar. Upload avatar dùng `AppApi.post` với `FormData`; wrapper giữ nguyên body multipart để trình duyệt tự thiết lập `Content-Type` cùng boundary.
+
+### PATCH /api/users/me
+
+Chỉ gửi những trường muốn đổi. Trường không có trong body thì giữ nguyên. Gửi `null` khác với không gửi: `"bio": null` xóa giới thiệu.
+
+```js
+const profile = await AppApi.patch('/api/users/me', {
+    displayName: 'Trần Minh Anh',
+    bio: null,
+    theme: 'dark',
+    reminderEnabled: true,
+    reminderTime: '20:15'
+});
+```
+
+| Trường | Giá trị hợp lệ |
+|---|---|
+| `displayName` | Chuỗi, bỏ khoảng trắng hai đầu, dài 1–80 ký tự. Không nhận `null` |
+| `username` | Server bỏ khoảng trắng và đổi sang chữ thường. Dài 3–30, chỉ gồm `a-z`, `0-9`, `.`, `_`, ký tự đầu và cuối là chữ hoặc số, không có hai dấu `.`/`_` liền nhau, không thuộc tên cấm (`admin`, `administrator`, `support`, `system`, `root`, `moderator`, `api`, `null`, `undefined`, `me`, `help`). Gửi lại đúng username hiện tại thì không bị coi là trùng |
+| `bio` | Tối đa 160 ký tự. `null` hoặc chuỗi rỗng sẽ xóa bio |
+| `uiLocale` | `vi` hoặc `en` |
+| `timezone` | Tên múi giờ IANA, ví dụ `Asia/Ho_Chi_Minh`, tối đa 64 ký tự |
+| `profileVisibility` | `public` hoặc `private` |
+| `learningReason` | `travel`, `work`, `school`, `exam`, `fun`, `other`, hoặc `null` để xóa |
+| `theme` | `light`, `dark` hoặc `system` |
+| `dailyGoalXp` | `10`, `20`, `30` hoặc `50` |
+| `soundEnabled`, `reminderEnabled` | `true` hoặc `false` |
+| `reminderTime` | `"HH:mm"` hoặc `"HH:mm:ss"`, giờ địa phương theo `timezone`. `null` để xóa |
+
+Khi `reminderEnabled` là `true` (gửi lên hoặc đang lưu) thì phải có `reminderTime` (gửi lên hoặc đang lưu). Ví dụ bật nhắc nhở cho tài khoản chưa từng đặt giờ mà không gửi `reminderTime` sẽ bị 400.
+
+Trường không có trong bảng trên (`status`, `role`, `avatarPath`, ...) bị từ chối với 400. Request có một trường sai thì không trường nào được lưu.
+
+Lỗi trả `{ error, field }`, `field` là tên trường sai theo đúng tên trong body:
+
+```json
+{ "error": "dailyGoalXp phải là 10, 20, 30 hoặc 50.", "field": "dailyGoalXp" }
+```
+
+| Status | Khi nào |
+|---|---|
+| 400 | Giá trị không hợp lệ, sai kiểu, trường lạ, body không phải JSON |
+| 403 | `code: "profile_inactive"`: tài khoản không ở trạng thái active (bị khóa hoặc đã vô hiệu hóa) |
+| 404 | Không tìm thấy hồ sơ |
+| 409 | `code: "username_taken"` (kèm `field: "username"`): username đã có người dùng. `code: "concurrent_update"`: hồ sơ vừa được sửa ở request khác, tải lại rồi thử lại |
+
+### Avatar
+
+```js
+const form = new FormData();
+form.append('file', input.files[0]);
+const profile = await AppApi.post('/api/users/me/avatar', form);
+AppUserBadge.resolveAvatarUrl(profile.avatarPath); // URL public trong bucket avatars
+```
+
+- Ảnh tối đa 2 MB (2097152 byte), chỉ nhận PNG, JPEG, WebP. Server kiểm tra nội dung file, không dựa vào đuôi hay `Content-Type`, nên file GIF đổi tên thành `.png` vẫn bị 400.
+- `avatarPath` có dạng `{userId}/{tên ngẫu nhiên}.{png|jpg|webp}`, không có tiền tố `avatars/`. Mỗi lần upload sinh tên mới nên không cần chống cache. Server tự xóa ảnh cũ.
+- Lỗi: 400 (`field: "file"`) khi thiếu file, file quá 2 MB hoặc sai định dạng. 403 như PATCH. 502 khi Supabase Storage không nhận file, `avatarPath` lúc đó giữ nguyên.
+
+### Vô hiệu hóa tài khoản
+
+`DELETE /api/users/me` trả 204, không có body. Sau đó `GET /api/users/me` vẫn đọc được hồ sơ (`status: "deactivated"`) nhưng PATCH và avatar trả 403. Tài khoản bị khóa (`suspended`) gọi endpoint này cũng nhận 403.
 ## Bảng xếp hạng tổng (SCRUM-94)
 
 `GET /api/rankings?period=week|month|all&limit=50`, cần đăng nhập. Trang `/Ranking` (SCRUM-95) gọi một lần cho mỗi tab.

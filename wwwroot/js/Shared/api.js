@@ -28,18 +28,34 @@
         }
     }
 
-    async function request(method, path, body) {
-        const headers = { Accept: 'application/json' };
+    function isJsonBody(body) {
+        return body === null || (body !== undefined
+            && typeof body === 'object'
+            && !(typeof Blob !== 'undefined' && body instanceof Blob)
+            && !(typeof FormData !== 'undefined' && body instanceof FormData)
+            && !(body instanceof ArrayBuffer)
+            && !ArrayBuffer.isView(body));
+    }
+
+    async function request(method, path, body, responseType = 'json') {
+        const headers = { Accept: responseType === 'blob' ? 'audio/*, application/octet-stream' : 'application/json' };
         const token = await getAccessToken();
         if (token) headers.Authorization = `Bearer ${token}`;
-        if (body !== undefined) headers['Content-Type'] = 'application/json';
+
+        let requestBody = body;
+        if (isJsonBody(body)) {
+            headers['Content-Type'] = 'application/json';
+            requestBody = JSON.stringify(body);
+        } else if (typeof Blob !== 'undefined' && body instanceof Blob && body.type) {
+            headers['Content-Type'] = body.type;
+        }
 
         let response;
         try {
             response = await fetch(path, {
                 method,
                 headers,
-                body: body === undefined ? undefined : JSON.stringify(body)
+                body: requestBody
             });
         } catch {
             throw new ApiError(0, 'Network error');
@@ -49,6 +65,8 @@
             window.location.assign('/Account/Login');
             throw new ApiError(401, 'Unauthorized');
         }
+
+        if (response.ok && responseType === 'blob') return response.blob();
 
         const text = await response.text();
         let data = null;
@@ -65,6 +83,11 @@
     window.AppApi = {
         get: path => request('GET', path),
         post: (path, body) => request('POST', path, body),
+        put: (path, body) => request('PUT', path, body),
+        patch: (path, body) => request('PATCH', path, body),
+        delete: path => request('DELETE', path),
+        postBlob: (path, body) => request('POST', path, body, 'blob'),
+        fetchBlob: path => request('GET', path, undefined, 'blob'),
         ApiError
     };
 })();

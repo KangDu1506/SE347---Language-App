@@ -190,6 +190,48 @@
         }
     }
 
+    async function saveHeaderPreference(preference) {
+        const localAuthBypassEnabled = document.querySelector('meta[name="local-auth-bypass"]')?.content === 'true';
+        const token = (await window.sb?.auth.getSession())?.data?.session?.access_token;
+        if (!token && !localAuthBypassEnabled) return;
+
+        let profile;
+        if (window.AppApi?.patch) {
+            profile = await window.AppApi.patch('/api/users/me', preference);
+        } else {
+            const headers = { Accept: 'application/json', 'Content-Type': 'application/json' };
+            if (token) headers.Authorization = `Bearer ${token}`;
+            const response = await fetch('/api/users/me', {
+                method: 'PATCH',
+                headers,
+                body: JSON.stringify(preference)
+            });
+            const text = await response.text();
+            let body = null;
+            if (text) {
+                try { body = JSON.parse(text); } catch { body = null; }
+            }
+            if (response.status === 401) {
+                window.location.assign('/Account/Login');
+                return;
+            }
+            if (!response.ok) throw new Error(body?.error || response.statusText || 'Profile update failed');
+            profile = body;
+        }
+
+        if (profile) {
+            syncProfile(profile, null);
+            window.dispatchEvent(new CustomEvent('app:profileupdated', { detail: { profile } }));
+        }
+    }
+
+    window.addEventListener('app:preferencecontrol', event => {
+        if (!event.detail || (!event.detail.uiLocale && !event.detail.theme)) return;
+        saveHeaderPreference(event.detail).catch(error => {
+            window.AppToast?.error(error.message || window.AppI18n?.t('profile.preference_sync_failed', 'Không đồng bộ được cài đặt lên tài khoản.'));
+        });
+    });
+
     async function initHeaderProfile() {
         if (!header || (!avatarEl && !nameEl)) return;
         const localAuthBypassEnabled = document.querySelector('meta[name="local-auth-bypass"]')?.content === 'true';

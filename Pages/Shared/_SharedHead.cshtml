@@ -6,6 +6,7 @@
 		&& Configuration.GetValue<bool>("LocalAuthBypass:Enabled");
 }
 <meta name="local-auth-bypass" content="@(localAuthBypassEnabled ? "true" : "false")" />
+<meta name="app-environment" content="@(Environment.IsDevelopment() ? "development" : "production")" />
 <link rel="icon" href="/images/mascot/favicon.svg" type="image/svg+xml" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
