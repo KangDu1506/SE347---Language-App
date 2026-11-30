@@ -10,9 +10,12 @@
 @section Scripts {
     <partial name="_SupabaseClient" />
     <script src="~/js/Shared/api.js" asp-append-version="true" defer></script>
+    <script src="~/js/auth-guard.js" asp-append-version="true" defer></script>
     <script src="~/js/lesson.js" asp-append-version="true" defer></script>
 }
 ```
+
+Trang cần đăng nhập nạp `auth-guard.js` sau `_SupabaseClient` và trước script trang. Trang preview local không khởi tạo Supabase thì không nạp guard.
 
 ## Dùng
 
@@ -20,11 +23,27 @@
 const lessons = await AppApi.get('/api/lessons?category=vocabulary');
 const lesson = await AppApi.get(`/api/lessons/${encodeURIComponent(id)}`);
 await AppApi.post(`/api/progress/lessons/${encodeURIComponent(id)}/open`);
+await AppApi.patch('/api/users/me', { displayName: 'Minh Anh' });
+await AppApi.put(`/api/quiz-attempts/${attemptId}/answers`, { answers: [] });
+await AppApi.delete('/api/users/me/avatar');
 ```
+
+Các method JSON hỗ trợ `get`, `post`, `put`, `patch`, `delete`. Body object được JSON-serialize; `Blob`, `FormData`, `ArrayBuffer` và typed array được gửi nguyên dạng.
+
+Tải audio trả về `Blob` bằng `postBlob` (POST, body thường là JSON) hoặc `fetchBlob` (GET):
+
+```js
+const audio = await AppApi.postBlob('/api/speaking/tts', { text: replyText });
+const audioUrl = URL.createObjectURL(audio);
+audioElement.src = audioUrl;
+```
+
+Gọi `URL.revokeObjectURL(audioUrl)` khi không còn dùng URL audio.
 
 | Trường hợp | Kết quả |
 |---|---|
 | 2xx | Trả về JSON đã parse (`null` nếu body rỗng) |
+| 2xx với `postBlob` / `fetchBlob` | Trả về `Blob` |
 | 401 | Chuyển sang `/Account/Login`, ném `ApiError(401)` |
 | 4xx/5xx khác | Ném `ApiError(status, message)`; `message` lấy từ `{ error }` của backend nếu có |
 | Mất mạng | Ném `ApiError(0)` |
@@ -104,26 +123,20 @@ Cả bốn endpoint cần Bearer token. Server lấy user từ claim `sub` của
 | DELETE | `/api/users/me/avatar` | Gỡ ảnh đại diện, `avatarPath` thành `null`. Gọi khi chưa có ảnh vẫn trả 200 |
 | DELETE | `/api/users/me` | Tự vô hiệu hóa tài khoản: `status = "deactivated"`, hồ sơ chuyển `private`. Trả 204, gọi lại vẫn 204 |
 
-`AppApi` hiện chỉ có `get` và `post`. Hàm `patch` và `delete` thuộc S3-02, nên trước khi có thì gọi `fetch` trực tiếp (xem ví dụ bên dưới). Upload avatar luôn phải dùng `fetch` với `FormData`, vì `AppApi.post` gửi body dạng JSON.
+`AppApi.patch` và `AppApi.delete` có thể dùng trực tiếp cho cập nhật hồ sơ và xóa avatar. Upload avatar dùng `AppApi.post` với `FormData`; wrapper giữ nguyên body multipart để trình duyệt tự thiết lập `Content-Type` cùng boundary.
 
 ### PATCH /api/users/me
 
 Chỉ gửi những trường muốn đổi. Trường không có trong body thì giữ nguyên. Gửi `null` khác với không gửi: `"bio": null` xóa giới thiệu.
 
 ```js
-const token = (await window.sb.auth.getSession()).data.session?.access_token;
-const response = await fetch('/api/users/me', {
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-    body: JSON.stringify({
-        displayName: 'Trần Minh Anh',
-        bio: null,                 // xóa bio
-        theme: 'dark',
-        reminderEnabled: true,
-        reminderTime: '20:15'
-    })
+const profile = await AppApi.patch('/api/users/me', {
+    displayName: 'Trần Minh Anh',
+    bio: null,
+    theme: 'dark',
+    reminderEnabled: true,
+    reminderTime: '20:15'
 });
-const profile = await response.json(); // MyProfileDto, hoặc { error, field } khi lỗi
 ```
 
 | Trường | Giá trị hợp lệ |
@@ -160,15 +173,9 @@ Lỗi trả `{ error, field }`, `field` là tên trường sai theo đúng tên 
 ### Avatar
 
 ```js
-const token = (await window.sb.auth.getSession()).data.session?.access_token;
 const form = new FormData();
 form.append('file', input.files[0]);
-const response = await fetch('/api/users/me/avatar', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${token}` }, // không tự đặt Content-Type, trình duyệt sẽ thêm boundary
-    body: form
-});
-const profile = await response.json();
+const profile = await AppApi.post('/api/users/me/avatar', form);
 AppUserBadge.resolveAvatarUrl(profile.avatarPath); // URL public trong bucket avatars
 ```
 
