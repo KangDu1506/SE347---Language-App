@@ -12,7 +12,6 @@
     const micButton = widget.querySelector(".chat-widget__mic");
     const voicePopover = widget.querySelector(".chat-widget__voice-popover");
     const voiceSwitch = widget.querySelector(".chat-widget__voice-switch");
-    const voiceChoices = [...widget.querySelectorAll("[data-voice-mode]")];
     const settingsTrigger = widget.querySelector(".chat-widget__settings-trigger");
     const settings = widget.querySelector(".chat-widget__settings");
     const settingsClose = widget.querySelector(".chat-widget__settings-close");
@@ -33,7 +32,6 @@
     let configuredProvider = "";
     let selectedModel = "";
     let availableModels = [];
-    let selectedVoiceMode = "input";
     let realtimeVoiceStreamingEnabled = false;
     const providers = {
         openai: { id: "openai", name: "OpenAI" },
@@ -108,18 +106,6 @@
         }, 160);
     };
 
-    const selectVoiceMode = (mode) => {
-        selectedVoiceMode = mode;
-        widget.classList.add("is-voice-mode");
-        voiceChoices.forEach((choice) => {
-            const isSelected = choice.dataset.voiceMode === selectedVoiceMode;
-            choice.classList.toggle("is-selected", isSelected);
-            choice.setAttribute("aria-pressed", String(isSelected));
-        });
-        micButton.querySelector(".chat-widget__mic-label").textContent =
-            selectedVoiceMode === "streaming" ? "Voice streaming" : "Voice input";
-    };
-
     const getPopularModels = (providerId, models) => {
         const excludedModelTypes = /agent|deep-research|image|imagen|embed|audio|speech|transcrib|tts|realtime|live|music|lyria|robot|computer|codex|cyber|moderation|fable|mythos|whisper|translate|video|search/i;
         const candidates = models.filter((model) => {
@@ -140,6 +126,7 @@
     };
 
     const setTextMode = () => {
+        closeVoicePopover();
         widget.classList.remove("is-voice-mode");
         messageInput.focus();
     };
@@ -153,7 +140,6 @@
         filteredModels.forEach((model) => {
             const card = document.createElement("button");
             const name = document.createElement("span");
-            const identifier = document.createElement("small");
             const isSelected = model.id === selectedModel;
 
             card.className = "chat-widget__model-card";
@@ -162,9 +148,7 @@
             card.setAttribute("aria-selected", String(isSelected));
             name.className = "chat-widget__model-card-name";
             name.textContent = model.label;
-            identifier.className = "chat-widget__model-card-id";
-            identifier.textContent = model.id;
-            card.append(name, identifier);
+            card.append(name);
             card.addEventListener("click", () => {
                 selectedModel = model.id;
                 renderModels();
@@ -244,6 +228,7 @@
     composer.addEventListener("submit", (event) => event.preventDefault());
     textModeTrigger.addEventListener("click", setTextMode);
     micButton.addEventListener("click", () => {
+        widget.classList.add("is-voice-mode");
         if (!voicePopover.hidden) {
             closeVoicePopover();
             return;
@@ -255,9 +240,6 @@
         window.requestAnimationFrame(() => {
             if (!voicePopover.hidden) widget.classList.add("is-voice-open");
         });
-    });
-    voiceChoices.forEach((choice) => {
-        choice.addEventListener("click", () => selectVoiceMode(choice.dataset.voiceMode));
     });
     voiceSwitch.addEventListener("click", () => {
         realtimeVoiceStreamingEnabled = !realtimeVoiceStreamingEnabled;
@@ -354,9 +336,18 @@
     });
 
     document.addEventListener("click", (event) => {
-        if (voicePopover.hidden
-            || voicePopover.contains(event.target)
-            || micButton.contains(event.target)) return;
-        closeVoicePopover();
+        if (!voicePopover.hidden
+            && !voicePopover.contains(event.target)
+            && !micButton.contains(event.target)) {
+            closeVoicePopover();
+        }
+
+        if (!backdrop.hidden
+            && window.matchMedia("(min-width: 761px)").matches
+            && !dialog.contains(event.target)
+            && !settings.contains(event.target)
+            && !event.target.closest("[data-preferences-menu], [data-theme-toggle], [data-language-toggle]")) {
+            closeDialog();
+        }
     });
 })();
