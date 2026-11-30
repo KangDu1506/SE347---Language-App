@@ -38,15 +38,69 @@
                 </div>
             </header>
             <div class="chat-widget__body"></div>
+            <form class="chat-widget__composer">
+                <div class="chat-widget__composer-row">
+                    <div class="chat-widget__input-shell">
+                        <input class="chat-widget__message-input"
+                               type="text"
+                               placeholder="tell me what's in your mind..."
+                               aria-label="tell me what's in your mind..."
+                               autocomplete="off">
+                        <button class="chat-widget__send"
+                                type="submit"
+                                aria-label="Send message">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M7 17 17 7M8 7h9v9" />
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="chat-widget__voice">
+                        <div class="chat-widget__voice-popover"
+                             id="chat-widget-voice-options"
+                             role="group"
+                             aria-label="Voice mode"
+                             hidden>
+                            <button class="chat-widget__voice-choice"
+                                    type="button"
+                                    data-voice-mode="streaming"
+                                    aria-pressed="false">Voice streaming</button>
+                            <button class="chat-widget__voice-switch"
+                                    type="button"
+                                    role="switch"
+                                    aria-label="Toggle voice mode"
+                                    aria-checked="false">
+                                <span></span>
+                            </button>
+                            <button class="chat-widget__voice-choice is-selected"
+                                    type="button"
+                                    data-voice-mode="input"
+                                    aria-pressed="true">Voice input</button>
+                        </div>
+                        <button class="chat-widget__mic"
+                                type="button"
+                                aria-label="Voice options"
+                                aria-haspopup="true"
+                                aria-controls="chat-widget-voice-options"
+                                aria-expanded="false">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <rect x="9" y="3" width="6" height="12" rx="3" />
+                                <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-4 0h8" />
+                            </svg>
+                            <span class="chat-widget__mic-label">Voice input</span>
+                        </button>
+                    </div>
+                </div>
+            </form>
         </section>
         <section class="chat-widget__settings"
                  id="chat-widget-settings"
                  role="dialog"
                  aria-modal="true"
-                 aria-label="Chat bot setup (cài đặt chat bot)"
+                 data-i18n-aria-label="chatbot.setup_title"
+                 aria-label="Cài đặt chat bot"
                  hidden>
             <header class="chat-widget__header">
-                <h2>Chat bot setup (cài đặt chat bot)</h2>
+                <h2 data-i18n="chatbot.setup_title">Cài đặt chat bot</h2>
                 <button class="chat-widget__settings-close"
                         type="button"
                         aria-label="Đóng cài đặt chatbot">
@@ -56,6 +110,13 @@
                 </button>
             </header>
             <form class="chat-widget__setup-form">
+                <label for="chat-widget-provider" data-i18n="chatbot.provider">Hãng cung cấp API</label>
+                <select id="chat-widget-provider" name="provider" required>
+                    <option value="" selected disabled>--</option>
+                    <option value="openai">OpenAI</option>
+                    <option value="gemini">Google Gemini</option>
+                    <option value="anthropic">Anthropic</option>
+                </select>
                 <label for="chat-widget-api-key">API key</label>
                 <div class="chat-widget__key-row">
                     <input id="chat-widget-api-key"

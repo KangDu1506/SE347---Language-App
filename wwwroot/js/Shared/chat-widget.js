@@ -6,10 +6,16 @@
     const backdrop = widget.querySelector(".chat-widget__backdrop");
     const dialog = widget.querySelector(".chat-widget__dialog");
     const closeButton = widget.querySelector(".chat-widget__close");
+    const composer = widget.querySelector(".chat-widget__composer");
+    const micButton = widget.querySelector(".chat-widget__mic");
+    const voicePopover = widget.querySelector(".chat-widget__voice-popover");
+    const voiceSwitch = widget.querySelector(".chat-widget__voice-switch");
+    const voiceChoices = [...widget.querySelectorAll("[data-voice-mode]")];
     const settingsTrigger = widget.querySelector(".chat-widget__settings-trigger");
     const settings = widget.querySelector(".chat-widget__settings");
     const settingsClose = widget.querySelector(".chat-widget__settings-close");
     const setupForm = widget.querySelector(".chat-widget__setup-form");
+    const providerSelect = widget.querySelector("#chat-widget-provider");
     const apiKeyInput = widget.querySelector("#chat-widget-api-key");
     const confirmButton = widget.querySelector(".chat-widget__confirm");
     const status = widget.querySelector(".chat-widget__status");
@@ -19,10 +25,17 @@
 
     let closeTimer;
     let settingsCloseTimer;
+    let voiceCloseTimer;
     let configuredApiKey = "";
     let configuredProvider = "";
     let selectedModel = "";
     let availableModels = [];
+    let selectedVoiceMode = "input";
+    const providers = {
+        openai: { id: "openai", name: "OpenAI" },
+        gemini: { id: "gemini", name: "Google Gemini" },
+        anthropic: { id: "anthropic", name: "Anthropic" }
+    };
 
     const closeSettings = (restoreFocus = true) => {
         if (settings.hidden) return;
@@ -39,6 +52,7 @@
 
     const closeDialog = () => {
         if (backdrop.hidden) return;
+        closeVoicePopover();
         if (!settings.hidden) {
             window.clearTimeout(settingsCloseTimer);
             settings.hidden = true;
@@ -56,17 +70,26 @@
         }, 220);
     };
 
-    const identifyProvider = (apiKey) => {
-        if (/^sk-ant-[a-zA-Z0-9_-]{10,}$/.test(apiKey)) {
-            return { id: "anthropic", name: "Anthropic" };
-        }
-        if (/^AIza[a-zA-Z0-9_-]{20,}$/.test(apiKey)) {
-            return { id: "gemini", name: "Google Gemini" };
-        }
-        if (/^sk-(?!ant-)[a-zA-Z0-9_-]{20,}$/.test(apiKey)) {
-            return { id: "openai", name: "OpenAI" };
-        }
-        return null;
+    const closeVoicePopover = () => {
+        if (voicePopover.hidden) return;
+        widget.classList.remove("is-voice-open");
+        micButton.setAttribute("aria-expanded", "false");
+        window.clearTimeout(voiceCloseTimer);
+        voiceCloseTimer = window.setTimeout(() => {
+            voicePopover.hidden = true;
+        }, 160);
+    };
+
+    const selectVoiceMode = (mode) => {
+        selectedVoiceMode = mode;
+        voiceChoices.forEach((choice) => {
+            const isSelected = choice.dataset.voiceMode === selectedVoiceMode;
+            choice.classList.toggle("is-selected", isSelected);
+            choice.setAttribute("aria-pressed", String(isSelected));
+        });
+        voiceSwitch.setAttribute("aria-checked", String(selectedVoiceMode === "streaming"));
+        micButton.querySelector(".chat-widget__mic-label").textContent =
+            selectedVoiceMode === "streaming" ? "Voice streaming" : "Voice input";
     };
 
     const readResponse = async (response, providerName, apiKey) => {
@@ -161,11 +184,33 @@
     });
 
     closeButton.addEventListener("click", closeDialog);
+    composer.addEventListener("submit", (event) => event.preventDefault());
+    micButton.addEventListener("click", () => {
+        if (!voicePopover.hidden) {
+            closeVoicePopover();
+            return;
+        }
+
+        window.clearTimeout(voiceCloseTimer);
+        voicePopover.hidden = false;
+        micButton.setAttribute("aria-expanded", "true");
+        window.requestAnimationFrame(() => {
+            if (!voicePopover.hidden) widget.classList.add("is-voice-open");
+        });
+    });
+    voiceChoices.forEach((choice) => {
+        choice.addEventListener("click", () => selectVoiceMode(choice.dataset.voiceMode));
+    });
+    voiceSwitch.addEventListener("click", () => {
+        selectVoiceMode(selectedVoiceMode === "streaming" ? "input" : "streaming");
+    });
+
     backdrop.addEventListener("click", (event) => {
         if (event.target === backdrop) closeDialog();
     });
 
     settingsTrigger.addEventListener("click", () => {
+        closeVoicePopover();
         window.clearTimeout(settingsCloseTimer);
         settings.hidden = false;
         dialog.setAttribute("aria-hidden", "true");
@@ -177,15 +222,24 @@
     });
 
     settingsClose.addEventListener("click", () => closeSettings());
+    providerSelect.addEventListener("change", () => {
+        availableModels = [];
+        selectedModel = "";
+        modelPicker.hidden = true;
+        modelSearch.value = "";
+        status.textContent = "";
+        delete status.dataset.state;
+    });
+
     setupForm.addEventListener("submit", async (event) => {
         event.preventDefault();
         const apiKey = apiKeyInput.value.trim();
-        const provider = identifyProvider(apiKey);
+        const provider = providers[providerSelect.value];
 
         if (!provider) {
             status.dataset.state = "error";
-            status.textContent = "Không nhận diện được định dạng key. Hỗ trợ OpenAI, Google Gemini và Anthropic.";
-            apiKeyInput.focus();
+            status.textContent = "Vui lòng chọn hãng cung cấp API.";
+            providerSelect.focus();
             return;
         }
 
@@ -233,10 +287,22 @@
 
     document.addEventListener("keydown", (event) => {
         if (event.key !== "Escape" || backdrop.hidden) return;
+        if (!voicePopover.hidden) {
+            closeVoicePopover();
+            micButton.focus();
+            return;
+        }
         if (!settings.hidden) {
             closeSettings();
             return;
         }
         closeDialog();
+    });
+
+    document.addEventListener("click", (event) => {
+        if (voicePopover.hidden
+            || voicePopover.contains(event.target)
+            || micButton.contains(event.target)) return;
+        closeVoicePopover();
     });
 })();

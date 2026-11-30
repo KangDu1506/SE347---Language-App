@@ -246,6 +246,8 @@
     "settings.language": "Ngôn ngữ giao diện",
     "settings.light": "Sáng",
     "settings.dark": "Tối",
+    "chatbot.setup_title": "Cài đặt chat bot",
+    "chatbot.provider": "Hãng cung cấp API",
     "footer.description": "Học từ vựng Oxford 3000",
     "validation.required": "Vui lòng điền trường này.",
     "validation.email": "Vui lòng nhập email hợp lệ.",
