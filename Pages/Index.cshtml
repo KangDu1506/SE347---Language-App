@@ -12,6 +12,7 @@
 
 @section Styles {
     <link rel="stylesheet" href="~/css/index.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/Shared/ChatWidget.css" asp-append-version="true" />
 }
 
 @section Scripts {
@@ -20,6 +21,7 @@
     <script src="~/js/auth-guard.js" defer></script>
     <script src="~/js/dashboard-data.js" asp-append-version="true" defer></script>
     <script src="~/js/index.js" asp-append-version="true" defer></script>
+    <script src="~/js/Shared/chat-widget.js" asp-append-version="true" defer></script>
 }
 
 <main class="home-page dash" data-dashboard-state="loading" data-dashboard-mode="loading">
@@ -110,3 +112,4 @@
         </div>
     </div>
 </main>
+<partial name="Shared/_ChatWidget" />
