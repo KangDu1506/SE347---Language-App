@@ -53,6 +53,13 @@
                                 <path d="M7 17 17 7M8 7h9v9" />
                             </svg>
                         </button>
+                        <button class="chat-widget__text-mode-trigger"
+                                type="button"
+                                aria-label="Return to text input">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6.5A7.5 7.5 0 1 1 20 11.5Z" />
+                            </svg>
+                        </button>
                     </div>
                     <div class="chat-widget__voice">
                         <div class="chat-widget__voice-popover"
@@ -60,21 +67,26 @@
                              role="group"
                              aria-label="Voice mode"
                              hidden>
-                            <button class="chat-widget__voice-choice"
-                                    type="button"
-                                    data-voice-mode="streaming"
-                                    aria-pressed="false">Voice streaming</button>
-                            <button class="chat-widget__voice-switch"
-                                    type="button"
-                                    role="switch"
-                                    aria-label="Toggle voice mode"
-                                    aria-checked="false">
-                                <span></span>
-                            </button>
-                            <button class="chat-widget__voice-choice is-selected"
-                                    type="button"
-                                    data-voice-mode="input"
-                                    aria-pressed="true">Voice input</button>
+                            <div class="chat-widget__voice-realtime">
+                                <span id="chat-widget-realtime-label" data-i18n="chatbot.realtime_voice">Realtime voice streaming</span>
+                                <button class="chat-widget__voice-switch"
+                                        type="button"
+                                        role="switch"
+                                        aria-labelledby="chat-widget-realtime-label"
+                                        aria-checked="false">
+                                    <span></span>
+                                </button>
+                            </div>
+                            <div class="chat-widget__voice-modes">
+                                <button class="chat-widget__voice-choice"
+                                        type="button"
+                                        data-voice-mode="streaming"
+                                        aria-pressed="false">Voice streaming</button>
+                                <button class="chat-widget__voice-choice is-selected"
+                                        type="button"
+                                        data-voice-mode="input"
+                                        aria-pressed="true">Voice input</button>
+                            </div>
                         </div>
                         <button class="chat-widget__mic"
                                 type="button"
@@ -135,8 +147,10 @@
                        class="chat-widget__model-search"
                        type="search"
                        autocomplete="off">
-                <label for="chat-widget-model">Model khả dụng</label>
-                <select id="chat-widget-model" size="6"></select>
+                <div class="chat-widget__model-cards"
+                     role="listbox"
+                     aria-label="Model khả dụng"></div>
+                <p class="chat-widget__models-empty" data-i18n="chatbot.models_empty" hidden>Không tìm thấy model phù hợp.</p>
             </div>
         </section>
     </div>
