@@ -19,6 +19,7 @@
 
 @section Styles {
     <link rel="stylesheet" href="~/css/Study.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/Shared/ChatWidget.css" asp-append-version="true" />
 }
 
 @section Scripts {
@@ -26,6 +27,7 @@
     <script src="~/js/Shared/api.js" asp-append-version="true" defer></script>
     <script src="~/js/auth-guard.js" defer></script>
     <script src="~/js/study.js" asp-append-version="true" defer></script>
+    <script src="~/js/Shared/chat-widget.js" asp-append-version="true" defer></script>
 }
 
 <main class="study-page">
@@ -237,6 +239,7 @@
         </section>
     </div>
 </main>
+<partial name="Shared/_ChatWidget" />
 
 @functions {
     public sealed record BoardNode(
