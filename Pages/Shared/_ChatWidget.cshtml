@@ -24,8 +24,8 @@
                             aria-controls="chat-widget-settings"
                             aria-expanded="false">
                         <svg viewBox="0 0 24 24" aria-hidden="true">
-                            <path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z" />
-                            <path d="m19.4 15 .1.1a1.8 1.8 0 1 1-2.5 2.5l-.1-.1a1.8 1.8 0 0 0-3 .9v.2a1.8 1.8 0 1 1-3.6 0v-.2a1.8 1.8 0 0 0-3-.9l-.1.1a1.8 1.8 0 1 1-2.5-2.5l.1-.1a1.8 1.8 0 0 0-.9-3h-.2a1.8 1.8 0 1 1 0-3.6h.2a1.8 1.8 0 0 0 .9-3l-.1-.1a1.8 1.8 0 1 1 2.5-2.5l.1.1a1.8 1.8 0 0 0 3-.9v-.2a1.8 1.8 0 1 1 3.6 0v.2a1.8 1.8 0 0 0 3 .9l.1-.1a1.8 1.8 0 1 1 2.5 2.5l-.1.1a1.8 1.8 0 0 0 .9 3h.2a1.8 1.8 0 1 1 0 3.6h-.2a1.8 1.8 0 0 0-.9 3Z" />
+                            <circle cx="12" cy="12" r="3" />
+                            <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
                         </svg>
                     </button>
                     <button class="chat-widget__close"
@@ -37,7 +37,13 @@
                     </button>
                 </div>
             </header>
-            <div class="chat-widget__body"></div>
+            <div class="chat-widget__stage">
+                <div class="chat-widget__body"></div>
+                <div class="chat-widget__voice-wave" aria-hidden="true">
+                    <canvas class="chat-widget__voice-canvas"></canvas>
+                    <p class="chat-widget__voice-hint"></p>
+                </div>
+            </div>
             <form class="chat-widget__composer">
                 <div class="chat-widget__composer-row">
                     <div class="chat-widget__input-shell">
@@ -80,7 +86,8 @@
                         </div>
                         <button class="chat-widget__mic"
                                 type="button"
-                                aria-label="Voice options"
+                                data-i18n-aria-label="chatbot.mic_idle"
+                                aria-label="Nhấn để nghe"
                                 aria-haspopup="true"
                                 aria-controls="chat-widget-voice-options"
                                 aria-expanded="false">
@@ -88,7 +95,7 @@
                                 <rect x="9" y="3" width="6" height="12" rx="3" />
                                 <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-4 0h8" />
                             </svg>
-                            <span class="chat-widget__mic-label">Voice input</span>
+                            <span class="chat-widget__mic-label" data-i18n="chatbot.mic_idle">Nhấn để nghe</span>
                         </button>
                     </div>
                 </div>
