@@ -1,0 +1,106 @@
+@page "{idOrSlug}"
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Thông tin bài thi";
+    var idOrSlug = ViewContext.RouteData.Values["idOrSlug"]?.ToString() ?? string.Empty;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/TrialTest.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <partial name="_SupabaseClient" />
+    <script src="~/js/Shared/api.js" asp-append-version="true" defer></script>
+    <script src="~/js/auth-guard.js" asp-append-version="true" defer></script>
+    <script src="~/js/trialtest-detail.js" asp-append-version="true" defer></script>
+}
+
+<main class="trial-page trial-detail-page" data-trial-detail data-quiz-key="@idOrSlug">
+    <nav class="trial-breadcrumb" aria-label="Đường dẫn">
+        <a href="/TrialTest">Thi thử</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Thông tin bài thi</span>
+    </nav>
+
+    <div class="trial-state" data-detail-loading role="status">Đang tải thông tin bài thi...</div>
+    <section class="trial-state trial-state--error" data-detail-error hidden>
+        <strong data-detail-error-title>Chưa tải được thông tin bài thi.</strong>
+        <span data-detail-error-message>Vui lòng thử lại.</span>
+        <div class="trial-detail-error-actions">
+            <button type="button" data-detail-retry>Thử lại</button>
+            <a href="/TrialTest">Về danh sách đề</a>
+        </div>
+    </section>
+
+    <div class="trial-detail-content" data-detail-content hidden>
+        <header class="trial-detail-hero">
+            <div class="trial-detail-heading">
+                <div class="trial-card__top" data-detail-tags></div>
+                <h1 data-detail-title></h1>
+                <p class="trial-detail-topic" data-detail-topic></p>
+                <p class="trial-detail-description" data-detail-description></p>
+                <p class="trial-detail-author" data-detail-author></p>
+            </div>
+            <div class="trial-detail-actions" data-detail-actions></div>
+        </header>
+
+        <section class="trial-detail-facts" aria-label="Thông tin đề thi">
+            <div><span>Số câu</span><strong data-detail-question-count></strong></div>
+            <div><span>Thời gian</span><strong data-detail-time-limit></strong></div>
+            <div><span>Điểm đạt</span><strong data-detail-pass-score></strong></div>
+            <div><span>XP thưởng</span><strong data-detail-xp></strong></div>
+        </section>
+
+        <div class="trial-detail-columns">
+            <section class="trial-detail-section trial-detail-policy">
+                <div class="trial-detail-section__heading">
+                    <div>
+                        <p class="trial-eyebrow">QUY CHẾ</p>
+                        <h2>Cách đề thi hoạt động</h2>
+                    </div>
+                </div>
+                <ul class="trial-policy-list" data-detail-policy></ul>
+                <div class="trial-resume-notice" data-in-progress-notice hidden></div>
+            </section>
+
+            <section class="trial-detail-section trial-detail-ranking">
+                <div class="trial-detail-section__heading">
+                    <div>
+                        <p class="trial-eyebrow">THÀNH TÍCH</p>
+                        <h2>Bảng xếp hạng</h2>
+                    </div>
+                    <a class="trial-inline-link" data-ranking-link href="#">Xem bảng xếp hạng →</a>
+                </div>
+                <p data-ranking-summary></p>
+                <ol class="trial-detail-top-list" data-ranking-top></ol>
+            </section>
+        </div>
+
+        <section class="trial-detail-section trial-detail-history">
+            <div class="trial-detail-section__heading">
+                <div>
+                    <p class="trial-eyebrow">CÁ NHÂN</p>
+                    <h2>Lịch sử làm bài</h2>
+                </div>
+                <span data-attempt-count></span>
+            </div>
+            <div class="trial-history-wrap" data-history-wrap hidden>
+                <table class="trial-history-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Lần nộp</th>
+                            <th scope="col">Điểm</th>
+                            <th scope="col">Kết quả</th>
+                            <th scope="col">Thời gian</th>
+                            <th scope="col">XP</th>
+                            <th scope="col"><span class="visually-hidden">Thao tác</span></th>
+                        </tr>
+                    </thead>
+                    <tbody data-history-list></tbody>
+                </table>
+            </div>
+            <p class="trial-history-empty" data-history-empty hidden>Bạn chưa nộp bài thi này lần nào.</p>
+        </section>
+    </div>
+</main>
