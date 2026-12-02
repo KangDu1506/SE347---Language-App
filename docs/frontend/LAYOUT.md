@@ -42,7 +42,7 @@
 |---|---|---|
 | Trang chủ | `/Index` | |
 | Học tập | `/Study` | |
-| Thi thử | `/TrialTest` | Trang làm bài ẩn header/footer |
+| Thi thử | `/TrialTest` (`Pages/TrialTest/Index.cshtml`) | Danh sách đề có Header/Footer; trang làm bài sẽ ẩn header/footer |
 | Xếp hạng | `/Ranking` | |
 | Hồ sơ | `/Account/Profile` | Desktop: nằm bên phải cạnh Đăng xuất |
 
@@ -55,7 +55,7 @@
 | Trang | Layout | Ghi chú |
 |---|---|---|
 | `Index`, `Study`, `Ranking`, `CreateQuiz`, `Account/Profile` | `_Layout` | Đã bỏ thanh điều hướng riêng của `Index` và `Profile` |
-| `TrialTest` | `_Layout` | `ShowHeader = false`, `ShowFooter = false` |
+| `TrialTest/Index` | `_Layout` | Header/Footer dùng chung; danh sách gọi `GET /api/quizzes` |
 | `Account/Login`, `Signup`, `Authentication`, `ForgetPassword`, `ResetPassword`, `Terms` | `null` | Giữ giao diện auth riêng |
 
 Việc còn lại cho trang (UI):
