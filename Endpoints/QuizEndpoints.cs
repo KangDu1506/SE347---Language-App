@@ -7,10 +7,11 @@ using SE347.Services;
 namespace SE347.Endpoints
 {
     /// <summary>
-    /// /api/quizzes/*: danh mục, tìm kiếm, chi tiết và BXH riêng của đề thi thử độc lập (S3-07).
+    /// /api/quizzes/*: danh mục, tìm kiếm, chi tiết và BXH riêng của đề thi thử độc lập (S3-07),
+    /// tạo / sửa / xóa đề cá nhân (S3-09).
     /// 403 profile_inactive nếu hồ sơ không active, giống /api/lessons.
     /// Đề không tồn tại hoặc không có quyền xem (private của người khác, chưa publish) đều trả 404.
-    /// Không endpoint nào ở đây trả câu hỏi / đáp án.
+    /// Chỉ GET /api/quizzes/{id}/edit (riêng tác giả) trả đáp án; các endpoint đọc khác không trả câu hỏi.
     /// </summary>
     public static class QuizEndpoints
     {
@@ -84,11 +85,111 @@ namespace SE347.Endpoints
                 return ranking is null ? NotFound(idOrSlug) : Results.Ok(ranking);
             });
 
+            // ── Tạo / sửa / xóa đề cá nhân (S3-09) ──────────────────
+
+            // POST /api/quizzes: tạo đề standalone của user hiện tại, trả 201 + QuizDetailDto
+            group.MapPost("/", async (QuizUpsertRequest? request, ClaimsPrincipal user, ILessonAccessService access,
+                IQuizAuthoringService authoring, IStandaloneQuizService quizzes, CancellationToken ct) =>
+            {
+                if (user.GetUserId() is not Guid userId)
+                {
+                    return Results.Unauthorized();
+                }
+
+                if (await access.CheckProfileAsync(userId, ct) is not LessonAccess.Allowed and var denied)
+                {
+                    return LessonEndpoints.Forbidden(denied);
+                }
+
+                var result = await authoring.CreateAsync(userId, request, ct);
+                if (result.Status != QuizAuthoringStatus.Ok)
+                {
+                    return AuthoringFailure(result.Status, result.Errors, string.Empty);
+                }
+
+                var detail = await quizzes.GetDetailAsync(userId, result.Value.ToString(), ct);
+                return Results.Created($"/api/quizzes/{result.Value}", detail);
+            });
+
+            // PUT /api/quizzes/{id}: thay toàn bộ nội dung đề (chỉ tác giả)
+            group.MapPut("/{id}", async (string id, QuizUpsertRequest? request, ClaimsPrincipal user, ILessonAccessService access,
+                IQuizAuthoringService authoring, IStandaloneQuizService quizzes, CancellationToken ct) =>
+            {
+                if (user.GetUserId() is not Guid userId)
+                {
+                    return Results.Unauthorized();
+                }
+
+                if (await access.CheckProfileAsync(userId, ct) is not LessonAccess.Allowed and var denied)
+                {
+                    return LessonEndpoints.Forbidden(denied);
+                }
+
+                var result = await authoring.UpdateAsync(userId, id, request, ct);
+                return result.Status == QuizAuthoringStatus.Ok
+                    ? Results.Ok(await quizzes.GetDetailAsync(userId, result.Value.ToString(), ct))
+                    : AuthoringFailure(result.Status, result.Errors, id);
+            });
+
+            // DELETE /api/quizzes/{id}: xóa hẳn nếu chưa ai làm, ngược lại ẩn đề (is_published = false)
+            group.MapDelete("/{id}", async (string id, ClaimsPrincipal user, ILessonAccessService access,
+                IQuizAuthoringService authoring, CancellationToken ct) =>
+            {
+                if (user.GetUserId() is not Guid userId)
+                {
+                    return Results.Unauthorized();
+                }
+
+                if (await access.CheckProfileAsync(userId, ct) is not LessonAccess.Allowed and var denied)
+                {
+                    return LessonEndpoints.Forbidden(denied);
+                }
+
+                var result = await authoring.DeleteAsync(userId, id, ct);
+                return result.Status == QuizAuthoringStatus.Ok
+                    ? Results.Ok(result.Value)
+                    : AuthoringFailure(result.Status, result.Errors, id);
+            });
+
+            // GET /api/quizzes/{id}/edit: nội dung đầy đủ kèm đáp án cho form sửa đề (chỉ tác giả)
+            group.MapGet("/{id}/edit", async (string id, ClaimsPrincipal user, ILessonAccessService access,
+                IQuizAuthoringService authoring, CancellationToken ct) =>
+            {
+                if (user.GetUserId() is not Guid userId)
+                {
+                    return Results.Unauthorized();
+                }
+
+                if (await access.CheckProfileAsync(userId, ct) is not LessonAccess.Allowed and var denied)
+                {
+                    return LessonEndpoints.Forbidden(denied);
+                }
+
+                var result = await authoring.GetForEditAsync(userId, id, ct);
+                return result.Status == QuizAuthoringStatus.Ok
+                    ? Results.Ok(result.Value)
+                    : AuthoringFailure(result.Status, result.Errors, id);
+            });
+
             return app;
         }
 
         private static IResult NotFound(string idOrSlug) =>
             Results.NotFound(new { error = $"Không tìm thấy đề thi '{idOrSlug}'." });
+
+        /// <summary>400 (ValidationProblem kèm lỗi theo field) / 403 not_quiz_owner / 404 / 409 slug_taken.</summary>
+        private static IResult AuthoringFailure(QuizAuthoringStatus status, IDictionary<string, string[]>? errors, string id) => status switch
+        {
+            QuizAuthoringStatus.Invalid => Results.ValidationProblem(errors ?? new Dictionary<string, string[]>(),
+                title: "Dữ liệu đề thi không hợp lệ."),
+            QuizAuthoringStatus.NotOwner => Results.Json(
+                new { error = "Chỉ tác giả mới được sửa hoặc xóa đề thi này.", code = "not_quiz_owner" },
+                statusCode: StatusCodes.Status403Forbidden),
+            QuizAuthoringStatus.SlugTaken => Results.Json(
+                new { error = "Slug đã được đề thi khác sử dụng.", code = "slug_taken" },
+                statusCode: StatusCodes.Status409Conflict),
+            _ => NotFound(id),
+        };
 
         /// <summary>Chuẩn hóa tham số GET /api/quizzes; trả lỗi tiếng Việt nếu giá trị không hợp lệ.</summary>
         internal static (QuizListQuery? Query, string? Error) ParseListQuery(string? q, string? category, string? level,
