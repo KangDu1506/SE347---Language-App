@@ -62,7 +62,8 @@
                 {
                     // Trang chi tiết bài học thuộc mục Học tập
                     var isActive = string.Equals(currentPage, link.Href, StringComparison.OrdinalIgnoreCase)
-                        || (link.Href == "/Study" && string.Equals(currentPage, "/Lesson", StringComparison.OrdinalIgnoreCase));
+                        || (link.Href == "/Study" && string.Equals(currentPage, "/Lesson", StringComparison.OrdinalIgnoreCase))
+                        || (link.Href == "/TrialTest" && currentPage.StartsWith("/TrialTest/", StringComparison.OrdinalIgnoreCase));
                     <a class="site-nav__link@(isActive ? " is-active" : string.Empty)" href="@link.Href" aria-current="@(isActive ? "page" : null)">
                         <svg class="site-nav__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="@link.Icon" /></svg>
                         <span data-i18n="@link.I18nKey">@link.Label</span>

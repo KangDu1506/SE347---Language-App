@@ -1,0 +1,104 @@
+@page
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Thi thử";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/TrialTest.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <partial name="_SupabaseClient" />
+    <script src="~/js/Shared/api.js" asp-append-version="true" defer></script>
+    <script src="~/js/auth-guard.js" asp-append-version="true" defer></script>
+    <script src="~/js/trialtest.js" asp-append-version="true" defer></script>
+}
+
+<main class="trial-page" data-trial-list>
+    <header class="trial-header">
+        <div>
+            <p class="trial-eyebrow">THƯ VIỆN ĐỀ THI</p>
+            <h1>Thi thử</h1>
+            <p class="trial-subtitle">Chọn một chủ đề, đặt mục tiêu và bắt đầu luyện tập.</p>
+        </div>
+        <a class="trial-create" href="/CreateQuiz">
+            <span aria-hidden="true">+</span>
+            Tạo bài kiểm tra
+        </a>
+    </header>
+
+    <form class="trial-filters" data-filter-form role="search">
+        <label class="trial-search">
+            <span>Tìm đề thi</span>
+            <input name="q" type="search" maxlength="100" placeholder="Tên đề, chủ đề hoặc mô tả" autocomplete="off" />
+        </label>
+        <label>
+            <span>Chủ đề</span>
+            <select name="category">
+                <option value="">Tất cả chủ đề</option>
+                <option value="vocabulary">Từ vựng</option>
+                <option value="grammar">Ngữ pháp</option>
+                <option value="listening">Nghe</option>
+                <option value="speaking">Nói</option>
+            </select>
+        </label>
+        <label>
+            <span>Trình độ</span>
+            <select name="level">
+                <option value="">Mọi trình độ</option>
+                <option value="A1">A1</option>
+                <option value="A2">A2</option>
+                <option value="B1">B1</option>
+                <option value="B2">B2</option>
+                <option value="C1">C1</option>
+                <option value="C2">C2</option>
+            </select>
+        </label>
+        <label>
+            <span>Nguồn đề</span>
+            <select name="scope">
+                <option value="all">Tất cả nguồn</option>
+                <option value="system">Hệ thống</option>
+                <option value="public">Cộng đồng</option>
+                <option value="mine">Của tôi</option>
+            </select>
+        </label>
+        <label>
+            <span>Trạng thái</span>
+            <select name="status">
+                <option value="">Mọi trạng thái</option>
+                <option value="none">Chưa làm</option>
+                <option value="in_progress">Đang làm dở</option>
+                <option value="submitted">Đã nộp</option>
+            </select>
+        </label>
+        <div class="trial-filter-actions">
+            <button type="submit">Tìm kiếm</button>
+            <button type="reset" data-reset-filters aria-label="Xóa bộ lọc" title="Xóa bộ lọc">Xóa lọc</button>
+        </div>
+    </form>
+
+    <section class="trial-results" aria-label="Danh sách đề thi">
+        <div class="trial-results__heading">
+            <h2>Đề thi</h2>
+            <p data-result-count aria-live="polite"></p>
+        </div>
+        <div class="trial-state" data-loading role="status">Đang tải danh sách đề thi...</div>
+        <div class="trial-state trial-state--error" data-error hidden>
+            <strong>Chưa tải được danh sách.</strong>
+            <span data-error-message>Vui lòng thử lại.</span>
+            <button type="button" data-retry>Thử lại</button>
+        </div>
+        <div class="trial-state" data-empty hidden>
+            <strong>Không tìm thấy đề phù hợp.</strong>
+            <span>Thử thay đổi từ khóa hoặc bộ lọc để xem thêm đề thi.</span>
+        </div>
+        <div class="trial-grid" data-quiz-list aria-live="polite"></div>
+        <nav class="trial-pagination" data-pagination aria-label="Phân trang danh sách đề" hidden>
+            <button type="button" data-page-prev aria-label="Trang trước">← Trước</button>
+            <span data-page-label></span>
+            <button type="button" data-page-next aria-label="Trang sau">Sau →</button>
+        </nav>
+    </section>
+</main>
