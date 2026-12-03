@@ -166,8 +166,13 @@
             }
             return;
         }
+        const path = typeof event.composedPath === 'function' ? event.composedPath() : [];
+        if (event.target.closest?.('[data-api-key-confirm-dialog], [data-chat-open-settings]')
+            || path.some(node => node?.matches?.('[data-api-key-confirm-dialog], [data-chat-open-settings]'))) {
+            return;
+        }
         document.querySelectorAll('[data-preferences-menu][open]').forEach(menu => {
-            if (!menu.contains(event.target)) menu.open = false;
+            if (!menu.contains(event.target) && !path.includes(menu)) menu.open = false;
         });
     });
     function syncPreferencesOpenState() {
@@ -182,9 +187,13 @@
     }, true);
     document.addEventListener('keydown', event => {
         if (event.key !== 'Escape') return;
-        document.querySelectorAll('[data-preferences-menu][open]').forEach(menu => {
+        if (document.querySelector('[data-api-key-confirm-dialog][open]')) return;
+        const openMenus = document.querySelectorAll('[data-preferences-menu][open]');
+        if (openMenus.length === 0) return;
+        event.stopImmediatePropagation();
+        openMenus.forEach(menu => {
             menu.open = false;
-            menu.querySelector('summary').focus();
+            menu.querySelector('summary')?.focus();
         });
     });
     window.addEventListener('storage', event => {

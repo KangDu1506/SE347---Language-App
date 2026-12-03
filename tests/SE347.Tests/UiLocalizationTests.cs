@@ -57,8 +57,20 @@ namespace SE347.Tests
             Assert.Contains("Leaderboard", rankingHtml);
             Assert.Contains("This week", rankingHtml);
             Assert.Contains("Appearance", rankingHtml);
+            Assert.Contains("API Keys", rankingHtml);
             Assert.Contains("Terms of use", rankingHtml);
             Assert.Contains("data-i18n=\"ui.this_week\"", rankingHtml);
+
+            using var indexRequest = new HttpRequestMessage(HttpMethod.Get, "/");
+            indexRequest.Headers.Add("Cookie", "se347.language=en");
+            using var indexResponse = await client.SendAsync(indexRequest);
+
+            Assert.Equal(HttpStatusCode.OK, indexResponse.StatusCode);
+            var indexHtml = await indexResponse.Content.ReadAsStringAsync();
+
+            Assert.Contains("Open Settings", indexHtml);
+            Assert.Contains("No API key", indexHtml);
+            Assert.DoesNotContain("chat-widget__settings-trigger", indexHtml);
         }
 
         [Fact]

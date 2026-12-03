@@ -276,7 +276,7 @@ body.has-drawer-open { overflow: hidden; }
     .site-header.is-drawer-open,
     .site-header.is-drawer-closing { z-index: 900; }
     .site-header.is-preferences-open,
-    .site-header:has([data-preferences-menu][open]) { z-index: 999; }
+    .site-header:has([data-preferences-menu][open]) { z-index: 1010; }
 
     .site-header__inner { gap: var(--space-3); min-height: 64px; width: calc(100% - 32px); }
 

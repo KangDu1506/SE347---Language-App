@@ -18,6 +18,33 @@
                 </div>
                 <partial name="_Preferences" />
             </section>
+            <details class="preferences-accordion" data-api-keys-accordion>
+                <summary class="preferences-accordion__summary" aria-controls="preferences-apikeys-panel">
+                    <span class="preferences-accordion__summary-copy">
+                        <span class="preferences-accordion__title-row">
+                            <span class="preferences-menu__section-title" id="preferences-apikeys-title" data-i18n="settings.api_keys">Khóa API</span>
+                            <span class="preferences-accordion__count" data-api-keys-count>0/3</span>
+                        </span>
+                        <span class="preferences-menu__section-desc" data-i18n="settings.api_keys_desc">Quản lý khóa API và model cho chatbot.</span>
+                    </span>
+                    <svg class="preferences-accordion__chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="m6 9 6 6 6-6" />
+                    </svg>
+                </summary>
+                <div class="preferences-accordion__content" id="preferences-apikeys-panel" role="region" aria-labelledby="preferences-apikeys-title">
+                    <div class="api-keys__toolbar">
+                        <p class="api-keys__toolbar-note" data-api-keys-note hidden data-i18n="settings.api_keys_all_added">Đã thêm đủ tất cả nhà cung cấp hỗ trợ.</p>
+                        <button class="api-keys__add-btn" type="button" data-api-keys-add>
+                            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                <path d="M12 5v14M5 12h14" />
+                            </svg>
+                            <span data-i18n="settings.api_keys_add">Thêm</span>
+                        </button>
+                    </div>
+                    <div class="api-keys__list" data-api-keys-list></div>
+                    <p class="api-keys__empty" data-api-keys-empty data-i18n="settings.api_keys_empty">Chưa có khóa API nào. Nhấn Thêm để bắt đầu.</p>
+                </div>
+            </details>
         </div>
     </div>
 </details>

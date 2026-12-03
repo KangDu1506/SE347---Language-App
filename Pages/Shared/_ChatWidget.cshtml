@@ -18,16 +18,13 @@
             <header class="chat-widget__header">
                 <h2>Chat bot</h2>
                 <div class="chat-widget__actions">
-                    <button class="chat-widget__settings-trigger"
-                            type="button"
-                            aria-label="Mở cài đặt chatbot"
-                            aria-controls="chat-widget-settings"
-                            aria-expanded="false">
-                        <svg viewBox="0 0 24 24" aria-hidden="true">
-                            <circle cx="12" cy="12" r="3" />
-                            <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
-                        </svg>
-                    </button>
+                    <select class="chat-widget__model-select"
+                            id="chat-widget-model-select"
+                            data-i18n-aria-label="chatbot.model_select_label"
+                            aria-label="Chọn model chat"
+                            disabled>
+                        <option value="" data-i18n="chatbot.no_key_option">Chưa có key</option>
+                    </select>
                     <button class="chat-widget__close"
                             type="button"
                             aria-label="Đóng hộp thoại chatbot">
@@ -39,6 +36,22 @@
             </header>
             <div class="chat-widget__stage">
                 <div class="chat-widget__body"></div>
+                <div class="chat-widget__missing-key" hidden>
+                    <div class="chat-widget__missing-key-card">
+                        <div class="chat-widget__missing-key-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" focusable="false">
+                                <circle cx="8" cy="15" r="4" />
+                                <path d="M10.85 12.15 19 4m-3 3 2 2m-4-1 2 2" />
+                            </svg>
+                        </div>
+                        <h3 class="chat-widget__missing-key-title" data-i18n="chatbot.missing_key_title">Thiếu API key</h3>
+                        <p class="chat-widget__missing-key-desc" data-i18n="chatbot.missing_key_desc">Vui lòng thêm API key trong Cài đặt để chọn model và bắt đầu trò chuyện.</p>
+                        <button class="chat-widget__open-settings"
+                                type="button"
+                                data-chat-open-settings
+                                data-i18n="chatbot.open_settings">Mở cài đặt</button>
+                    </div>
+                </div>
                 <div class="chat-widget__voice-wave" aria-hidden="true">
                     <canvas class="chat-widget__voice-canvas"></canvas>
                     <p class="chat-widget__voice-hint"></p>
@@ -100,55 +113,6 @@
                     </div>
                 </div>
             </form>
-        </section>
-        <section class="chat-widget__settings"
-                 id="chat-widget-settings"
-                 role="dialog"
-                 aria-modal="true"
-                 data-i18n-aria-label="chatbot.setup_title"
-                 aria-label="Cài đặt chat bot"
-                 hidden>
-            <header class="chat-widget__header">
-                <h2 data-i18n="chatbot.setup_title">Cài đặt chat bot</h2>
-                <button class="chat-widget__settings-close"
-                        type="button"
-                        aria-label="Đóng cài đặt chatbot">
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="m6 6 12 12M18 6 6 18" />
-                    </svg>
-                </button>
-            </header>
-            <form class="chat-widget__setup-form">
-                <label for="chat-widget-provider" data-i18n="chatbot.provider">Hãng cung cấp API</label>
-                <select id="chat-widget-provider" name="provider" required>
-                    <option value="" selected disabled>--</option>
-                    <option value="openai">OpenAI</option>
-                    <option value="gemini">Google Gemini</option>
-                    <option value="anthropic">Anthropic</option>
-                </select>
-                <label for="chat-widget-api-key">API key</label>
-                <div class="chat-widget__key-row">
-                    <input id="chat-widget-api-key"
-                           name="apiKey"
-                           type="password"
-                           autocomplete="off"
-                           spellcheck="false"
-                           required>
-                    <button class="chat-widget__confirm" type="submit">Confirm</button>
-                </div>
-            </form>
-            <p class="chat-widget__status" role="status" aria-live="polite"></p>
-            <div class="chat-widget__model-picker" hidden>
-                <label for="chat-widget-model-search">Tìm kiếm model</label>
-                <input id="chat-widget-model-search"
-                       class="chat-widget__model-search"
-                       type="search"
-                       autocomplete="off">
-                <div class="chat-widget__model-cards"
-                     role="listbox"
-                     aria-label="Model khả dụng"></div>
-                <p class="chat-widget__models-empty" data-i18n="chatbot.models_empty" hidden>Không tìm thấy model phù hợp.</p>
-            </div>
         </section>
     </div>
 </div>
