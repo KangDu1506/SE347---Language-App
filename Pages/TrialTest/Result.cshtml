@@ -1,0 +1,76 @@
+@page "/TrialTest/Result/{attemptId:long}"
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Kết quả thi thử";
+    var attemptId = ViewContext.RouteData.Values["attemptId"]?.ToString() ?? string.Empty;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/TrialTest.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/Result.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <partial name="_SupabaseClient" />
+    <script src="~/js/Shared/api.js" asp-append-version="true" defer></script>
+    <script src="~/js/auth-guard.js" asp-append-version="true" defer></script>
+    <script src="~/js/trialtest-result.js" asp-append-version="true" defer></script>
+}
+
+<main class="trial-page trial-result-page result-page" data-trial-result data-attempt-id="@attemptId">
+    <nav class="trial-breadcrumb" aria-label="Đường dẫn">
+        <a href="/TrialTest">Thi thử</a>
+        <span aria-hidden="true">/</span>
+        <a data-crumb-quiz href="/TrialTest">Đề thi</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Kết quả</span>
+    </nav>
+
+    <section class="result-loading" data-view="loading" aria-busy="true" aria-live="polite">
+        <p class="visually-hidden">Đang tải kết quả...</p>
+        <div class="result-skeleton result-skeleton--hero"></div>
+        <div class="result-skeleton"></div>
+        <div class="result-skeleton"></div>
+    </section>
+
+    <section class="sticker result-message" data-view="message" role="alert" hidden>
+        <svg class="foxy" aria-hidden="true"><use data-message-foxy href="/images/mascot/foxy.svg#foxy-sad" /></svg>
+        <h1 data-message-title></h1>
+        <p data-message-text></p>
+        <div class="result-message__actions" data-message-actions></div>
+    </section>
+
+    <div class="result-ready" data-view="ready" hidden>
+        <section class="sticker result-hero" aria-labelledby="trial-result-title">
+            <div class="result-score" role="img" data-score-ring>
+                <span class="result-score__value" data-score aria-hidden="true"></span>
+                <span class="result-score__unit" aria-hidden="true">%</span>
+            </div>
+            <div class="result-hero__text">
+                <p class="result-eyebrow" data-quiz-heading></p>
+                <h1 id="trial-result-title" data-result-title></h1>
+                <p class="result-summary" data-result-summary></p>
+                <ul class="result-badges" data-badges></ul>
+            </div>
+            <svg class="foxy result-foxy" aria-hidden="true"><use data-foxy href="/images/mascot/foxy.svg#foxy-wave" /></svg>
+        </section>
+
+        <dl class="result-stats trial-result-stats">
+            <div class="sticker result-stat result-stat--correct"><dt>Đúng</dt><dd data-stat="correct"></dd></div>
+            <div class="sticker result-stat result-stat--wrong"><dt>Sai</dt><dd data-stat="wrong"></dd></div>
+            <div class="sticker result-stat trial-result-stat--skipped"><dt>Bỏ trống</dt><dd data-stat="skipped"></dd></div>
+            <div class="sticker result-stat result-stat--time"><dt>Thời gian</dt><dd data-stat="time"></dd></div>
+            <div class="sticker result-stat result-stat--xp"><dt>XP nhận được</dt><dd data-stat="xp"></dd></div>
+            <div class="sticker result-stat trial-result-stat--rank"><dt data-rank-label>Hạng trên BXH</dt><dd data-rank-value></dd></div>
+        </dl>
+
+        <p class="trial-result-rank-note" data-rank-note></p>
+
+        <div class="result-actions trial-result-actions">
+            <a class="btn btn--ink btn--lg" data-cta="review" href="#">Xem lại bài làm</a>
+            <a class="btn btn--secondary btn--lg" data-cta="ranking" href="#">BXH của bài</a>
+            <a class="btn btn--lg" data-cta="retake" href="#" hidden>Làm lại</a>
+            <a class="btn btn--lg" data-cta="list" href="/TrialTest">Về danh sách</a>
+        </div>
+    </div>
+</main>
