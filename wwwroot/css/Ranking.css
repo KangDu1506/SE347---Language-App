@@ -97,8 +97,13 @@
 }
 .ranking-tab:hover { color: var(--text-primary); }
 .ranking-tab[aria-selected="true"] { color: var(--paper-text); }
+.ranking-tabs:not(.is-ready) .ranking-tab[aria-selected="true"] {
+    background: var(--surface-orange);
+    box-shadow: inset 0 0 0 2px var(--ink);
+}
 .ranking-tab:focus-visible { outline: 3px solid var(--color-secondary); outline-offset: 2px; }
 .ranking-tabs__pill {
+    box-sizing: border-box;
     position: absolute;
     top: 4px;
     bottom: 4px;
@@ -108,6 +113,7 @@
     border: var(--border-sticker-thin);
     border-radius: var(--radius-pill);
     background: var(--surface-orange);
+    opacity: 0;
     transform: translateX(0);
     transition:
         transform var(--tabs-dur) var(--tabs-ease),
@@ -115,6 +121,7 @@
     will-change: transform, width;
     pointer-events: none;
 }
+.ranking-tabs.is-ready .ranking-tabs__pill { opacity: 1; }
 
 .ranking-panel:focus { outline: none; }
 .ranking-panel:focus-visible { outline: 3px solid var(--color-secondary); outline-offset: 6px; border-radius: var(--radius-md); }

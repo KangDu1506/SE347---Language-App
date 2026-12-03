@@ -1,19 +1,49 @@
 (() => {
     const root = document.documentElement;
+    const LOCALES = ['vi', 'en'];
+    const CACHE_PREFIX = 'se347.i18n.dict.';
+    const COOKIE_MAX_AGE = 31536000;
+    const version = document.querySelector('meta[name="i18n-version"]')?.content || '';
     const dictionaries = {};
+    const freshLocales = {};
     const originals = new WeakMap();
     let language = root.lang === 'en' ? 'en' : 'vi';
-    const savedTheme = (() => { try { return localStorage.getItem('se347.theme'); } catch { return null; } })();
+
+    const read = key => { try { return localStorage.getItem(key); } catch { return null; } };
+    const write = (key, value) => { try { localStorage.setItem(key, value); } catch { /* Session still works. */ } };
+    const writeLanguageCookie = value => {
+        try {
+            document.cookie = `se347.language=${value}; path=/; max-age=${COOKIE_MAX_AGE}; SameSite=Lax`;
+        } catch { /* Cookie unavailable; localStorage still works. */ }
+    };
+
+    const savedTheme = read('se347.theme');
     let themePreference = ['light', 'dark', 'system'].includes(savedTheme)
         ? savedTheme
         : (root.dataset.theme === 'dark' ? 'dark' : 'light');
     let theme = resolveTheme(themePreference);
-    const write = (key, value) => { try { localStorage.setItem(key, value); } catch { /* Session still works. */ } };
+
     function resolveTheme(value) {
         return value === 'system'
             ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
             : value;
     }
+
+    // Hydrate cached dictionaries synchronously so AppI18n.t() works immediately on page load.
+    for (const locale of LOCALES) {
+        const raw = read(`${CACHE_PREFIX}${locale}`);
+        if (!raw) continue;
+        try {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.d && typeof parsed.d === 'object') {
+                dictionaries[locale] = parsed.d;
+                if (version && parsed.v === version) {
+                    freshLocales[locale] = true;
+                }
+            }
+        } catch { /* Ignore corrupted cache; network fetch below refreshes it. */ }
+    }
+
     const t = (key, fallback = '') => {
         const value = dictionaries[language]?.[key] ?? dictionaries.vi?.[key];
         return typeof value === 'string' ? value : fallback;
@@ -37,9 +67,9 @@
             if (element.textContent !== value) element.textContent = value;
         }
         for (const attribute of ['placeholder', 'title', 'aria-label', 'content']) {
-            const key = element.getAttribute(`data-i18n-${attribute}`);
-            if (key) {
-                const value = t(key, element.getAttribute(attribute) || '');
+            const attrKey = element.getAttribute(`data-i18n-${attribute}`);
+            if (attrKey) {
+                const value = t(attrKey, element.getAttribute(attribute) || '');
                 if (element.getAttribute(attribute) !== value) element.setAttribute(attribute, value);
             }
         }
@@ -59,10 +89,13 @@
         document.querySelectorAll('[data-theme-toggle]').forEach(el => { el.setAttribute('aria-pressed', String(theme === 'dark')); });
     }
     function setLanguage(value, persist = true) {
-        if (!['vi', 'en'].includes(value)) return;
+        if (!LOCALES.includes(value)) return;
         language = value;
         root.lang = value;
-        if (persist) write('se347.language', value);
+        if (persist) {
+            write('se347.language', value);
+            writeLanguageCookie(value);
+        }
         translate();
         syncControls();
         window.dispatchEvent(new CustomEvent('app:languagechange', { detail: { language } }));
@@ -80,13 +113,23 @@
         element.dataset.i18n = key;
         apply(element);
     }
-    const ready = Promise.all(['vi', 'en'].map(async locale => {
-        try {
-            const response = await fetch(`${root.dataset.appBase || '/'}assets/_lang/${locale}.json`);
-            if (!response.ok) throw new Error(`HTTP ${response.status}`);
-            dictionaries[locale] = await response.json();
-        } catch { /* Keep the Razor fallback if dictionaries are unavailable. */ }
-    })).then(() => { translate(); syncControls(); });
+
+    const localesToFetch = LOCALES.filter(locale => !freshLocales[locale]);
+    const ready = localesToFetch.length === 0
+        ? Promise.resolve()
+        : Promise.all(localesToFetch.map(async locale => {
+            try {
+                const query = version ? `?v=${encodeURIComponent(version)}` : '';
+                const response = await fetch(`${root.dataset.appBase || '/'}assets/_lang/${locale}.json${query}`);
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const data = await response.json();
+                dictionaries[locale] = data;
+                if (version) {
+                    write(`${CACHE_PREFIX}${locale}`, JSON.stringify({ v: version, d: data }));
+                }
+            } catch { /* Keep the SSR Razor fallback or stale cache if dictionaries are unavailable. */ }
+        })).then(() => { translate(); syncControls(); });
+
     window.AppI18n = {
         t, setText, translate, setLanguage, setTheme, ready,
         get language() { return language; },
@@ -113,10 +156,30 @@
             setTheme(value);
             window.dispatchEvent(new CustomEvent('app:preferencecontrol', { detail: { theme: value } }));
         }
+        const closeBtn = event.target.closest('[data-preferences-close]');
+        const backdrop = event.target.closest('[data-preferences-backdrop]');
+        if (closeBtn || backdrop) {
+            const menu = (closeBtn || backdrop).closest('[data-preferences-menu]');
+            if (menu?.open) {
+                menu.open = false;
+                if (closeBtn) menu.querySelector('summary')?.focus();
+            }
+            return;
+        }
         document.querySelectorAll('[data-preferences-menu][open]').forEach(menu => {
             if (!menu.contains(event.target)) menu.open = false;
         });
     });
+    function syncPreferencesOpenState() {
+        const anyOpen = document.querySelector('[data-preferences-menu][open]') !== null;
+        document.body?.classList.toggle('has-preferences-open', anyOpen);
+        document.querySelectorAll('[data-site-header]').forEach(header => {
+            header.classList.toggle('is-preferences-open', header.querySelector('[data-preferences-menu][open]') !== null);
+        });
+    }
+    document.addEventListener('toggle', event => {
+        if (event.target?.matches?.('[data-preferences-menu]')) syncPreferencesOpenState();
+    }, true);
     document.addEventListener('keydown', event => {
         if (event.key !== 'Escape') return;
         document.querySelectorAll('[data-preferences-menu][open]').forEach(menu => {
@@ -125,7 +188,11 @@
         });
     });
     window.addEventListener('storage', event => {
-        if (event.key === 'se347.language' || event.key === null) setLanguage(event.newValue === 'en' ? 'en' : 'vi', false);
+        if (event.key === 'se347.language' || event.key === null) {
+            const next = event.newValue === 'en' ? 'en' : 'vi';
+            setLanguage(next, false);
+            writeLanguageCookie(next);
+        }
         if (event.key === 'se347.theme' || event.key === null) {
             const value = ['light', 'dark', 'system'].includes(event.newValue) ? event.newValue : 'light';
             setTheme(value, false);

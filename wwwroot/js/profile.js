@@ -490,7 +490,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     async function loadProfileData() {
         if (isLoading || !window.AppApi) return;
-        const session = (await window.sb?.auth.getSession())?.data?.session;
+        const session = window.AppAuthSession?.ensureValidSession
+            ? await window.AppAuthSession.ensureValidSession()
+            : (await window.sb?.auth.getSession())?.data?.session;
         if (!localAuthBypassEnabled && !session?.access_token) return;
 
         isLoading = true;
@@ -870,6 +872,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             await window.AppApi.delete('/api/users/me');
             window.AppUserBadge?.clearCache();
             try { await window.sb?.auth.signOut(); } catch { /* The account is already deactivated server-side. */ }
+            window.AppAuthSession?.clearSession();
             window.location.replace('/Account/Login?deactivated=1');
         } catch (error) {
             button.disabled = false;

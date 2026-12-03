@@ -88,19 +88,23 @@
     // ---------- Tabs ----------
     function movePill(tab, animate) {
         if (!pill || !tab) return;
+        const width = tab.offsetWidth;
+        if (width <= 0) return;
+
+        const ready = tabBar.classList.contains('is-ready');
         const apply = () => {
             pill.style.transform = `translateX(${tab.offsetLeft}px)`;
-            pill.style.width = `${tab.offsetWidth}px`;
+            pill.style.width = `${width}px`;
+            if (!ready) tabBar.classList.add('is-ready');
         };
-        if (animate && !reduceMotion()) {
+        if (animate && ready && !reduceMotion()) {
             apply();
             return;
         }
-        const previous = pill.style.transition;
         pill.style.transition = 'none';
         apply();
         void pill.offsetWidth;
-        pill.style.transition = previous;
+        pill.style.transition = '';
     }
 
     function selectTab(tab, { focus = false } = {}) {
@@ -135,7 +139,21 @@
     });
 
     const activeTab = () => tabs.find(tab => tab.dataset.period === activePeriod) || tabs[0];
-    window.addEventListener('resize', () => movePill(activeTab(), false));
+    const syncPill = () => movePill(activeTab(), false);
+    window.addEventListener('resize', syncPill);
+
+    // auth-guard.js ẩn .ranking-page (hidden = true) trong lúc chờ xác thực;
+    // đo lại pill ngay khi thanh tab hiển thị hoặc đổi kích thước (font, ngôn ngữ, responsive).
+    if (typeof ResizeObserver === 'function') {
+        const pillResizeObserver = new ResizeObserver(syncPill);
+        pillResizeObserver.observe(tabBar);
+        tabs.forEach(tab => pillResizeObserver.observe(tab));
+    }
+    if (typeof MutationObserver === 'function') {
+        new MutationObserver(() => {
+            if (!page.hidden) requestAnimationFrame(syncPill);
+        }).observe(page, { attributes: true, attributeFilter: ['hidden'] });
+    }
 
     // ---------- Tải dữ liệu ----------
     function load(period, { force = false } = {}) {

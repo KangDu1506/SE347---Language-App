@@ -172,15 +172,30 @@
         paintHeaderBadge(cached);
     }
 
+    async function getAuthAccessToken(forceRefresh = false) {
+        if (!window.sb) return null;
+        if (window.AppAuthSession?.getAccessToken) {
+            return await window.AppAuthSession.getAccessToken({ forceRefresh });
+        }
+        return (await window.sb.auth.getSession())?.data?.session?.access_token ?? null;
+    }
+
     async function fetchAndSyncProfile(authUser) {
         try {
             const headers = { Accept: 'application/json' };
             if (window.sb) {
-                const token = (await window.sb.auth.getSession())?.data?.session?.access_token;
+                const token = await getAuthAccessToken();
                 if (!token) return;
                 headers.Authorization = `Bearer ${token}`;
             }
-            const response = await fetch('/api/users/me', { headers });
+            let response = await fetch('/api/users/me', { headers });
+            if (response.status === 401 && window.sb && !window.AppAuthSession?.isExpired?.()) {
+                const refreshed = await getAuthAccessToken(true);
+                if (refreshed) {
+                    headers.Authorization = `Bearer ${refreshed}`;
+                    response = await fetch('/api/users/me', { headers });
+                }
+            }
             if (!response.ok) return;
             const profile = await response.json();
             if (authUser?.id && profile?.id && profile.id !== authUser.id) return;
@@ -192,7 +207,7 @@
 
     async function saveHeaderPreference(preference) {
         const localAuthBypassEnabled = document.querySelector('meta[name="local-auth-bypass"]')?.content === 'true';
-        const token = (await window.sb?.auth.getSession())?.data?.session?.access_token;
+        const token = await getAuthAccessToken();
         if (!token && !localAuthBypassEnabled) return;
 
         let profile;
@@ -201,11 +216,22 @@
         } else {
             const headers = { Accept: 'application/json', 'Content-Type': 'application/json' };
             if (token) headers.Authorization = `Bearer ${token}`;
-            const response = await fetch('/api/users/me', {
+            let response = await fetch('/api/users/me', {
                 method: 'PATCH',
                 headers,
                 body: JSON.stringify(preference)
             });
+            if (response.status === 401 && window.sb && !window.AppAuthSession?.isExpired?.()) {
+                const refreshed = await getAuthAccessToken(true);
+                if (refreshed && refreshed !== token) {
+                    headers.Authorization = `Bearer ${refreshed}`;
+                    response = await fetch('/api/users/me', {
+                        method: 'PATCH',
+                        headers,
+                        body: JSON.stringify(preference)
+                    });
+                }
+            }
             const text = await response.text();
             let body = null;
             if (text) {
@@ -245,13 +271,15 @@
 
         let currentUser = null;
         try {
-            const { data, error } = await window.sb.auth.getUser();
-            if (error || !data?.user) {
+            const verified = window.AppAuthSession?.verifyUser
+                ? await window.AppAuthSession.verifyUser()
+                : await window.sb.auth.getUser().then(({ data, error }) => ({ user: data?.user ?? null, error }));
+            if (!verified.user) {
                 clearCache();
                 resetHeaderBadge();
                 return;
             }
-            currentUser = data.user;
+            currentUser = verified.user;
         } catch {
             return;
         }

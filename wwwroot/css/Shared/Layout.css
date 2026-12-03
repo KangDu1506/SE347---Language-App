@@ -31,6 +31,8 @@ body.has-drawer-open { overflow: hidden; }
     border-bottom: var(--border-sticker);
     background: var(--bg-main);
 }
+.site-header.is-preferences-open,
+.site-header:has([data-preferences-menu][open]) { z-index: 350; }
 
 .site-header__inner {
     display: flex;
@@ -238,11 +240,10 @@ body.has-drawer-open { overflow: hidden; }
     stroke-linejoin: round;
 }
 
-/* Nút tùy chọn giao diện trong header */
+/* Nút cài đặt trong header */
 .site-header .preferences-menu__trigger { border: 2.5px solid var(--ink); border-radius: 12px; color: var(--text-primary); background: var(--bg-card); }
 .site-header .preferences-menu__trigger:hover,
 .site-header .preferences-menu[open] > .preferences-menu__trigger { border-color: var(--ink); background: var(--surface-sand); box-shadow: var(--shadow-sticker-sm); }
-.site-header .preferences-menu__panel { border: var(--border-sticker); border-radius: 14px; box-shadow: var(--shadow-sticker); }
 
 /* ---------- Footer ---------- */
 .site-footer {
@@ -274,6 +275,8 @@ body.has-drawer-open { overflow: hidden; }
 @media (max-width: 760px) {
     .site-header.is-drawer-open,
     .site-header.is-drawer-closing { z-index: 900; }
+    .site-header.is-preferences-open,
+    .site-header:has([data-preferences-menu][open]) { z-index: 999; }
 
     .site-header__inner { gap: var(--space-3); min-height: 64px; width: calc(100% - 32px); }
 
@@ -341,8 +344,16 @@ body.has-drawer-open { overflow: hidden; }
     .site-header.is-drawer-open .site-drawer {
         visibility: visible;
         pointer-events: auto;
-        transform: translateX(0);
+        transform: none;
         transition: transform .24s cubic-bezier(.22, 1, .36, 1), visibility 0s linear 0s;
+    }
+
+    .site-drawer:has([data-preferences-menu][open]) {
+        transform: none;
+    }
+
+    .site-header:not(.is-drawer-open) .site-drawer:has([data-preferences-menu][open]) {
+        transition: none;
     }
 
     .site-drawer__header {
@@ -470,19 +481,16 @@ body.has-drawer-open { overflow: hidden; }
 
     .site-drawer .site-header__logout-icon { display: block; flex-shrink: 0; }
 
-    .site-drawer .preferences-menu__panel {
-        top: auto;
-        bottom: calc(100% + var(--space-3));
-        right: 0;
-        z-index: 220;
-        width: 244px;
-        max-width: calc(100vw - 88px);
-    }
-
     .site-drawer .app-preferences { justify-content: space-between; }
 
     .site-footer { margin-top: var(--space-5); }
-    .site-footer__inner { width: calc(100% - 32px); }
+    .site-footer__inner {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--space-2);
+        width: calc(100% - 32px);
+    }
+    .site-footer__links { margin-top: var(--space-1); }
 }
 
 @media (max-width: 480px) {

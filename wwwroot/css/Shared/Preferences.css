@@ -90,28 +90,223 @@ html[lang="en"] .app-preferences__en { display: block; }
 }
 .account-toolbar__brand span { color: var(--color-brand); }
 .account-toolbar + .account-page { min-height: calc(100svh - 80px); }
-/* Signed-in pages: preferences live in the existing header, behind one quiet button. */
+/* Signed-in pages: settings live in the existing header, behind one trigger button. */
 .preferences-menu { position: relative; flex: 0 0 44px; }
 .preferences-menu__trigger { list-style: none; }
 .preferences-menu__trigger::-webkit-details-marker { display: none; }
+.preferences-menu__backdrop { display: none; }
 .preferences-menu__panel {
     box-sizing: border-box;
     position: absolute;
-    z-index: 110;
-    top: calc(100% + var(--space-2));
+    z-index: 310;
+    top: calc(100% + 10px);
     right: 0;
-    width: 240px;
-    max-width: calc(100vw - 24px);
-    padding: var(--space-4);
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-md);
+    display: flex;
+    flex-direction: column;
+    width: min(360px, calc(100vw - 32px));
+    height: min(460px, calc(100vh - 110px));
+    min-height: min(360px, calc(100vh - 110px));
+    padding: 0;
+    overflow: hidden;
+    border: var(--border-sticker);
+    border-radius: 20px;
     color: var(--text-primary);
-    background: var(--bg-card);
-    box-shadow: var(--shadow-md);
+    background: var(--bg-main);
+    box-shadow: var(--shadow-sticker-lg);
+}
+.preferences-menu[open] > .preferences-menu__panel {
+    animation: preferences-panel-in .18s cubic-bezier(.22, 1, .36, 1);
+}
+.preferences-menu__header {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 58px;
+    padding: 8px 12px 8px 18px;
+    border-bottom: 2px dashed var(--border-strong);
 }
 .preferences-menu__heading {
-    margin: 0 0 var(--space-2);
-    font: var(--fw-bold) var(--fs-sm)/var(--lh-body) var(--font-sans);
+    margin: 0;
+    color: var(--text-primary);
+    font-family: var(--font-display);
+    font-size: 19px;
+    font-weight: var(--fw-heavy);
+    line-height: 1.25;
+}
+.preferences-menu__close {
+    box-sizing: border-box;
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border: 2px solid var(--ink);
+    border-radius: 12px;
+    color: var(--text-primary);
+    background: var(--bg-card);
+    cursor: pointer;
+    transition: background-color .16s ease, transform .12s ease, box-shadow .12s ease;
+}
+.preferences-menu__close:hover {
+    color: var(--paper-text);
+    background: var(--surface-sand);
+    box-shadow: var(--shadow-sticker-sm);
+    transform: translate(-1px, -1px);
+}
+.preferences-menu__close:active {
+    box-shadow: none;
+    transform: translate(1px, 1px);
+}
+.preferences-menu__close svg {
+    width: 19px;
+    height: 19px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.25;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.preferences-menu__body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+.preferences-menu__section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px;
+    border: 2px solid var(--border-strong);
+    border-radius: 16px;
+    background: var(--bg-card);
+}
+.preferences-menu__section-head {
+    display: grid;
+    gap: 2px;
+}
+.preferences-menu__section-title {
+    margin: 0;
+    color: var(--text-primary);
+    font-family: var(--font-display);
+    font-size: var(--fs-md);
+    font-weight: var(--fw-heavy);
+    line-height: 1.25;
+}
+.preferences-menu__section-desc {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-semibold);
+    line-height: 1.45;
+}
+.preferences-menu__section .app-preferences {
+    width: 100%;
+    justify-content: space-between;
+    gap: 10px;
+}
+.preferences-menu__section .app-preferences__language {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+    min-height: 46px;
+    padding: 0 12px;
+    border: 2px solid var(--ink);
+    border-radius: 12px;
+    color: var(--text-primary);
+    background: var(--bg-main);
+    transition: background-color .16s ease, transform .12s ease, box-shadow .12s ease;
+}
+.preferences-menu__section .app-preferences__theme {
+    flex: 0 0 46px;
+    width: 46px;
+    height: 46px;
+    border: 2px solid var(--ink);
+    border-radius: 12px;
+    color: var(--text-primary);
+    background: var(--bg-main);
+    transition: background-color .16s ease, transform .12s ease, box-shadow .12s ease;
+}
+.preferences-menu__section .app-preferences__language:hover,
+.preferences-menu__section .app-preferences__theme:hover {
+    border-color: var(--ink);
+    color: var(--paper-text);
+    background: var(--surface-sand);
+    box-shadow: var(--shadow-sticker-sm);
+    transform: translate(-1px, -1px);
+}
+.preferences-menu__section .app-preferences__language:active,
+.preferences-menu__section .app-preferences__theme:active {
+    box-shadow: none;
+    transform: translate(1px, 1px);
+}
+[data-theme="dark"] :is(
+    .preferences-menu__close:hover,
+    .preferences-menu__section .app-preferences__language:hover,
+    .preferences-menu__section .app-preferences__theme:hover
+) {
+    color: var(--paper-text);
+    --text-primary: var(--paper-text);
+}
+@keyframes preferences-panel-in {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+@keyframes preferences-panel-mobile-in {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+@media (max-width: 760px) {
+    body.has-preferences-open { overflow: hidden; }
+    .preferences-menu[open] > .preferences-menu__backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 998;
+        visibility: visible;
+        pointer-events: auto;
+        background: rgb(26 18 9 / 48%);
+        backdrop-filter: blur(3px);
+        -webkit-backdrop-filter: blur(3px);
+    }
+    [data-theme="dark"] .preferences-menu[open] > .preferences-menu__backdrop {
+        background: rgb(12 11 14 / 62%);
+    }
+    .preferences-menu[open] > .preferences-menu__panel {
+        position: fixed;
+        inset: max(20px, env(safe-area-inset-top))
+               max(20px, env(safe-area-inset-right))
+               max(20px, env(safe-area-inset-bottom))
+               max(20px, env(safe-area-inset-left));
+        z-index: 999;
+        width: auto;
+        height: auto;
+        min-height: 0;
+        max-width: none;
+        max-height: none;
+        visibility: visible;
+        pointer-events: auto;
+        border-radius: 20px;
+        animation: preferences-panel-mobile-in .2s cubic-bezier(.22, 1, .36, 1);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .preferences-menu[open] > .preferences-menu__panel { animation: none; }
+    .preferences-menu__close,
+    .preferences-menu__section .app-preferences__language,
+    .preferences-menu__section .app-preferences__theme { transition: none; }
+    .preferences-menu__close:hover,
+    .preferences-menu__close:active,
+    .preferences-menu__section .app-preferences__language:hover,
+    .preferences-menu__section .app-preferences__language:active,
+    .preferences-menu__section .app-preferences__theme:hover,
+    .preferences-menu__section .app-preferences__theme:active { transform: none; }
 }
 @media (max-width: 520px) {
     .account-toolbar__inner { width: min(480px, calc(100% - 16px)); min-height: 72px; gap: var(--space-2); }

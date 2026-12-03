@@ -244,7 +244,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
         try {
             // Preview and authenticated accounts never share local choices.
-            const session = previewData ? null : (await window.sb?.auth.getSession())?.data?.session;
+            const session = previewData
+                ? null
+                : (window.AppAuthSession?.ensureValidSession
+                    ? await window.AppAuthSession.ensureValidSession()
+                    : (await window.sb?.auth.getSession())?.data?.session);
             const scope = previewData ? 'preview' : userScope(session);
             canSyncProgress = !previewData && Boolean(window.AppApi) && (localAuthBypassEnabled || Boolean(session?.access_token));
             if (currentRequest !== requestId) return;

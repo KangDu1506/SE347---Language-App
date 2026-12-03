@@ -163,6 +163,8 @@
         ['Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu.', 'Please enter your email and password.'],
         ['Không kết nối được dịch vụ đăng nhập. Vui lòng thử lại sau.', 'Could not connect to the sign-in service. Please try again later.'],
         ['Email chưa được xác thực. Vui lòng nhập mã đã gửi tới email.', 'Your email is not verified. Please enter the code sent to your email.'],
+        ['Email chưa được xác thực. Vui lòng kiểm tra hộp thư.', 'Your email is not verified. Please check your inbox.'],
+        ['Đang đăng nhập...', 'Signing in...'],
         ['Email hoặc mật khẩu không đúng.', 'Incorrect email or password.'],
         ['Vui lòng nhập email hợp lệ.', 'Please enter a valid email address.'],
         ['Không kết nối được máy chủ xác thực. Vui lòng thử lại sau.', 'Could not connect to the authentication server. Please try again later.'],
@@ -187,58 +189,22 @@
         ['Không tạo được tài khoản. Vui lòng kiểm tra lại thông tin.', 'Could not create your account. Please check your information.']
     ]);
 
-    let language = localStorage.getItem('se347-language') === 'en' ? 'en' : 'vi';
-    const storedTheme = localStorage.getItem('se347-theme');
-
-    function applyLanguage(nextLanguage) {
-        language = nextLanguage;
-        document.documentElement.lang = nextLanguage;
-        document.querySelectorAll('[data-i18n]').forEach((element) => {
-            const value = translations[nextLanguage][element.dataset.i18n];
-            if (value !== undefined) element.innerHTML = value;
-        });
-        document.querySelectorAll('[data-i18n-placeholder]').forEach((element) => {
-            const value = translations[nextLanguage][element.dataset.i18nPlaceholder];
-            if (value !== undefined) element.setAttribute('placeholder', value);
-        });
-        document.querySelectorAll('[data-i18n-aria-label]').forEach((element) => {
-            const value = translations[nextLanguage][element.dataset.i18nAriaLabel];
-            if (value !== undefined) element.setAttribute('aria-label', value);
-        });
-        document.querySelectorAll('[data-i18n-title]').forEach((element) => {
-            const value = translations[nextLanguage][element.dataset.i18nTitle];
-            if (value !== undefined) element.setAttribute('title', value);
-        });
-        document.querySelectorAll('[data-page-title]').forEach((element) => {
-            const value = translations[nextLanguage][element.dataset.pageTitle];
-            if (value !== undefined) element.textContent = value;
-        });
-        const strength = document.querySelector('.password-strength');
-        const strengthText = strength?.querySelector('.password-strength__text');
-        if (strength && strengthText) {
-            const key = strength.dataset.strength === 'strong'
-                ? 'signup.strengthStrong'
-                : strength.dataset.strength === 'medium'
-                    ? 'signup.strengthMedium'
-                    : 'signup.strengthWeak';
-            strengthText.textContent = translations[nextLanguage][key];
+    function getActiveLanguage() {
+        if (window.AppI18n?.language === 'en' || window.AppI18n?.language === 'vi') {
+            return window.AppI18n.language;
         }
-        localStorage.setItem('se347-language', nextLanguage);
+        return document.documentElement.lang === 'en' ? 'en' : 'vi';
     }
 
-    if (storedTheme) document.documentElement.dataset.theme = storedTheme;
-
-    // Nút đổi ngôn ngữ/theme dùng partial _Preferences, do Shared/i18n.js xử lý click.
-    document.addEventListener('DOMContentLoaded', () => {
-        applyLanguage(language);
-    });
-
+    // Giao diện tĩnh [data-i18n*] đã được SSR + Shared/i18n.js xử lý;
+    // authUi chỉ cung cấp helper dịch chuỗi thông báo động cho các script trang tài khoản.
     window.authUi = {
         translate(key) {
-            return translations[localStorage.getItem('se347-language') === 'en' ? 'en' : 'vi'][key] || key;
+            const lang = getActiveLanguage();
+            return translations[lang]?.[key] || window.AppI18n?.t(key, key) || key;
         },
         localize(message) {
-            return language === 'en' ? englishMessages.get(message) || message : message;
+            return getActiveLanguage() === 'en' ? (englishMessages.get(message) || message) : message;
         }
     };
 })();

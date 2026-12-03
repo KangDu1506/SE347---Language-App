@@ -10,6 +10,8 @@ document.addEventListener('DOMContentLoaded', async () => {
             await window.sb?.auth.signOut();
         } catch {
             // Tiếp tục xóa query logout ngay cả khi mạng lỗi
+        } finally {
+            window.AppAuthSession?.clearSession();
         }
         window.history.replaceState({}, '', window.location.pathname);
     }
@@ -71,11 +73,15 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
 
         const identifier = username.value.trim().toLowerCase();
+        const rememberLogin = form.querySelector('#rememberLogin');
+        const shouldRemember = Boolean(rememberLogin?.checked);
 
         const submitButton = form.querySelector('button[type="submit"]');
         const originalButtonText = submitButton.textContent;
         completion.setBusy(true);
         submitButton.textContent = window.authUi.localize('Đang đăng nhập...');
+
+        window.AppAuthSession?.prepareLogin(shouldRemember);
 
         let result;
         try {
@@ -88,6 +94,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         const { error } = result || {};
         if (error) {
+            window.AppAuthSession?.cancelPendingLogin();
             if (error.code === 'email_not_confirmed') {
                 message.textContent = window.authUi.localize('Email chưa được xác thực. Vui lòng kiểm tra hộp thư.');
             } else if (error.status === 429) {

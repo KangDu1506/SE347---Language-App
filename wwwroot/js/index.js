@@ -333,7 +333,9 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             const headers = { Accept: 'application/json' };
             if (window.sb) {
-                const token = (await window.sb.auth.getSession())?.data?.session?.access_token;
+                const token = window.AppAuthSession?.getAccessToken
+                    ? await window.AppAuthSession.getAccessToken()
+                    : (await window.sb.auth.getSession())?.data?.session?.access_token;
                 if (token) headers.Authorization = `Bearer ${token}`;
             }
             const response = await fetch('/api/users/me', { headers });
@@ -359,9 +361,11 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
         try {
-            const { data, error } = await window.sb.auth.getUser();
-            if (error || !data?.user) return;
-            currentUser = data.user;
+            const verified = window.AppAuthSession?.verifyUser
+                ? await window.AppAuthSession.verifyUser()
+                : await window.sb.auth.getUser().then(({ data, error }) => ({ user: data?.user ?? null, error }));
+            if (!verified.user) return;
+            currentUser = verified.user;
             renderName();
             loadProfileFallbackName();
         } catch {

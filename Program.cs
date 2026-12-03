@@ -65,6 +65,7 @@ builder.Services.AddHttpClient<IAuthService, AuthService>();
 builder.Services.AddHttpClient<IAvatarStorage, SupabaseAvatarStorage>(client => client.Timeout = TimeSpan.FromSeconds(30));
 builder.Services.AddScoped<IMyProfileService, MyProfileService>();
 builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<IUiTextLocalizer, JsonUiTextLocalizer>();
 builder.Services.AddSingleton<ILessonService, LessonService>();
 builder.Services.AddSingleton<ILessonLookup, FileLessonLookup>();
 builder.Services.AddScoped<IProgressService, ProgressService>();

@@ -1,0 +1,76 @@
+using System.Net;
+using Microsoft.Extensions.DependencyInjection;
+using SE347.Services;
+
+namespace SE347.Tests
+{
+    public class UiLocalizationTests : IClassFixture<LessonApiFactory>
+    {
+        private readonly LessonApiFactory _factory;
+
+        public UiLocalizationTests(LessonApiFactory factory) => _factory = factory;
+
+        [Fact]
+        public async Task RazorPages_DefaultToVietnamese_WithoutLanguageCookie()
+        {
+            using var client = _factory.CreateClient();
+            using var response = await client.GetAsync("/Account/Login");
+
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            var html = await response.Content.ReadAsStringAsync();
+
+            Assert.Contains("<html lang=\"vi\">", html);
+            Assert.Contains("<meta name=\"i18n-version\"", html);
+            var decoded = WebUtility.HtmlDecode(html);
+            Assert.Contains("<title data-i18n=\"ui.sign_in\" data-i18n-suffix=\" · Wordfox\">Đăng nhập · Wordfox</title>", decoded);
+            Assert.Contains("data-i18n=\"ui.welcome_back\"", html);
+        }
+
+        [Fact]
+        public async Task RazorPages_RenderEnglishDirectly_WhenLanguageCookieIsEn()
+        {
+            using var client = _factory.CreateClient();
+
+            using var loginRequest = new HttpRequestMessage(HttpMethod.Get, "/Account/Login");
+            loginRequest.Headers.Add("Cookie", "se347.language=en");
+            using var loginResponse = await client.SendAsync(loginRequest);
+
+            Assert.Equal(HttpStatusCode.OK, loginResponse.StatusCode);
+            var loginHtml = await loginResponse.Content.ReadAsStringAsync();
+
+            Assert.Contains("<html lang=\"en\">", loginHtml);
+            Assert.Contains("<title data-i18n=\"ui.sign_in\" data-i18n-suffix=\" · Wordfox\">Sign in · Wordfox</title>", WebUtility.HtmlDecode(loginHtml));
+            Assert.Contains("Welcome back", loginHtml);
+            Assert.Contains("Sign in", loginHtml);
+            Assert.Contains("Remember me", loginHtml);
+            Assert.Contains("data-i18n=\"ui.sign_in\"", loginHtml);
+
+            using var rankingRequest = new HttpRequestMessage(HttpMethod.Get, "/Ranking");
+            rankingRequest.Headers.Add("Cookie", "se347.language=en");
+            using var rankingResponse = await client.SendAsync(rankingRequest);
+
+            Assert.Equal(HttpStatusCode.OK, rankingResponse.StatusCode);
+            var rankingHtml = await rankingResponse.Content.ReadAsStringAsync();
+
+            Assert.Contains("<html lang=\"en\">", rankingHtml);
+            Assert.Contains("<title data-i18n=\"ui.leaderboard\" data-i18n-suffix=\" · Wordfox\">Leaderboard · Wordfox</title>", WebUtility.HtmlDecode(rankingHtml));
+            Assert.Contains("Leaderboard", rankingHtml);
+            Assert.Contains("This week", rankingHtml);
+            Assert.Contains("Appearance", rankingHtml);
+            Assert.Contains("Terms of use", rankingHtml);
+            Assert.Contains("data-i18n=\"ui.this_week\"", rankingHtml);
+        }
+
+        [Fact]
+        public void Localizer_ProvidesVersionHash_AndTranslatesKeys()
+        {
+            var localizer = _factory.Services.GetRequiredService<IUiTextLocalizer>();
+
+            Assert.False(string.IsNullOrWhiteSpace(localizer.Version));
+            Assert.Equal(12, localizer.Version.Length);
+            Assert.Equal("Sign in", localizer.Translate("en", "ui.sign_in"));
+            Assert.Equal("Đăng nhập", localizer.Translate("vi", "ui.sign_in"));
+            Assert.Null(localizer.Translate("en", "nonexistent.key.xyz"));
+        }
+    }
+}

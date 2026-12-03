@@ -18,9 +18,16 @@
         }
     }
 
-    async function getAccessToken() {
+    async function getAccessToken({ forceRefresh = false } = {}) {
         if (!window.sb) return null;
         try {
+            if (window.AppAuthSession?.getAccessToken) {
+                return await window.AppAuthSession.getAccessToken({ forceRefresh });
+            }
+            if (forceRefresh) {
+                const { data } = await window.sb.auth.refreshSession();
+                return data?.session?.access_token ?? null;
+            }
             const { data } = await window.sb.auth.getSession();
             return data?.session?.access_token ?? null;
         } catch {
@@ -59,6 +66,22 @@
             });
         } catch {
             throw new ApiError(0, 'Network error');
+        }
+
+        if (response.status === 401 && window.sb && !window.AppAuthSession?.isExpired?.()) {
+            const refreshedToken = await getAccessToken({ forceRefresh: true });
+            if (refreshedToken && refreshedToken !== token) {
+                headers.Authorization = `Bearer ${refreshedToken}`;
+                try {
+                    response = await fetch(path, {
+                        method,
+                        headers,
+                        body: requestBody
+                    });
+                } catch {
+                    throw new ApiError(0, 'Network error');
+                }
+            }
         }
 
         if (response.status === 401) {

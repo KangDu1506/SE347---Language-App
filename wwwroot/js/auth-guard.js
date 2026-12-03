@@ -22,12 +22,21 @@ if (protectedPage) {
         console.error('Không thể xác thực phiên: Supabase client chưa được khởi tạo.');
         window.location.replace('/Account/Login');
     } else {
-        window.sb.auth.getUser().then(({ data, error }) => {
+        window.addEventListener('wordfox:session-expired', () => {
+            protectedPage.hidden = true;
+            window.location.replace('/Account/Login');
+        });
+
+        const verify = window.AppAuthSession?.verifyUser
+            ? window.AppAuthSession.verifyUser()
+            : window.sb.auth.getUser().then(({ data, error }) => ({ user: data?.user ?? null, error }));
+
+        verify.then(({ user, error }) => {
             if (error) {
                 console.error('Không thể xác thực phiên Supabase:', error);
             }
 
-            if (error || !data.user) {
+            if (!user) {
                 window.location.replace('/Account/Login');
                 return;
             }
