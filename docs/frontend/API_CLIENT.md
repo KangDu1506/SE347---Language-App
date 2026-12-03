@@ -243,3 +243,17 @@ Lỗi trả về `{ error, code? }`:
 | 400 | `code: "invalid_period"`: `period` không phải `week`, `month`, `all`. `code: "invalid_limit"`: `limit` không phải số nguyên 1–100 |
 | 401 | Thiếu hoặc sai token (`AppApi` tự chuyển sang trang đăng nhập) |
 | 404 | Token hợp lệ nhưng chưa có hồ sơ trong `profiles` |
+
+## Kết quả lượt thi thử (SCRUM-103/104)
+
+Contract frontend mong đợi (S3-08, backend chưa có). Dùng bởi `/TrialTest/Result/{attemptId}` và `/TrialTest/Review/{attemptId}`. JSON camelCase, trường thiếu/null được xử lý mềm.
+
+`GET /api/quiz-attempts/{attemptId}` trả 200:
+
+- `attemptId`, `status` (`in_progress` | `submitted` | `abandoned`).
+- `quiz`: `id`, `slug|null`, `title`, `topic`, `cefrLevel`, `passScore`, `xpReward`, `timeLimitSeconds`, `allowRetake`, `showResultsImmediately`, `showExplanations`.
+- `score`, `correctCount`, `wrongCount`, `skippedCount`, `totalCount`, `passed`, `xpAwarded`, `startedAt`, `submittedAt`, `durationSeconds`.
+- `ranking`: `{ rank|null, totalParticipants, isPublic }` hoặc `null`.
+- `questions[]` (theo `order` lúc làm bài): `order`, `questionKey`, `type` (`single-choice` | `multiple-choice` | `true-false` | `fill-in-the-blank`), `question` (chỗ trống là `<blank>`), `options|null`, `userAnswer[]` (rỗng = bỏ trống; điền từ: một chuỗi mỗi chỗ trống), `correctAnswer[]|null`, `isCorrect|null`, `explanation|null`, `translation|null`.
+
+`correctAnswer` và `isCorrect` là `null` khi `showResultsImmediately=false`; `explanation` và `translation` là `null` khi `showExplanations=false`. Lỗi: 401 (auth-guard xử lý), 403 (không phải lượt của mình), 404.

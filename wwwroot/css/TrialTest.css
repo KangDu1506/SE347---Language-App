@@ -135,3 +135,46 @@ html body .trial-page { width: min(1120px, calc(100% - 48px)); margin: 0 auto; p
 	.trial-inline-link { max-width: 130px; text-align: right; }
 	.trial-history-table { min-width: 670px; }
 }
+
+/* SCRUM-103/104: kết quả và xem lại bài thi thử (dùng thêm Result.css) */
+.trial-result-page .result-hero { margin-bottom: 0; }
+.trial-review-page .trial-review-head { margin-bottom: 32px; }
+.trial-review-page .result-review__head { margin-bottom: 16px; }
+.result-stats.trial-result-stats { grid-template-columns: repeat(3, 1fr); }
+.trial-result-stat--rank { background: var(--surface-orange); }
+.trial-result-rank-note { margin: -8px 0 20px; color: var(--text-secondary); font-size: var(--fs-sm); }
+.trial-result-rank-note:empty { display: none; }
+.result-actions.trial-result-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.result-actions.trial-result-actions > .btn { justify-content: center; text-align: center; }
+.trial-result-stat--skipped { background: var(--bg-soft); }
+.trial-review-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; padding: 20px 24px; background: var(--surface-sand); color: var(--paper-text); box-shadow: var(--shadow-sticker); overflow-wrap: anywhere; }
+.trial-review-head h1 { margin: 0 0 6px; font-family: var(--font-display); font-size: clamp(26px, 4vw, 36px); }
+.trial-review-head .result-summary { margin: 0; }
+.trial-review-notice { margin: 0 0 20px; padding: 14px 18px; background: var(--surface-purple); color: var(--paper-text); font-weight: var(--fw-bold); }
+.result-filter__btn:disabled { opacity: .5; cursor: not-allowed; }
+.trial-review-tag { display: inline-block; margin-left: 8px; padding: 0 8px; border: var(--line-thin) solid currentColor; border-radius: var(--radius-pill); font-size: var(--fs-sm); font-weight: var(--fw-heavy); text-decoration: none; white-space: nowrap; }
+.trial-review-page .result-option { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.result-option.trial-review-option--ok { border: var(--line-thin) solid var(--paper-text); background: var(--surface-mint); color: var(--paper-text); font-weight: var(--fw-bold); }
+.result-option.trial-review-option--bad { border: var(--line-thin) solid var(--paper-text); background: var(--surface-pink); color: var(--paper-text); font-weight: var(--fw-bold); }
+.trial-review-mark { font-size: 1.15em; font-weight: var(--fw-heavy); }
+.trial-review-option--ok .trial-review-mark, .trial-review-option--bad .trial-review-mark { color: var(--paper-text); }
+.trial-review-option--chosen { border: var(--line-thin) solid var(--text-primary); color: var(--text-primary); font-weight: var(--fw-bold); }
+.trial-review-label { margin: 8px 0 4px; color: var(--text-secondary); font-size: var(--fs-sm); font-weight: var(--fw-bold); }
+.trial-review-sentence { margin-bottom: 8px; }
+.trial-review-sentence--fix .result-blank:not(.result-blank--empty), .result-blank.trial-review-blank--ok { background: var(--surface-mint); border-color: var(--paper-text); color: var(--paper-text); }
+.result-blank.trial-review-blank--bad { background: var(--surface-pink); border-color: var(--paper-text); color: var(--paper-text); text-decoration: none; }
+.trial-review-blank--bad .trial-review-tag { text-decoration: none; display: inline-block; }
+.trial-review-item--skipped::before, .trial-review-item--answered::before { background: var(--border-strong); }
+.trial-review-status--skipped, .trial-review-status--answered { background: var(--bg-soft); }
+.trial-review-translation-label { margin-top: 8px !important; }
+[data-theme="dark"] .trial-review-head, [data-theme="dark"] .trial-review-notice { --text-primary: var(--paper-text); --text-secondary: var(--paper-text-2); color: var(--paper-text); }
+@media (max-width: 760px) {
+    .result-stats.trial-result-stats { grid-template-columns: repeat(2, 1fr); }
+    .trial-review-page .result-filter { flex-wrap: wrap; }
+    .trial-review-page .result-filter__btn { flex: 1 1 40%; }
+    .result-actions.trial-result-actions { grid-template-columns: 1fr 1fr; }
+    .result-actions.trial-result-actions > .btn:first-child { grid-column: 1 / -1; }
+}
+/* Khoảng cách cuối trang bằng khoảng cách đầu trang (chỉ còn lề trên của footer) */
+html body .trial-page.trial-result-page, html body .trial-page.trial-review-page { padding-bottom: 0; }
+.trial-result-page .result-actions.trial-result-actions, .trial-review-page .result-review, .trial-review-page .result-list { margin-bottom: 0; }
