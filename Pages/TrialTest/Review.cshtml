@@ -1,0 +1,69 @@
+@page "/TrialTest/Review/{attemptId:long}"
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Xem lại bài làm";
+    var attemptId = ViewContext.RouteData.Values["attemptId"]?.ToString() ?? string.Empty;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/TrialTest.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/Result.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <partial name="_SupabaseClient" />
+    <script src="~/js/Shared/api.js" asp-append-version="true" defer></script>
+    <script src="~/js/auth-guard.js" asp-append-version="true" defer></script>
+    <script src="~/js/trialtest-review.js" asp-append-version="true" defer></script>
+}
+
+<main class="trial-page trial-review-page result-page" data-trial-review data-attempt-id="@attemptId">
+    <nav class="trial-breadcrumb" aria-label="Đường dẫn">
+        <a href="/TrialTest">Thi thử</a>
+        <span aria-hidden="true">/</span>
+        <a data-crumb-quiz href="/TrialTest">Đề thi</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Xem lại</span>
+    </nav>
+
+    <section class="result-loading" data-view="loading" aria-busy="true" aria-live="polite">
+        <p class="visually-hidden">Đang tải bài làm...</p>
+        <div class="result-skeleton result-skeleton--hero"></div>
+        <div class="result-skeleton"></div>
+        <div class="result-skeleton"></div>
+    </section>
+
+    <section class="sticker result-message" data-view="message" role="alert" hidden>
+        <svg class="foxy" aria-hidden="true"><use data-message-foxy href="/images/mascot/foxy.svg#foxy-sad" /></svg>
+        <h1 data-message-title></h1>
+        <p data-message-text></p>
+        <div class="result-message__actions" data-message-actions></div>
+    </section>
+
+    <div class="result-ready" data-view="ready" hidden>
+        <header class="sticker trial-review-head">
+            <div>
+                <p class="result-eyebrow" data-quiz-heading></p>
+                <h1 data-review-title>Xem lại bài làm</h1>
+                <p class="result-summary" data-review-summary></p>
+            </div>
+            <a class="btn btn--lg" data-back-result href="#">Về kết quả</a>
+        </header>
+
+        <p class="sticker trial-review-notice" data-hidden-notice hidden>Tác giả đã ẩn đáp án đúng của đề này nên chỉ hiển thị câu trả lời của bạn.</p>
+
+        <section class="result-review" aria-labelledby="trial-review-title">
+            <header class="result-review__head">
+                <h2 id="trial-review-title">Chi tiết từng câu</h2>
+                <div class="result-filter" role="group" aria-label="Lọc câu hỏi">
+                    <button class="result-filter__btn" type="button" data-filter="all" aria-pressed="false"></button>
+                    <button class="result-filter__btn" type="button" data-filter="correct" aria-pressed="false"></button>
+                    <button class="result-filter__btn" type="button" data-filter="wrong" aria-pressed="false"></button>
+                    <button class="result-filter__btn" type="button" data-filter="skipped" aria-pressed="false"></button>
+                </div>
+            </header>
+            <p class="sticker result-review__empty" data-review-empty hidden></p>
+            <ol class="result-list" data-review-list></ol>
+        </section>
+    </div>
+</main>
