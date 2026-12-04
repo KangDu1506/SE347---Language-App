@@ -75,7 +75,6 @@ builder.Services.AddScoped<ILearningResultService, LearningResultService>();
 builder.Services.AddScoped<IStandaloneQuizService, StandaloneQuizService>();
 builder.Services.AddScoped<IQuizAuthoringService, QuizAuthoringService>();
 builder.Services.AddScoped<IRankingService, RankingService>();
-builder.Services.AddScoped<IStandaloneQuizService, StandaloneQuizService>();
 
 // CORS chỉ dùng khi dev: frontend chạy ở origin khác (Live Server, Vite) gọi /api/*.
 // Production phục vụ trang và API cùng origin nên không bật. Danh sách origin: Cors:DevOrigins.
@@ -194,7 +193,6 @@ app.MapLessonEndpoints();
 app.MapLearningPathEndpoints();
 app.MapQuizEndpoints();
 app.MapRankingEndpoints();
-app.MapQuizEndpoints();
 app.MapHealthEndpoints();
 
 // robots.txt và sitemap.xml luôn phản ánh host hiện tại, không bị khóa vào hostname môi trường deploy.
