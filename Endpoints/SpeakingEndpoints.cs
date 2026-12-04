@@ -86,24 +86,16 @@ namespace SE347.Endpoints
                             statusCode: StatusCodes.Status502BadGateway);
                 }
 
-                return new AudioStreamResult(result.Audio);
-            }).RequireRateLimiting(RateLimitPolicy);
+                return Results.File(result.Audio.Content, result.Audio.ContentType);
+            })
+            .RequireRateLimiting(RateLimitPolicy)
+            .AddEndpointFilter(async (context, next) =>
+            {
+                context.HttpContext.Response.Headers.CacheControl = "no-store";
+                return await next(context);
+            });
 
             return app;
-        }
-
-        /// <summary>Chép audio từ Gradium sang response rồi giải phóng kết nối.</summary>
-        private sealed class AudioStreamResult(GradiumAudio audio) : IResult
-        {
-            public async Task ExecuteAsync(HttpContext httpContext)
-            {
-                await using (audio)
-                {
-                    httpContext.Response.ContentType = audio.ContentType;
-                    httpContext.Response.Headers.CacheControl = "no-store";
-                    await audio.Stream.CopyToAsync(httpContext.Response.Body, httpContext.RequestAborted);
-                }
-            }
         }
     }
 }

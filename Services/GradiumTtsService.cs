@@ -46,28 +46,8 @@ namespace SE347.Services
         Upstream,
     }
 
-    /// <summary>Audio trả về: stream đọc thẳng từ Gradium (không đọc hết vào bộ nhớ); người gọi dispose.</summary>
-    public sealed class GradiumAudio : IAsyncDisposable
-    {
-        private readonly HttpResponseMessage _response;
-
-        public GradiumAudio(HttpResponseMessage response, Stream stream, string contentType)
-        {
-            _response = response;
-            Stream = stream;
-            ContentType = contentType;
-        }
-
-        public Stream Stream { get; }
-
-        public string ContentType { get; }
-
-        public async ValueTask DisposeAsync()
-        {
-            await Stream.DisposeAsync();
-            _response.Dispose();
-        }
-    }
+    /// <summary>Audio đã đọc trọn từ Gradium (đã kiểm content-type audio/*).</summary>
+    public sealed record GradiumAudio(byte[] Content, string ContentType);
 
     public record GradiumTtsResult(GradiumAudio? Audio, GradiumTtsError Error);
 
@@ -123,34 +103,63 @@ namespace SE347.Services
             };
             request.Headers.Add("x-api-key", _options.ApiKey);
 
-            HttpResponseMessage? response = null;
+            // Timeout bao cả lúc chờ header LẪN lúc đọc body: Gradium treo giữa chừng vẫn thành 502 (frontend fallback),
+            // không gửi 200 dở dang cho client. Đọc trọn audio (≤ 1000 ký tự giọng đọc) trước khi trả.
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            timeout.CancelAfter(TimeSpan.FromSeconds(Math.Max(1, _options.TimeoutSeconds)));
             try
             {
-                using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-                timeout.CancelAfter(TimeSpan.FromSeconds(_options.TimeoutSeconds));
-                response = await _http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeout.Token);
+                using var response = await _http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeout.Token);
+                var media = response.Content.Headers.ContentType?.MediaType;
 
-                if (!response.IsSuccessStatusCode)
+                if (!response.IsSuccessStatusCode || media is null || !media.StartsWith("audio/", StringComparison.OrdinalIgnoreCase))
                 {
-                    // Gradium trả lỗi dạng text ("error from server 1008: API key is revoked or expired"); chỉ ghi log, không trả cho client
-                    var body = await response.Content.ReadAsStringAsync(cancellationToken);
-                    _logger.LogWarning("Gradium TTS lỗi {Status}: {Body}", (int)response.StatusCode, body.Length > 300 ? body[..300] : body);
-                    response.Dispose();
+                    // Gradium báo lỗi bằng text ("error from server 1008: ..."), kể cả khi trả 200 không phải audio: chỉ ghi log
+                    var body = await ReadLimitedAsync(response.Content, MaxErrorBytes, timeout.Token);
+                    var preview = body is null ? "(quá dài)" : System.Text.Encoding.UTF8.GetString(body);
+                    _logger.LogWarning("Gradium TTS lỗi {Status} {Media}: {Body}", (int)response.StatusCode, media,
+                        preview.Length > 300 ? preview[..300] : preview);
                     return new GradiumTtsResult(null, GradiumTtsError.Upstream);
                 }
 
-                var contentType = response.Content.Headers.ContentType?.MediaType is { } media && media.StartsWith("audio/", StringComparison.Ordinal)
-                    ? media
-                    : _options.OutputFormat == "opus" ? "audio/ogg" : "audio/wav";
-                var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
-                return new GradiumTtsResult(new GradiumAudio(response, stream, contentType), GradiumTtsError.None);
+                var audio = await ReadLimitedAsync(response.Content, MaxAudioBytes, timeout.Token);
+                if (audio is null || audio.Length == 0)
+                {
+                    _logger.LogWarning("Gradium TTS trả audio rỗng hoặc quá {Max} byte.", MaxAudioBytes);
+                    return new GradiumTtsResult(null, GradiumTtsError.Upstream);
+                }
+
+                return new GradiumTtsResult(new GradiumAudio(audio, media), GradiumTtsError.None);
             }
-            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException && !cancellationToken.IsCancellationRequested)
+            catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException && !cancellationToken.IsCancellationRequested)
             {
-                _logger.LogWarning(ex, "Không gọi được Gradium TTS.");
-                response?.Dispose();
+                _logger.LogWarning(ex, "Không gọi được Gradium TTS (lỗi mạng hoặc quá {Timeout} giây).", _options.TimeoutSeconds);
                 return new GradiumTtsResult(null, GradiumTtsError.Upstream);
             }
+        }
+
+        /// <summary>~1000 ký tự giọng đọc wav 48 kHz 16-bit mono ≈ 6 MB; chặn ở 16 MB.</summary>
+        private const int MaxAudioBytes = 16 * 1024 * 1024;
+        private const int MaxErrorBytes = 8 * 1024;
+
+        /// <summary>Đọc body tối đa maxBytes; null nếu dài hơn.</summary>
+        private static async Task<byte[]?> ReadLimitedAsync(HttpContent content, int maxBytes, CancellationToken cancellationToken)
+        {
+            await using var stream = await content.ReadAsStreamAsync(cancellationToken);
+            using var buffer = new MemoryStream();
+            var chunk = new byte[81920];
+            int read;
+            while ((read = await stream.ReadAsync(chunk, cancellationToken)) > 0)
+            {
+                if (buffer.Length + read > maxBytes)
+                {
+                    return null;
+                }
+
+                buffer.Write(chunk, 0, read);
+            }
+
+            return buffer.ToArray();
         }
 
         private sealed record GradiumTtsRequest(

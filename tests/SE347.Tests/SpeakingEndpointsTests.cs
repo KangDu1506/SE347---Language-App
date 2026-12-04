@@ -16,6 +16,12 @@ namespace SE347.Tests
 
         public HttpStatusCode Status { get; set; } = HttpStatusCode.OK;
 
+        /// <summary>Trả 200 nhưng body là JSON lỗi thay vì audio.</summary>
+        public bool NonAudio { get; set; }
+
+        /// <summary>Gửi header 200 rồi treo khi đọc body (quá Gradium:TimeoutSeconds).</summary>
+        public bool StallBody { get; set; }
+
         public static readonly byte[] Audio = [0x52, 0x49, 0x46, 0x46, 1, 2, 3, 4];
 
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
@@ -26,9 +32,38 @@ namespace SE347.Tests
                 return new HttpResponseMessage(Status) { Content = new StringContent("error from server 1008: API key is revoked or expired") };
             }
 
-            var content = new ByteArrayContent(Audio);
+            if (NonAudio)
+            {
+                return new HttpResponseMessage(HttpStatusCode.OK) { Content = JsonContent.Create(new { type = "error", message = "secret upstream detail" }) };
+            }
+
+            HttpContent content = StallBody ? new StreamContent(new StallingStream()) : new ByteArrayContent(Audio);
             content.Headers.ContentType = new("audio/wav");
             return new HttpResponseMessage(HttpStatusCode.OK) { Content = content };
+        }
+
+        /// <summary>Stream không bao giờ trả dữ liệu cho tới khi bị hủy.</summary>
+        private sealed class StallingStream : Stream
+        {
+            public override bool CanRead => true;
+            public override bool CanSeek => false;
+            public override bool CanWrite => false;
+            public override long Length => throw new NotSupportedException();
+            public override long Position { get => 0; set => throw new NotSupportedException(); }
+            public override void Flush() { }
+            public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+            public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+            public override void SetLength(long value) => throw new NotSupportedException();
+            public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+
+            public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
+            {
+                await Task.Delay(Timeout.Infinite, cancellationToken);
+                return 0;
+            }
+
+            public override Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken) =>
+                ReadAsync(buffer.AsMemory(offset, count), cancellationToken).AsTask();
         }
     }
 
@@ -47,6 +82,7 @@ namespace SE347.Tests
             builder.UseSetting("Gradium:VoiceId", "voice-default");
             builder.UseSetting("Gradium:AllowedVoiceIds:0", "voice-extra");
             builder.UseSetting("Gradium:RequestsPerMinute", "3");
+            builder.UseSetting("Gradium:TimeoutSeconds", "1");
             builder.ConfigureTestServices(services =>
                 services.AddHttpClient<IGradiumTtsService, GradiumTtsService>().ConfigurePrimaryHttpMessageHandler(() => Gradium));
         }
@@ -83,6 +119,7 @@ namespace SE347.Tests
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
             Assert.Equal("audio/wav", response.Content.Headers.ContentType?.MediaType);
             Assert.Equal(FakeGradiumHandler.Audio, await response.Content.ReadAsByteArrayAsync());
+            Assert.Equal("no-store", response.Headers.CacheControl?.ToString());
             Assert.DoesNotContain(response.Headers, h => h.Value.Any(v => v.Contains(SpeakingApiFactory.ApiKey)));
 
             var (request, body) = _factory.Gradium.Requests.Last();
@@ -158,6 +195,47 @@ namespace SE347.Tests
         }
 
         [Fact]
+        public async Task Tts_Gradium200ButNotAudio_Returns502_WithoutPassingBodyThrough()
+        {
+            _factory.Gradium.NonAudio = true;
+            try
+            {
+                var client = _factory.CreateClientFor(await _factory.CreateUserAsync());
+
+                var response = await client.PostAsJsonAsync("/api/speaking/tts", new { text = "Hello" });
+
+                Assert.Equal(HttpStatusCode.BadGateway, response.StatusCode);
+                Assert.Equal("tts_upstream_error", await CodeAsync(response));
+                Assert.DoesNotContain("secret upstream detail", await response.Content.ReadAsStringAsync());
+            }
+            finally
+            {
+                _factory.Gradium.NonAudio = false;
+            }
+        }
+
+        [Fact]
+        public async Task Tts_GradiumStallsAfterHeaders_Returns502WithinTimeout()
+        {
+            _factory.Gradium.StallBody = true;
+            try
+            {
+                var client = _factory.CreateClientFor(await _factory.CreateUserAsync());
+                var watch = System.Diagnostics.Stopwatch.StartNew();
+
+                var response = await client.PostAsJsonAsync("/api/speaking/tts", new { text = "Hello" });
+
+                Assert.Equal(HttpStatusCode.BadGateway, response.StatusCode);
+                Assert.Equal("tts_upstream_error", await CodeAsync(response));
+                Assert.True(watch.Elapsed < TimeSpan.FromSeconds(10), $"took {watch.Elapsed}");
+            }
+            finally
+            {
+                _factory.Gradium.StallBody = false;
+            }
+        }
+
+        [Fact]
         public async Task Tts_NotConfigured_Returns503_ForFrontendFallback()
         {
             var client = _unconfigured.CreateClientFor(await _unconfigured.CreateUserAsync());
@@ -185,6 +263,7 @@ namespace SE347.Tests
             Assert.Equal([HttpStatusCode.OK, HttpStatusCode.OK, HttpStatusCode.OK, (HttpStatusCode)429], statuses);
             var limited = await heavy.PostAsJsonAsync("/api/speaking/tts", new { text = "Hello" });
             Assert.Equal("tts_rate_limited", await CodeAsync(limited));
+            Assert.True(limited.Headers.RetryAfter is not null || limited.Headers.Contains("Retry-After"));
             // User khác không bị ảnh hưởng
             Assert.Equal(HttpStatusCode.OK, (await other.PostAsJsonAsync("/api/speaking/tts", new { text = "Hello" })).StatusCode);
         }
