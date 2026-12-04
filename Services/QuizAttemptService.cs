@@ -107,7 +107,10 @@ namespace SE347.Services
         public async Task<QuizAttemptResult<QuizAttemptDraftSavedDto>> SaveDraftAsync(Guid userId, long attemptId,
             IReadOnlyList<QuizAnswerDto>? answers, CancellationToken cancellationToken = default)
         {
-            var (attempt, error) = await FindOwnAttemptAsync(userId, attemptId, tracking: true, cancellationToken);
+            // Cùng khóa với SubmitAsync: 2 lần autosave chồng nhau không cùng thêm 1 dòng (unique attempt_id + question_key),
+            // và lưu nháp không ghi đè câu trả lời đã chấm khi lượt vừa được nộp
+            await using var transaction = await LockAttemptAsync(attemptId, cancellationToken);
+            var (attempt, error) = await FindOwnAttemptLockedAsync(userId, attemptId, cancellationToken);
             if (error != QuizAttemptError.None)
             {
                 return QuizAttemptResult<QuizAttemptDraftSavedDto>.Fail(error);
@@ -157,6 +160,11 @@ namespace SE347.Services
             }
 
             await _db.SaveChangesAsync(cancellationToken);
+            if (transaction is not null)
+            {
+                await transaction.CommitAsync(cancellationToken);
+            }
+
             return QuizAttemptResult<QuizAttemptDraftSavedDto>.Ok(new QuizAttemptDraftSavedDto(
                 attempt.Id, parsed.Count, attempt.ExpiresAt, RemainingSeconds(attempt.ExpiresAt)));
         }
@@ -166,17 +174,9 @@ namespace SE347.Services
         public async Task<QuizAttemptResult<StandaloneAttemptResultDto>> SubmitAsync(Guid userId, long attemptId,
             IReadOnlyList<QuizAnswerDto>? answers, CancellationToken cancellationToken = default)
         {
-            // Postgres: transaction + khóa dòng lượt làm bài để 2 request nộp song song không cùng chấm / cộng XP.
-            // EF InMemory (test) không hỗ trợ transaction / SQL thô nên bỏ qua khóa.
-            var relational = _db.Database.IsRelational();
-            await using var transaction = relational ? await _db.Database.BeginTransactionAsync(cancellationToken) : null;
-            if (relational)
-            {
-                await _db.Database.ExecuteSqlInterpolatedAsync(
-                    $"select id from public.user_quiz_attempts where id = {attemptId} for update", cancellationToken);
-            }
-
-            var (attempt, error) = await FindOwnAttemptAsync(userId, attemptId, tracking: true, cancellationToken);
+            // Khóa dòng lượt làm bài để 2 request nộp song song (hoặc nộp + lưu nháp) không cùng chấm / cộng XP
+            await using var transaction = await LockAttemptAsync(attemptId, cancellationToken);
+            var (attempt, error) = await FindOwnAttemptLockedAsync(userId, attemptId, cancellationToken);
             if (error != QuizAttemptError.None)
             {
                 return QuizAttemptResult<StandaloneAttemptResultDto>.Fail(error);
@@ -391,7 +391,7 @@ namespace SE347.Services
                 attempt.Score,
                 attempt.Status == UserQuizAttempt.StatusSubmitted && attempt.Score >= quizDto.PassScore,
                 correct,
-                WrongCount: attempt.Status == UserQuizAttempt.StatusSubmitted ? Math.Max(0, attempt.TotalCount - correct - skipped) : 0,
+                WrongCount: attempt.Status == UserQuizAttempt.StatusSubmitted && questions.Count > 0 ? Math.Max(0, questions.Count - correct - skipped) : 0,
                 SkippedCount: skipped,
                 attempt.TotalCount,
                 attempt.DurationSeconds,
@@ -432,8 +432,9 @@ namespace SE347.Services
             .Select(q => new LoadedQuestion(q, q.Question))
             .ToList();
 
+        /// <summary>Không track: SubmitAsync phải đọc lại trạng thái từ DB sau khi khóa dòng (xem LockAttemptAsync).</summary>
         private Task<UserQuizAttempt?> FindInProgressAsync(Guid userId, Guid quizId, CancellationToken cancellationToken) =>
-            _db.UserQuizAttempts.FirstOrDefaultAsync(
+            _db.UserQuizAttempts.AsNoTracking().FirstOrDefaultAsync(
                 a => a.UserId == userId && a.QuizId == quizId && a.Status == UserQuizAttempt.StatusInProgress, cancellationToken);
 
         private async Task<(UserQuizAttempt? Attempt, QuizAttemptError Error)> FindOwnAttemptAsync(Guid userId, long attemptId,
@@ -446,6 +447,36 @@ namespace SE347.Services
             return attempt is null ? (null, QuizAttemptError.AttemptNotFound)
                 : attempt.UserId != userId ? (null, QuizAttemptError.NotOwner)
                 : (attempt, QuizAttemptError.None);
+        }
+
+        /// <summary>
+        /// Postgres: mở transaction và khóa dòng lượt làm bài (select ... for update) để nộp bài / lưu nháp của cùng một lượt
+        /// chạy tuần tự. EF InMemory (test) không hỗ trợ transaction / SQL thô nên trả null.
+        /// </summary>
+        private async Task<Microsoft.EntityFrameworkCore.Storage.IDbContextTransaction?> LockAttemptAsync(long attemptId, CancellationToken cancellationToken)
+        {
+            if (!_db.Database.IsRelational())
+            {
+                return null;
+            }
+
+            var transaction = await _db.Database.BeginTransactionAsync(cancellationToken);
+            await _db.Database.ExecuteSqlInterpolatedAsync(
+                $"select id from public.user_quiz_attempts where id = {attemptId} for update", cancellationToken);
+            return transaction;
+        }
+
+        /// <summary>Lượt đã được track từ trước (identity resolution) thì đọc lại giá trị mới nhất sau khi khóa.</summary>
+        private async Task<(UserQuizAttempt? Attempt, QuizAttemptError Error)> FindOwnAttemptLockedAsync(Guid userId, long attemptId,
+            CancellationToken cancellationToken)
+        {
+            var found = await FindOwnAttemptAsync(userId, attemptId, tracking: true, cancellationToken);
+            if (found.Attempt is not null && _db.Database.IsRelational())
+            {
+                await _db.Entry(found.Attempt).ReloadAsync(cancellationToken);
+            }
+
+            return found;
         }
 
         private bool IsPastGrace(UserQuizAttempt attempt) =>
