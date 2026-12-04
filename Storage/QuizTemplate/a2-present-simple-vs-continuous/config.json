@@ -1,0 +1,17 @@
+{
+    "$schema": "../../LessonTemplate/schemas/QuizConfig.schema.json",
+    "id": "a2-present-simple-vs-continuous",
+    "title": "Present Simple vs Present Continuous",
+    "description": "A2 grammar practice: habits and facts with the present simple, actions happening now with the present continuous.",
+    "category": "grammar",
+    "topic": "Tenses",
+    "level": "A2",
+    "questions": "./questions.json",
+    "pass-score": 70,
+    "xp-reward": 40,
+    "shuffle-questions": true,
+    "shuffle-answers": true,
+    "show-results-immediately": true,
+    "allow-retake": true,
+    "show-explanations": true
+}
