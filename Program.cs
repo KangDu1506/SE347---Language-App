@@ -63,6 +63,10 @@ builder.Services.AddScoped<IUserProfileInitializer, UserProfileInitializer>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddHttpClient<IAuthService, AuthService>();
 builder.Services.AddHttpClient<IAvatarStorage, SupabaseAvatarStorage>(client => client.Timeout = TimeSpan.FromSeconds(30));
+// Gradium TTS cho bài Speaking (S3-17): Gradium:ApiKey đặt qua User Secrets / biến môi trường Gradium__ApiKey
+builder.Services.Configure<GradiumOptions>(builder.Configuration.GetSection(GradiumOptions.Section));
+builder.Services.AddHttpClient<IGradiumTtsService, GradiumTtsService>();
+builder.Services.AddSpeakingRateLimit(builder.Configuration);
 builder.Services.AddScoped<IMyProfileService, MyProfileService>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<IUiTextLocalizer, JsonUiTextLocalizer>();
@@ -121,6 +125,8 @@ if (app.Environment.IsDevelopment())
 
 app.UseAuthentication();
 app.UseAuthorization();
+// Sau xác thực: giới hạn số request theo user id (POST /api/speaking/tts)
+app.UseRateLimiter();
 
 app.Use(async (context, next) =>
 {
@@ -192,6 +198,7 @@ app.MapProgressEndpoints();
 app.MapLessonEndpoints();
 app.MapLearningPathEndpoints();
 app.MapQuizEndpoints();
+app.MapSpeakingEndpoints();
 app.MapRankingEndpoints();
 app.MapHealthEndpoints();
 
