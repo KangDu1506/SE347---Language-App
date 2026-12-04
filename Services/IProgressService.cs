@@ -88,6 +88,13 @@ namespace SE347.Services
         /// </summary>
         Task<ProgressResult<QuizSubmissionResultDto>> GetLatestQuizAttemptAsync(Guid userId, string lessonId, CancellationToken cancellationToken = default);
 
+        /// <summary>
+        /// Cộng XP vào user_stats + user_daily_activity (ngày theo timezone của user, tính streak) KHÔNG mở transaction riêng:
+        /// gọi bên trong transaction của nơi gọi (cùng DbContext) để XP và dữ liệu nộp bài cùng commit / rollback.
+        /// Dùng cho bài thi thử độc lập (S3-08). Bỏ qua nếu xp &lt;= 0 hoặc hồ sơ không active.
+        /// </summary>
+        Task RecordXpAsync(Guid userId, int xp, CancellationToken cancellationToken = default);
+
         /// <summary>Đánh dấu hoàn thành bài không có quiz. Bài đã completed thì không cộng xp lần nữa.</summary>
         Task<ProgressResult<LessonProgressDto>> MarkLessonCompletedAsync(Guid userId, string lessonId, int xp, CancellationToken cancellationToken = default);
     }

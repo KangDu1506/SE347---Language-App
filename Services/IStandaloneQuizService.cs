@@ -28,5 +28,11 @@ namespace SE347.Services
         /// kèm hạng của user hiện tại. null nếu không có đề hoặc không có quyền xem.
         /// </summary>
         Task<QuizRankingDto?> GetRankingAsync(Guid userId, string idOrSlug, int limit, CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Đề standalone theo id (GUID) hoặc slug mà user được xem (cùng quy tắc với GetDetailAsync); null nếu không có / không có quyền.
+        /// Dùng chung cho vòng đời làm bài (IQuizAttemptService) để không lặp quy tắc quyền xem.
+        /// </summary>
+        Task<SE347.Models.Quiz?> FindViewableAsync(Guid userId, string idOrSlug, CancellationToken cancellationToken = default);
     }
 }
