@@ -280,7 +280,7 @@ namespace SE347.Services
         // ── Quyền xem đề ────────────────────────────────────────────
 
         /// <summary>Đề standalone theo id (GUID) hoặc slug mà user được xem; null nếu không có / không có quyền.</summary>
-        private async Task<Quiz?> FindViewableAsync(Guid userId, string idOrSlug, CancellationToken cancellationToken)
+        public async Task<Quiz?> FindViewableAsync(Guid userId, string idOrSlug, CancellationToken cancellationToken = default)
         {
             var quizzes = _db.Quizzes.AsNoTracking().Where(x => x.QuizScope == Quiz.ScopeStandalone);
 
