@@ -71,6 +71,17 @@ namespace SE347.Tests
             Assert.Contains("Open Settings", indexHtml);
             Assert.Contains("No API key", indexHtml);
             Assert.DoesNotContain("chat-widget__settings-trigger", indexHtml);
+
+            using var trialRequest = new HttpRequestMessage(HttpMethod.Get, "/TrialTest");
+            trialRequest.Headers.Add("Cookie", "se347.language=en");
+            using var trialResponse = await client.SendAsync(trialRequest);
+
+            Assert.Equal(HttpStatusCode.OK, trialResponse.StatusCode);
+            var trialHtml = await trialResponse.Content.ReadAsStringAsync();
+
+            Assert.Contains("Test library", trialHtml);
+            Assert.Contains("Create a test", trialHtml);
+            Assert.Contains("All categories", trialHtml);
         }
 
         [Fact]

@@ -6,17 +6,55 @@ document.addEventListener('DOMContentLoaded', () => {
     const list = root.querySelector('[data-quiz-list]');
     const loading = root.querySelector('[data-loading]');
     const errorPanel = root.querySelector('[data-error]');
+    const errorMessageEl = root.querySelector('[data-error-message]');
     const emptyPanel = root.querySelector('[data-empty]');
     const pagination = root.querySelector('[data-pagination]');
     const count = root.querySelector('[data-result-count]');
     const pageLabel = root.querySelector('[data-page-label]');
     const pageSize = 12;
     let activeRequest = 0;
+    let lastResult = null;
+    let lastError = null;
 
-    const labels = {
-        categories: { vocabulary: 'Từ vựng', grammar: 'Ngữ pháp', listening: 'Nghe', speaking: 'Nói' },
-        sources: { system: 'Hệ thống', community: 'Cộng đồng', mine: 'Của tôi' },
-        statuses: { none: 'Chưa làm', in_progress: 'Đang làm dở', submitted: 'Đã nộp' }
+    const t = (key, fallback, params) => {
+        let text = window.AppI18n?.t(key, fallback) || fallback;
+        if (params && typeof text === 'string') {
+            Object.entries(params).forEach(([k, v]) => {
+                text = text.replaceAll(`{${k}}`, String(v));
+            });
+        }
+        return text;
+    };
+
+    const categoryLabel = (category) => {
+        const map = {
+            vocabulary: ['trial.category_vocabulary', 'Từ vựng'],
+            grammar: ['trial.category_grammar', 'Ngữ pháp'],
+            listening: ['trial.category_listening', 'Nghe'],
+            speaking: ['trial.category_speaking', 'Nói']
+        };
+        const entry = map[category];
+        return entry ? t(entry[0], entry[1]) : category;
+    };
+
+    const sourceLabel = (source) => {
+        const map = {
+            system: ['trial.scope_system', 'Hệ thống'],
+            community: ['trial.scope_public', 'Cộng đồng'],
+            mine: ['trial.scope_mine', 'Của tôi']
+        };
+        const entry = map[source];
+        return entry ? t(entry[0], entry[1]) : t('trial.results_heading', 'Đề thi');
+    };
+
+    const statusLabel = (status) => {
+        const map = {
+            none: ['trial.status_none', 'Chưa làm'],
+            in_progress: ['trial.status_in_progress', 'Đang làm dở'],
+            submitted: ['trial.status_submitted', 'Đã nộp']
+        };
+        const entry = map[status] || map.none;
+        return t(entry[0], entry[1]);
     };
 
     function setFormFromUrl() {
@@ -46,28 +84,28 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function renderCard(quiz) {
         const card = document.createElement('article');
-        card.className = 'trial-card';
+        card.className = 'sticker trial-card';
 
         const top = document.createElement('div');
         top.className = 'trial-card__top';
-        const source = labels.sources[quiz.source] || 'Đề thi';
-        addText(top, 'span', 'trial-tag trial-tag--source', source);
-        if (quiz.cefrLevel) addText(top, 'span', 'trial-tag', quiz.cefrLevel);
+        const sourceKey = ['system', 'community', 'mine'].includes(quiz.source) ? quiz.source : 'system';
+        addText(top, 'span', `trial-tag trial-tag--source trial-tag--source-${sourceKey}`, sourceLabel(quiz.source));
+        if (quiz.cefrLevel) addText(top, 'span', 'trial-tag trial-tag--level', quiz.cefrLevel);
+        if (quiz.category) addText(top, 'span', 'trial-tag trial-tag--category', categoryLabel(quiz.category));
         card.append(top);
 
         addText(card, 'h3', 'trial-card__title', quiz.title);
-        if (quiz.topic || quiz.category) {
-            addText(card, 'p', 'trial-card__topic', [quiz.topic, labels.categories[quiz.category] || quiz.category]
-                .filter(Boolean).join(' · '));
+        if (quiz.topic) {
+            addText(card, 'p', 'trial-card__topic', quiz.topic);
         }
         if (quiz.description) addText(card, 'p', 'trial-card__description', quiz.description);
 
         const meta = document.createElement('dl');
         meta.className = 'trial-card__meta';
         const details = [
-            ['Câu hỏi', `${quiz.questionCount} câu`],
-            ['Thời gian', quiz.timeLimitSeconds ? formatDuration(quiz.timeLimitSeconds) : 'Không giới hạn'],
-            ['Điểm đạt', `${quiz.passScore}%`]
+            [t('trial.meta_questions', 'Câu hỏi'), t('trial.meta_questions_value', '{count} câu', { count: quiz.questionCount })],
+            [t('trial.meta_time', 'Thời gian'), quiz.timeLimitSeconds ? formatDuration(quiz.timeLimitSeconds) : t('trial.meta_unlimited', 'Không giới hạn')],
+            [t('trial.meta_pass', 'Điểm đạt'), `${quiz.passScore}%`]
         ];
         for (const [term, value] of details) {
             const pair = document.createElement('div');
@@ -79,15 +117,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const footer = document.createElement('div');
         footer.className = 'trial-card__footer';
-        const statusText = labels.statuses[quiz.myStatus] || labels.statuses.none;
-        const status = addText(footer, 'span', `trial-status trial-status--${quiz.myStatus}`, statusText);
-        if (quiz.myStatus === 'submitted' && quiz.myBestScore !== null) {
-            status.textContent = `Đã nộp · cao nhất ${quiz.myBestScore}%`;
+        const statusKey = quiz.myStatus || 'none';
+        const status = addText(footer, 'span', `trial-status trial-status--${statusKey}`, statusLabel(statusKey));
+        if (statusKey === 'submitted' && quiz.myBestScore !== null && quiz.myBestScore !== undefined) {
+            status.textContent = t('trial.status_best', 'Đã nộp · cao nhất {score}%', { score: quiz.myBestScore });
         }
         const link = document.createElement('a');
         link.className = 'trial-card__link';
         link.href = `/TrialTest/${encodeURIComponent(quiz.slug || quiz.id)}`;
-        link.textContent = quiz.myStatus === 'in_progress' ? 'Tiếp tục' : 'Xem đề';
+        link.textContent = statusKey === 'in_progress'
+            ? `${t('trial.action_continue', 'Tiếp tục')} →`
+            : `${t('trial.action_view', 'Xem đề')} →`;
         footer.append(link);
         card.append(footer);
         return card;
@@ -95,10 +135,42 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function formatDuration(seconds) {
         const minutes = Math.round(seconds / 60);
-        if (minutes < 60) return `${minutes} phút`;
+        if (minutes < 60) return t('trial.duration_min', '{min} phút', { min: minutes });
         const hours = Math.floor(minutes / 60);
         const remainingMinutes = minutes % 60;
-        return remainingMinutes ? `${hours} giờ ${remainingMinutes} phút` : `${hours} giờ`;
+        return remainingMinutes
+            ? t('trial.duration_hour_min', '{hour} giờ {min} phút', { hour: hours, min: remainingMinutes })
+            : t('trial.duration_hour', '{hour} giờ', { hour: hours });
+    }
+
+    function renderLoadedResult(result) {
+        count.textContent = t('trial.results_count', '{count} đề thi', { count: result.total });
+        if (!result.items.length) {
+            emptyPanel.hidden = false;
+            pagination.hidden = true;
+            list.replaceChildren();
+            return;
+        }
+
+        emptyPanel.hidden = true;
+        list.replaceChildren(...result.items.map(renderCard));
+        const pageCount = Math.max(1, Math.ceil(result.total / result.pageSize));
+        if (pageCount > 1) {
+            pagination.hidden = false;
+            pageLabel.textContent = t('trial.page_label', 'Trang {page} / {total}', { page: result.page, total: pageCount });
+            root.querySelector('[data-page-prev]').disabled = result.page <= 1;
+            root.querySelector('[data-page-next]').disabled = result.page >= pageCount;
+        } else {
+            pagination.hidden = true;
+        }
+    }
+
+    function renderError(requestError) {
+        if (!errorMessageEl) return;
+        delete errorMessageEl.dataset.i18n;
+        errorMessageEl.textContent = requestError.status === 0
+            ? t('trial.error_network', 'Không thể kết nối máy chủ. Kiểm tra mạng rồi thử lại.')
+            : requestError.message || t('trial.error_generic', 'Đã xảy ra lỗi khi tải đề thi.');
     }
 
     async function loadPage(page = 1, updateHistory = true) {
@@ -106,6 +178,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const params = buildParams(page);
         if (updateHistory) history.pushState(null, '', `${window.location.pathname}?${params}`);
 
+        lastResult = null;
+        lastError = null;
+        count.textContent = '';
         loading.hidden = false;
         errorPanel.hidden = true;
         emptyPanel.hidden = true;
@@ -117,27 +192,14 @@ document.addEventListener('DOMContentLoaded', () => {
             if (requestId !== activeRequest) return;
 
             loading.hidden = true;
-            count.textContent = `${result.total} đề thi`;
-            if (!result.items.length) {
-                emptyPanel.hidden = false;
-                return;
-            }
-
-            list.replaceChildren(...result.items.map(renderCard));
-            const pageCount = Math.max(1, Math.ceil(result.total / result.pageSize));
-            if (pageCount > 1) {
-                pagination.hidden = false;
-                pageLabel.textContent = `Trang ${result.page} / ${pageCount}`;
-                root.querySelector('[data-page-prev]').disabled = result.page <= 1;
-                root.querySelector('[data-page-next]').disabled = result.page >= pageCount;
-            }
+            lastResult = result;
+            renderLoadedResult(result);
         } catch (requestError) {
             if (requestId !== activeRequest || requestError.status === 401) return;
             loading.hidden = true;
             errorPanel.hidden = false;
-            root.querySelector('[data-error-message]').textContent = requestError.status === 0
-                ? 'Không thể kết nối máy chủ. Kiểm tra mạng rồi thử lại.'
-                : requestError.message || 'Đã xảy ra lỗi khi tải đề thi.';
+            lastError = requestError;
+            renderError(requestError);
         }
     }
 
@@ -167,6 +229,10 @@ document.addEventListener('DOMContentLoaded', () => {
         setFormFromUrl();
         const page = Number(new URLSearchParams(window.location.search).get('page')) || 1;
         loadPage(page, false);
+    });
+    window.addEventListener('app:languagechange', () => {
+        if (lastResult) renderLoadedResult(lastResult);
+        else if (lastError) renderError(lastError);
     });
 
     setFormFromUrl();
