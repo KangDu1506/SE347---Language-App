@@ -379,6 +379,26 @@ namespace SE347.Services
             return result;
         }
 
+        public async Task RecordXpAsync(Guid userId, int xp, CancellationToken cancellationToken = default)
+        {
+            if (xp <= 0)
+            {
+                return;
+            }
+
+            var timezone = await _db.Profiles
+                .AsNoTracking()
+                .Where(p => p.Id == userId && p.Status == "active")
+                .Select(p => p.Timezone)
+                .SingleOrDefaultAsync(cancellationToken);
+            if (timezone is null)
+            {
+                return;
+            }
+
+            await RecordActivityAsync(userId, Today(timezone), xp, lessonsCompleted: 0, wordsLearned: 0, cancellationToken);
+        }
+
         private Task<int> TouchLessonAsync(Guid userId, string lessonId, CancellationToken ct) =>
             _db.Database.ExecuteSqlInterpolatedAsync($"""
                 insert into public.user_lesson_progress (user_id, lesson_id)
