@@ -63,6 +63,10 @@ builder.Services.AddScoped<IUserProfileInitializer, UserProfileInitializer>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddHttpClient<IAuthService, AuthService>();
 builder.Services.AddHttpClient<IAvatarStorage, SupabaseAvatarStorage>(client => client.Timeout = TimeSpan.FromSeconds(30));
+// Gradium TTS cho bài Speaking (S3-17): Gradium:ApiKey đặt qua User Secrets / biến môi trường Gradium__ApiKey
+builder.Services.Configure<GradiumOptions>(builder.Configuration.GetSection(GradiumOptions.Section));
+builder.Services.AddHttpClient<IGradiumTtsService, GradiumTtsService>();
+builder.Services.AddSpeakingRateLimit(builder.Configuration);
 builder.Services.AddScoped<IMyProfileService, MyProfileService>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<IUiTextLocalizer, JsonUiTextLocalizer>();
@@ -75,7 +79,6 @@ builder.Services.AddScoped<ILearningResultService, LearningResultService>();
 builder.Services.AddScoped<IStandaloneQuizService, StandaloneQuizService>();
 builder.Services.AddScoped<IQuizAuthoringService, QuizAuthoringService>();
 builder.Services.AddScoped<IRankingService, RankingService>();
-builder.Services.AddScoped<IQuizAttemptService, QuizAttemptService>();
 
 // CORS chỉ dùng khi dev: frontend chạy ở origin khác (Live Server, Vite) gọi /api/*.
 // Production phục vụ trang và API cùng origin nên không bật. Danh sách origin: Cors:DevOrigins.
@@ -122,6 +125,8 @@ if (app.Environment.IsDevelopment())
 
 app.UseAuthentication();
 app.UseAuthorization();
+// Sau xác thực: giới hạn số request theo user id (POST /api/speaking/tts)
+app.UseRateLimiter();
 
 app.Use(async (context, next) =>
 {
@@ -193,7 +198,7 @@ app.MapProgressEndpoints();
 app.MapLessonEndpoints();
 app.MapLearningPathEndpoints();
 app.MapQuizEndpoints();
-app.MapQuizAttemptEndpoints();
+app.MapSpeakingEndpoints();
 app.MapRankingEndpoints();
 app.MapHealthEndpoints();
 
