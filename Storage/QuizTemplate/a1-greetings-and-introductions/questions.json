@@ -1,0 +1,106 @@
+[
+    {
+        "id": "1",
+        "type": "single-choice",
+        "question": "Which greeting do you use at 9 a.m.?",
+        "options": [
+            "Good morning!",
+            "Good evening!",
+            "Good night!"
+        ],
+        "answer": [
+            "Good morning!"
+        ],
+        "explanation": "\"Good morning\" is used from early morning until about noon.",
+        "translation": "Bạn dùng lời chào nào lúc 9 giờ sáng?"
+    },
+    {
+        "id": "2",
+        "type": "single-choice",
+        "question": "Someone says \"How are you?\". Which reply is the most natural?",
+        "options": [
+            "I'm fine, thanks. And you?",
+            "I'm 20 years old.",
+            "My name is Lan."
+        ],
+        "answer": [
+            "I'm fine, thanks. And you?"
+        ],
+        "explanation": "\"How are you?\" asks about how you feel, so we answer with \"I'm fine\" and ask back.",
+        "translation": "Ai đó hỏi \"How are you?\". Câu trả lời nào tự nhiên nhất?"
+    },
+    {
+        "id": "3",
+        "type": "multiple-choice",
+        "question": "Choose ALL the phrases you can use to say goodbye.",
+        "options": [
+            "See you later!",
+            "Goodbye!",
+            "Nice to meet you!",
+            "Have a nice day!"
+        ],
+        "answer": [
+            "See you later!",
+            "Goodbye!",
+            "Have a nice day!"
+        ],
+        "explanation": "\"Nice to meet you\" is used when you meet someone for the first time, not when you leave.",
+        "translation": "Chọn TẤT CẢ các cụm từ dùng để chào tạm biệt."
+    },
+    {
+        "id": "4",
+        "type": "true-false",
+        "question": "\"Nice to meet you\" is used when you meet someone for the first time.",
+        "answer": [
+            "true"
+        ],
+        "explanation": "We say \"Nice to meet you\" at a first meeting.",
+        "translation": "\"Nice to meet you\" dùng khi gặp ai đó lần đầu."
+    },
+    {
+        "id": "5",
+        "type": "true-false",
+        "question": "\"Good night\" is a greeting you use when you arrive at a party in the evening.",
+        "answer": [
+            "false"
+        ],
+        "explanation": "\"Good night\" means goodbye before sleeping or leaving at night; to greet in the evening we say \"Good evening\".",
+        "translation": "\"Good night\" là lời chào khi bạn đến một bữa tiệc buổi tối."
+    },
+    {
+        "id": "6",
+        "type": "fill-in-the-blank",
+        "question": "Hi, my <blank> is Minh. I <blank> from Vietnam.",
+        "answer": [
+            "name",
+            "am"
+        ],
+        "explanation": "We say \"My name is ...\" and \"I am from ...\".",
+        "translation": "Chào, tên tôi là Minh. Tôi đến từ Việt Nam."
+    },
+    {
+        "id": "7",
+        "type": "fill-in-the-blank",
+        "question": "A: Where are you from? B: I'm <blank> Japan.",
+        "answer": [
+            "from"
+        ],
+        "explanation": "Use \"from\" with countries and cities: I'm from Japan.",
+        "translation": "A: Bạn đến từ đâu? B: Tôi đến từ Nhật Bản."
+    },
+    {
+        "id": "8",
+        "type": "single-choice",
+        "question": "Choose the polite way to ask for someone's name.",
+        "options": [
+            "What's your name?",
+            "Who are you?",
+            "Name?"
+        ],
+        "answer": [
+            "What's your name?"
+        ],
+        "explanation": "\"What's your name?\" is the standard polite question; \"Who are you?\" can sound rude.",
+        "translation": "Chọn cách hỏi tên người khác một cách lịch sự."
+    }
+]

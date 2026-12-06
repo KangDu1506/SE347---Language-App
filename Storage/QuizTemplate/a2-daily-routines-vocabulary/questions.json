@@ -1,0 +1,110 @@
+[
+    {
+        "id": "1",
+        "type": "single-choice",
+        "question": "What do you do when your alarm rings in the morning?",
+        "options": [
+            "wake up",
+            "fall asleep",
+            "go to bed"
+        ],
+        "answer": [
+            "wake up"
+        ],
+        "explanation": "\"Wake up\" means to stop sleeping.",
+        "translation": "Bạn làm gì khi chuông báo thức reo vào buổi sáng?"
+    },
+    {
+        "id": "2",
+        "type": "single-choice",
+        "question": "You clean your teeth with a ___.",
+        "options": [
+            "toothbrush",
+            "towel",
+            "comb"
+        ],
+        "answer": [
+            "toothbrush"
+        ],
+        "explanation": "A toothbrush is used to brush your teeth.",
+        "translation": "Bạn làm sạch răng bằng ___."
+    },
+    {
+        "id": "3",
+        "type": "multiple-choice",
+        "question": "Which are household chores?",
+        "options": [
+            "do the washing-up",
+            "vacuum the floor",
+            "watch TV",
+            "take out the rubbish"
+        ],
+        "answer": [
+            "do the washing-up",
+            "vacuum the floor",
+            "take out the rubbish"
+        ],
+        "explanation": "Watching TV is free time, not a chore.",
+        "translation": "Những việc nào là việc nhà?"
+    },
+    {
+        "id": "4",
+        "type": "multiple-choice",
+        "question": "Choose ALL the meals of the day.",
+        "options": [
+            "breakfast",
+            "lunch",
+            "dinner",
+            "homework"
+        ],
+        "answer": [
+            "breakfast",
+            "lunch",
+            "dinner"
+        ],
+        "explanation": "Homework is schoolwork, not a meal.",
+        "translation": "Chọn TẤT CẢ các bữa ăn trong ngày."
+    },
+    {
+        "id": "5",
+        "type": "true-false",
+        "question": "\"Get dressed\" means to put on your clothes.",
+        "answer": [
+            "true"
+        ],
+        "explanation": "We get dressed after we get up.",
+        "translation": "\"Get dressed\" nghĩa là mặc quần áo."
+    },
+    {
+        "id": "6",
+        "type": "true-false",
+        "question": "You usually \"have a shower\" in the kitchen.",
+        "answer": [
+            "false"
+        ],
+        "explanation": "We have a shower in the bathroom.",
+        "translation": "Bạn thường \"tắm vòi sen\" trong nhà bếp."
+    },
+    {
+        "id": "7",
+        "type": "fill-in-the-blank",
+        "question": "I <blank> up at 6:30 and have <blank> at 7:00.",
+        "answer": [
+            "get",
+            "breakfast"
+        ],
+        "explanation": "\"Get up\" means leave your bed; breakfast is the morning meal.",
+        "translation": "Tôi dậy lúc 6:30 và ăn sáng lúc 7:00."
+    },
+    {
+        "id": "8",
+        "type": "fill-in-the-blank",
+        "question": "After dinner, I do my <blank> and then go to <blank>.",
+        "answer": [
+            "homework",
+            "bed"
+        ],
+        "explanation": "Students do homework; \"go to bed\" means to go to sleep.",
+        "translation": "Sau bữa tối, tôi làm bài tập về nhà rồi đi ngủ."
+    }
+]
