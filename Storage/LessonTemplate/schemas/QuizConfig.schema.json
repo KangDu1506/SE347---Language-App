@@ -38,6 +38,31 @@
             "$ref": "#/$defs/jsonFilePath",
             "description": "Path to the QuizContent JSON array, relative to the quiz folder."
         },
+        "category": {
+            "type": "string",
+            "enum": ["vocabulary", "grammar", "listening", "speaking"],
+            "description": "Optional skill category, used by the quiz list filter."
+        },
+        "topic": {
+            "$ref": "#/$defs/nonEmptyString",
+            "description": "Optional topic, searchable in the quiz list."
+        },
+        "level": {
+            "type": "string",
+            "enum": ["A1", "A2", "B1", "B2", "C1", "C2"],
+            "description": "Optional CEFR level, used by the quiz list filter."
+        },
+        "pass-score": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Optional percentage needed to pass. Defaults to 60."
+        },
+        "xp-reward": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Optional XP awarded once, on the first passing attempt. Defaults to 0."
+        },
         "time-limit-seconds": {
             "type": "integer",
             "minimum": 1,

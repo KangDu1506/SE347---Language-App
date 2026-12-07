@@ -1,0 +1,134 @@
+[
+    {
+        "id": "1",
+        "type": "single-choice",
+        "question": "She ___ to school by bus every day.",
+        "options": [
+            "goes",
+            "is going",
+            "go"
+        ],
+        "answer": [
+            "goes"
+        ],
+        "explanation": "\"Every day\" shows a habit, so we use the present simple; with \"she\" we add -es.",
+        "translation": "Cô ấy đi học bằng xe buýt mỗi ngày."
+    },
+    {
+        "id": "2",
+        "type": "single-choice",
+        "question": "Look! The children ___ in the garden.",
+        "options": [
+            "are playing",
+            "play",
+            "plays"
+        ],
+        "answer": [
+            "are playing"
+        ],
+        "explanation": "\"Look!\" shows the action is happening now, so we use the present continuous.",
+        "translation": "Nhìn kìa! Bọn trẻ đang chơi trong vườn."
+    },
+    {
+        "id": "3",
+        "type": "single-choice",
+        "question": "Water ___ at 100 degrees Celsius.",
+        "options": [
+            "boils",
+            "is boiling",
+            "boil"
+        ],
+        "answer": [
+            "boils"
+        ],
+        "explanation": "Scientific facts use the present simple.",
+        "translation": "Nước sôi ở 100 độ C."
+    },
+    {
+        "id": "4",
+        "type": "multiple-choice",
+        "question": "Which sentences are correct?",
+        "options": [
+            "I am studying English at the moment.",
+            "He don't like coffee.",
+            "They usually have lunch at noon.",
+            "She is knowing the answer."
+        ],
+        "answer": [
+            "I am studying English at the moment.",
+            "They usually have lunch at noon."
+        ],
+        "explanation": "\"He doesn't like\" is correct, not \"don't\"; \"know\" is a state verb and is not used in the continuous form.",
+        "translation": "Những câu nào đúng?"
+    },
+    {
+        "id": "5",
+        "type": "multiple-choice",
+        "question": "Choose ALL the time expressions that usually go with the present simple.",
+        "options": [
+            "every morning",
+            "right now",
+            "usually",
+            "at the moment",
+            "on Sundays"
+        ],
+        "answer": [
+            "every morning",
+            "usually",
+            "on Sundays"
+        ],
+        "explanation": "Expressions of routine go with the present simple; \"right now\" and \"at the moment\" go with the present continuous.",
+        "translation": "Chọn TẤT CẢ các cụm từ chỉ thời gian thường đi với thì hiện tại đơn."
+    },
+    {
+        "id": "6",
+        "type": "true-false",
+        "question": "\"I am wanting a glass of water\" is correct English.",
+        "answer": [
+            "false"
+        ],
+        "explanation": "\"Want\" is a state verb, so we say \"I want a glass of water\".",
+        "translation": "\"I am wanting a glass of water\" là câu tiếng Anh đúng."
+    },
+    {
+        "id": "7",
+        "type": "true-false",
+        "question": "We use the present continuous for actions happening at the moment of speaking.",
+        "answer": [
+            "true"
+        ],
+        "explanation": "That is the main use of the present continuous.",
+        "translation": "Chúng ta dùng thì hiện tại tiếp diễn cho hành động đang xảy ra lúc nói."
+    },
+    {
+        "id": "8",
+        "type": "fill-in-the-blank",
+        "question": "My father <blank> (work) in a bank, but this week he <blank> (work) from home.",
+        "answer": [
+            "works",
+            "is working"
+        ],
+        "explanation": "A permanent situation uses the present simple; a temporary one (this week) uses the present continuous.",
+        "translation": "Bố tôi làm việc ở ngân hàng, nhưng tuần này ông ấy làm việc ở nhà."
+    },
+    {
+        "id": "9",
+        "type": "fill-in-the-blank",
+        "question": "<blank> you speak French? (question with \"do\")",
+        "answer": [
+            "Do"
+        ],
+        "explanation": "Present simple questions with I/you/we/they start with \"Do\".",
+        "translation": "Bạn có nói được tiếng Pháp không?"
+    },
+    {
+        "id": "10",
+        "type": "fill-in-the-blank",
+        "question": "Shh! The baby <blank> (sleep).",
+        "answer": [
+            "is sleeping"
+        ],
+        "explanation": "\"Shh!\" shows the action is happening now: is + verb-ing.",
+        "translation": "Suỵt! Em bé đang ngủ."
+    }
+]

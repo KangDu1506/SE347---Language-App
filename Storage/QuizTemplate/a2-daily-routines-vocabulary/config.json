@@ -1,0 +1,18 @@
+{
+    "$schema": "../../LessonTemplate/schemas/QuizConfig.schema.json",
+    "id": "a2-daily-routines-vocabulary",
+    "title": "Daily Routines Vocabulary Test",
+    "description": "A2 vocabulary test about daily routines and household activities. One attempt only, explanations are hidden.",
+    "category": "vocabulary",
+    "topic": "Daily routines",
+    "level": "A2",
+    "questions": "./questions.json",
+    "time-limit-seconds": 600,
+    "pass-score": 60,
+    "xp-reward": 50,
+    "shuffle-questions": true,
+    "shuffle-answers": true,
+    "show-results-immediately": true,
+    "allow-retake": false,
+    "show-explanations": false
+}

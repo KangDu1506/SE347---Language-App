@@ -1,0 +1,108 @@
+[
+    {
+        "id": "1",
+        "type": "single-choice",
+        "question": "Excuse me, could you tell me how to ___ to the station?",
+        "options": [
+            "get",
+            "arrive",
+            "reach at"
+        ],
+        "answer": [
+            "get"
+        ],
+        "explanation": "\"How to get to\" is the common phrase for asking directions; \"arrive\" needs \"at\", and \"reach\" takes no preposition.",
+        "translation": "Xin lỗi, bạn có thể chỉ tôi cách đến nhà ga không?"
+    },
+    {
+        "id": "2",
+        "type": "single-choice",
+        "question": "Go straight on and take the second turning ___ the left.",
+        "options": [
+            "on",
+            "in",
+            "at"
+        ],
+        "answer": [
+            "on"
+        ],
+        "explanation": "We say \"on the left\" / \"on the right\".",
+        "translation": "Đi thẳng và rẽ vào ngã rẽ thứ hai bên trái."
+    },
+    {
+        "id": "3",
+        "type": "multiple-choice",
+        "question": "Which things do you usually need at airport check-in?",
+        "options": [
+            "passport",
+            "boarding pass",
+            "library card",
+            "luggage"
+        ],
+        "answer": [
+            "passport",
+            "boarding pass",
+            "luggage"
+        ],
+        "explanation": "A library card is not used for flights.",
+        "translation": "Những thứ nào bạn thường cần khi làm thủ tục ở sân bay?"
+    },
+    {
+        "id": "4",
+        "type": "multiple-choice",
+        "question": "Choose ALL the phrases used to give directions.",
+        "options": [
+            "Turn right at the lights.",
+            "It's opposite the bank.",
+            "I'd like a single ticket.",
+            "Go past the post office."
+        ],
+        "answer": [
+            "Turn right at the lights.",
+            "It's opposite the bank.",
+            "Go past the post office."
+        ],
+        "explanation": "\"I'd like a single ticket\" is used to buy a ticket, not to give directions.",
+        "translation": "Chọn TẤT CẢ các câu dùng để chỉ đường."
+    },
+    {
+        "id": "5",
+        "type": "true-false",
+        "question": "A \"return ticket\" lets you travel to a place and come back.",
+        "answer": [
+            "true"
+        ],
+        "explanation": "A return ticket covers both directions; a single ticket covers one way.",
+        "translation": "\"Return ticket\" cho phép bạn đi đến một nơi và quay về."
+    },
+    {
+        "id": "6",
+        "type": "true-false",
+        "question": "If a hotel is \"fully booked\", there are many free rooms.",
+        "answer": [
+            "false"
+        ],
+        "explanation": "\"Fully booked\" means there are no free rooms.",
+        "translation": "Nếu khách sạn \"fully booked\" thì còn nhiều phòng trống."
+    },
+    {
+        "id": "7",
+        "type": "fill-in-the-blank",
+        "question": "The museum is <blank> to the park, so you can walk there in two minutes.",
+        "answer": [
+            "next"
+        ],
+        "explanation": "\"Next to\" means beside.",
+        "translation": "Bảo tàng ở ngay cạnh công viên, nên bạn có thể đi bộ đến đó trong hai phút."
+    },
+    {
+        "id": "8",
+        "type": "fill-in-the-blank",
+        "question": "We missed the last train, so we had to take a <blank> to the hotel.",
+        "answer": [
+            "taxi"
+        ],
+        "explanation": "When there are no trains, a taxi is the usual choice.",
+        "translation": "Chúng tôi lỡ chuyến tàu cuối nên phải đi taxi về khách sạn."
+    }
+]

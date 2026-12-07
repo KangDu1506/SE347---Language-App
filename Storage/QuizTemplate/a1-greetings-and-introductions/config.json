@@ -1,0 +1,18 @@
+{
+    "$schema": "../../LessonTemplate/schemas/QuizConfig.schema.json",
+    "id": "a1-greetings-and-introductions",
+    "title": "Greetings and Introductions Check",
+    "description": "Quick A1 check on everyday greetings, introducing yourself and polite replies.",
+    "category": "speaking",
+    "topic": "Greetings",
+    "level": "A1",
+    "questions": "./questions.json",
+    "time-limit-seconds": 300,
+    "pass-score": 60,
+    "xp-reward": 30,
+    "shuffle-questions": false,
+    "shuffle-answers": true,
+    "show-results-immediately": true,
+    "allow-retake": true,
+    "show-explanations": true
+}
