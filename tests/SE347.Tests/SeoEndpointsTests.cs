@@ -48,6 +48,18 @@ namespace SE347.Tests
         }
 
         [Fact]
+        public async Task GoogleVerificationFile_IsServedAtSiteRoot_WithExactContent()
+        {
+            using var client = _factory.CreateClient();
+            using var response = await client.GetAsync("/google17f8615d33fd0d2f.html");
+            var body = await response.Content.ReadAsStringAsync();
+
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            Assert.Contains("text/html", response.Content.Headers.ContentType?.MediaType);
+            Assert.Equal("google-site-verification: google17f8615d33fd0d2f.html", body);
+        }
+
+        [Fact]
         public async Task Sitemap_UsesRequestHost_AndIncludesOnlyPublicPages()
         {
             using var client = _factory.CreateClient();
