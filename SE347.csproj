@@ -24,6 +24,9 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- /robots.txt and /sitemap.xml are served dynamically per request host by SeoEndpoints; keep them out of MapStaticAssets(). -->
+    <Content Remove="wwwroot\robots.txt;wwwroot\sitemap.xml" />
+    <None Include="wwwroot\robots.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <!-- File JSON đã được publish mặc định; thêm audio/ảnh của bài học (Storage/LessonTemplate/<LessonId>/...) -->
     <None Update="Storage\LessonTemplate\**\*.mp3;Storage\LessonTemplate\**\*.m4a;Storage\LessonTemplate\**\*.ogg;Storage\LessonTemplate\**\*.wav;Storage\LessonTemplate\**\*.webp;Storage\LessonTemplate\**\*.png;Storage\LessonTemplate\**\*.jpg;Storage\LessonTemplate\**\*.jpeg;Storage\LessonTemplate\**\*.svg" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>

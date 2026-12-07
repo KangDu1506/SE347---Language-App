@@ -1,4 +1,3 @@
-using System.Xml.Linq;
 using Microsoft.EntityFrameworkCore;
 using SE347.Auth;
 using SE347.Data;
@@ -171,16 +170,6 @@ app.Use(async (context, next) =>
         }
     }
 
-    var isDashboardEntry = string.Equals(path, string.Empty, StringComparison.OrdinalIgnoreCase)
-        || string.Equals(path, "/index", StringComparison.OrdinalIgnoreCase)
-        || string.Equals(path, "/index.cshtml", StringComparison.OrdinalIgnoreCase);
-
-    if (isDashboardEntry && path == string.Empty)
-    {
-        context.Response.Redirect("/Index");
-        return;
-    }
-
     await next();
 });
 
@@ -201,53 +190,7 @@ app.MapQuizEndpoints();
 app.MapSpeakingEndpoints();
 app.MapRankingEndpoints();
 app.MapHealthEndpoints();
-
-// robots.txt và sitemap.xml luôn phản ánh host hiện tại, không bị khóa vào hostname môi trường deploy.
-app.MapGet("/sitemap.xml", (HttpContext context, ILessonService lessons) =>
-{
-    XNamespace sitemapNamespace = "http://www.sitemaps.org/schemas/sitemap/0.9";
-    var baseUrl = $"{context.Request.Scheme}://{context.Request.Host}";
-    var urls = new List<string>
-    {
-        baseUrl,
-        $"{baseUrl}/Account/Terms"
-    };
-
-    // Lesson detail pages render their content before the client-side auth guard runs.
-    // Include every lesson loaded by LessonService, so new lessons enter the sitemap automatically.
-    urls.AddRange(lessons.GetAll().Select(lesson => $"{baseUrl}/Lesson/{Uri.EscapeDataString(lesson.LessonId)}"));
-
-    var document = new XDocument(
-        new XDeclaration("1.0", "UTF-8", null),
-        new XElement(sitemapNamespace + "urlset",
-            urls.Select(url => new XElement(sitemapNamespace + "url", new XElement(sitemapNamespace + "loc", url)))));
-
-    return Results.Content(document.ToString(), "application/xml; charset=utf-8");
-}).AllowAnonymous();
-
-app.MapGet("/robots.txt", (HttpContext context) =>
-{
-    var baseUrl = $"{context.Request.Scheme}://{context.Request.Host}";
-    var robots = string.Join('\n',
-        "User-agent: *",
-        "Allow: /",
-        "Disallow: /Index",
-        "Disallow: /Study",
-        "Disallow: /TrialTest",
-        "Disallow: /Ranking",
-        "Disallow: /CreateQuiz",
-        "Disallow: /Account/Profile",
-        "Disallow: /Account/Login",
-        "Disallow: /Account/Signup",
-        "Disallow: /Account/Authentication",
-        "Disallow: /Account/ForgetPassword",
-        "Disallow: /Account/ResetPassword",
-        "Disallow: /api/",
-        $"Sitemap: {baseUrl}/sitemap.xml",
-        string.Empty);
-
-    return Results.Text(robots, "text/plain; charset=utf-8");
-}).AllowAnonymous();
+app.MapSeoEndpoints(app.Environment);
 
 // Kích hoạt Server chạy
 app.Run();

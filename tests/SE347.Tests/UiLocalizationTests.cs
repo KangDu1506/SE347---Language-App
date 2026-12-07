@@ -61,7 +61,18 @@ namespace SE347.Tests
             Assert.Contains("Terms of use", rankingHtml);
             Assert.Contains("data-i18n=\"ui.this_week\"", rankingHtml);
 
-            using var indexRequest = new HttpRequestMessage(HttpMethod.Get, "/");
+            using var introRequest = new HttpRequestMessage(HttpMethod.Get, "/");
+            introRequest.Headers.Add("Cookie", "se347.language=en");
+            using var introResponse = await client.SendAsync(introRequest);
+
+            Assert.Equal(HttpStatusCode.OK, introResponse.StatusCode);
+            var introHtml = await introResponse.Content.ReadAsStringAsync();
+
+            Assert.Contains("<html lang=\"en\">", introHtml);
+            Assert.Contains("Learn English every day,", introHtml);
+            Assert.Contains("Start learning free", introHtml);
+
+            using var indexRequest = new HttpRequestMessage(HttpMethod.Get, "/Index");
             indexRequest.Headers.Add("Cookie", "se347.language=en");
             using var indexResponse = await client.SendAsync(indexRequest);
 
