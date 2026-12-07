@@ -37,6 +37,9 @@ if (protectedPage) {
             }
 
             if (!user) {
+                if (!window.AppAuthSession?.isTransientAuthError?.(error)) {
+                    window.AppAuthSession?.clearSession();
+                }
                 window.location.replace('/Account/Login');
                 return;
             }

@@ -42,6 +42,10 @@ button {
     padding: var(--space-7) 0;
 }
 
+.account-page[hidden] {
+    display: none;
+}
+
 .account-page--auth {
     width: min(100% - var(--space-6), 1040px);
 }

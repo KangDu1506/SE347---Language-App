@@ -264,11 +264,13 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         completion.setBusy(true);
+        window.AppAuthSession?.prepareLogin(false);
 
         // Mã đúng thì Supabase tạo phiên đăng nhập tạm để đổi mật khẩu ở trang ResetPassword.
         const { error } = await window.sb.auth.verifyOtp({ email: resetEmail, token: code, type: 'recovery' });
 
         if (error) {
+            window.AppAuthSession?.cancelPendingLogin();
             showMessage(error.status === 429
                 ? 'ui.too_many_attempts_please_wait_a_few_minutes_and_try_again'
                 : 'ui.the_verification_code_is_incorrect_or_expired');
@@ -277,6 +279,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return false;
         }
 
+        window.AppAuthSession?.markRecoverySession();
         sessionStorage.removeItem('pendingPasswordReset');
         window.location.assign('/Account/ResetPassword');
         return true;
@@ -291,14 +294,24 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         completion.setBusy(true);
+        window.AppAuthSession?.prepareLogin(false);
         const { error } = await window.sb.auth.verifyOtp({ email: signupEmail, token: code, type: 'signup' });
         if (error) {
+            window.AppAuthSession?.cancelPendingLogin();
             showMessage(error.status === 429
                 ? 'Bạn thử quá nhiều lần. Vui lòng đợi ít phút rồi thử lại.'
                 : 'Mã xác thực không đúng hoặc đã hết hạn.');
             resetDigits();
             completion.setBusy(false);
             return false;
+        }
+
+        try {
+            await window.sb.auth.signOut({ scope: 'local' });
+        } catch {
+            // Tiếp tục chuyển về trang đăng nhập ngay cả khi signOut cục bộ lỗi
+        } finally {
+            window.AppAuthSession?.clearSession();
         }
 
         sessionStorage.removeItem('pendingSignupEmail');

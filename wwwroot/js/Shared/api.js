@@ -85,6 +85,7 @@
         }
 
         if (response.status === 401) {
+            window.AppAuthSession?.clearSession();
             window.location.assign('/Account/Login');
             throw new ApiError(401, 'Unauthorized');
         }

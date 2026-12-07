@@ -238,6 +238,7 @@
                 try { body = JSON.parse(text); } catch { body = null; }
             }
             if (response.status === 401) {
+                window.AppAuthSession?.clearSession();
                 window.location.assign('/Account/Login');
                 return;
             }

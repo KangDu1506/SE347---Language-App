@@ -8,6 +8,7 @@
     const MAX_TIMER_SLICE_MS = 60 * 60 * 1000;
     const REMEMBER_KEY = 'wordfox.auth.remember';
     const EXPIRES_AT_KEY = 'wordfox.auth.expiresAt';
+    const RECOVERY_SESSION_KEY = 'wordfox.auth.recoverySession';
 
     const memoryStore = new Map();
 
@@ -76,9 +77,57 @@
     const isMainSessionKey = (k) =>
         Boolean(k) && (k === defaultAuthKey || (k.startsWith('sb-') && k.endsWith('-auth-token')));
 
+    function findMainSessionKey(store) {
+        if (!store) {
+            if (defaultAuthKey && memoryStore.has(defaultAuthKey)) return defaultAuthKey;
+            for (const k of memoryStore.keys()) {
+                if (isMainSessionKey(k)) return k;
+            }
+            return null;
+        }
+        if (defaultAuthKey && safeGet(store, defaultAuthKey) !== null) return defaultAuthKey;
+        try {
+            for (let i = 0; i < store.length; i++) {
+                const k = store.key(i);
+                if (isMainSessionKey(k)) return k;
+            }
+        } catch {
+            return null;
+        }
+        return null;
+    }
+
+    function hasValidSessionPayload(raw) {
+        if (!raw || typeof raw !== 'string') return false;
+        try {
+            const parsed = JSON.parse(raw);
+            return Boolean(parsed && typeof parsed === 'object' && (parsed.refresh_token || parsed.access_token));
+        } catch {
+            return false;
+        }
+    }
+
+    function isRecoverySession() {
+        return safeGet(getNativeStorage('sessionStorage'), RECOVERY_SESSION_KEY) === '1'
+            || memoryStore.get(RECOVERY_SESSION_KEY) === '1';
+    }
+
+    function markRecoverySession() {
+        const sess = getNativeStorage('sessionStorage');
+        if (!safeSet(sess, RECOVERY_SESSION_KEY, '1')) {
+            memoryStore.set(RECOVERY_SESSION_KEY, '1');
+        }
+    }
+
+    function clearRecoverySession() {
+        safeRemove(getNativeStorage('sessionStorage'), RECOVERY_SESSION_KEY);
+        memoryStore.delete(RECOVERY_SESSION_KEY);
+    }
+
     let pendingLogin = null;
     let rememberMode = false;
     let refreshPromise = null;
+    let lastRefreshError = null;
     let expiryTimer = null;
     let expiryNotified = false;
 
@@ -95,6 +144,7 @@
             removeSupabaseAuthKeys(store);
             safeRemove(store, REMEMBER_KEY);
             safeRemove(store, EXPIRES_AT_KEY);
+            safeRemove(store, RECOVERY_SESSION_KEY);
         } else {
             if (authKey) memoryStore.delete(authKey);
             for (const k of Array.from(memoryStore.keys())) {
@@ -102,6 +152,7 @@
             }
             memoryStore.delete(REMEMBER_KEY);
             memoryStore.delete(EXPIRES_AT_KEY);
+            memoryStore.delete(RECOVERY_SESSION_KEY);
         }
     }
 
@@ -114,10 +165,10 @@
     function detectInitialRememberMode() {
         const sess = getNativeStorage('sessionStorage');
         const loc = getNativeStorage('localStorage');
-        if (safeGet(sess, REMEMBER_KEY) === '0' || (defaultAuthKey && safeGet(sess, defaultAuthKey))) {
+        if (safeGet(sess, REMEMBER_KEY) === '0' || Boolean(findMainSessionKey(sess))) {
             return false;
         }
-        if (safeGet(loc, REMEMBER_KEY) === '1' || (defaultAuthKey && safeGet(loc, defaultAuthKey))) {
+        if (safeGet(loc, REMEMBER_KEY) === '1' || Boolean(findMainSessionKey(loc))) {
             return true;
         }
         return false;
@@ -135,16 +186,51 @@
     function getActiveExpiresAt() {
         const sess = getNativeStorage('sessionStorage');
         const loc = getNativeStorage('localStorage');
-        if (safeGet(sess, EXPIRES_AT_KEY) !== null || (defaultAuthKey && safeGet(sess, defaultAuthKey) !== null)) {
+        if (safeGet(sess, EXPIRES_AT_KEY) !== null || Boolean(findMainSessionKey(sess))) {
             return readExpiresAt(sess);
         }
-        if (safeGet(loc, EXPIRES_AT_KEY) !== null || (defaultAuthKey && safeGet(loc, defaultAuthKey) !== null)) {
+        if (safeGet(loc, EXPIRES_AT_KEY) !== null || Boolean(findMainSessionKey(loc))) {
             return readExpiresAt(loc);
         }
-        if (memoryStore.has(EXPIRES_AT_KEY)) {
+        if (memoryStore.has(EXPIRES_AT_KEY) || Boolean(findMainSessionKey(null))) {
             return readExpiresAt(null);
         }
         return null;
+    }
+
+    function hasStoredSession({ rememberedOnly = false, includeRecovery = false } = {}) {
+        if (isSessionExpired()) {
+            clearAllSessionData();
+            return false;
+        }
+        if (!includeRecovery && isRecoverySession()) {
+            return false;
+        }
+
+        const sess = getNativeStorage('sessionStorage');
+        if (!rememberedOnly && sess) {
+            const sessKey = findMainSessionKey(sess);
+            if (sessKey && hasValidSessionPayload(safeGet(sess, sessKey))) {
+                return true;
+            }
+        }
+
+        const loc = getNativeStorage('localStorage');
+        if (loc) {
+            const locKey = findMainSessionKey(loc);
+            if (locKey && hasValidSessionPayload(safeGet(loc, locKey))) {
+                return true;
+            }
+        }
+
+        if (!rememberedOnly || rememberMode) {
+            const memKey = findMainSessionKey(null);
+            if (memKey && hasValidSessionPayload(memoryStore.get(memKey))) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     function isSessionExpired() {
@@ -229,8 +315,9 @@
                 return;
             }
 
-            const target = rememberMode ? loc : sess;
-            const other = rememberMode ? sess : loc;
+            const activeRemember = pendingLogin ? pendingLogin.remember : rememberMode;
+            const target = activeRemember ? loc : sess;
+            const other = activeRemember ? sess : loc;
             if (!safeSet(target, storageKey, value)) {
                 memoryStore.set(storageKey, value);
             }
@@ -251,6 +338,7 @@
                 safeRemove(sess, EXPIRES_AT_KEY);
                 memoryStore.delete(REMEMBER_KEY);
                 memoryStore.delete(EXPIRES_AT_KEY);
+                clearRecoverySession();
                 clearExpiryTimer();
             }
         }
@@ -306,7 +394,8 @@
         if (!error) return false;
         return error.status === 0
             || error.status >= 500
-            || error.name === 'AuthRetryableFetchError';
+            || error.name === 'AuthRetryableFetchError'
+            || error.name === 'TypeError';
     }
 
     async function refreshSession() {
@@ -315,12 +404,18 @@
 
         if (!refreshPromise) {
             refreshPromise = (async () => {
+                lastRefreshError = null;
                 try {
                     const { data, error } = await window.sb.auth.refreshSession();
-                    if (error || !data?.session) return null;
+                    if (error || !data?.session) {
+                        lastRefreshError = error ?? null;
+                        return null;
+                    }
                     if (await enforceExpiry()) return null;
+                    lastRefreshError = null;
                     return data.session;
-                } catch {
+                } catch (err) {
+                    lastRefreshError = err;
                     return null;
                 } finally {
                     refreshPromise = null;
@@ -335,11 +430,14 @@
         if (!window.sb) return null;
         if (await enforceExpiry()) return null;
 
+        lastRefreshError = null;
         let session = null;
         try {
-            const { data } = await window.sb.auth.getSession();
+            const { data, error } = await window.sb.auth.getSession();
+            if (error) lastRefreshError = error;
             session = data?.session ?? null;
-        } catch {
+        } catch (err) {
+            lastRefreshError = err;
             return null;
         }
 
@@ -371,7 +469,7 @@
         if (!window.sb) return { user: null, error: new Error('Supabase client unavailable') };
 
         const session = await ensureValidSession();
-        if (!session) return { user: null, error: null };
+        if (!session) return { user: null, error: lastRefreshError };
 
         try {
             let { data, error } = await window.sb.auth.getUser();
@@ -407,6 +505,7 @@
         SESSION_DURATION_MS,
         prepareLogin(remember) {
             expiryNotified = false;
+            clearRecoverySession();
             pendingLogin = {
                 remember: Boolean(remember),
                 expiresAt: Date.now() + SESSION_DURATION_MS
@@ -423,6 +522,11 @@
         isRemembered() {
             return rememberMode;
         },
+        hasStoredSession,
+        isRecoverySession,
+        markRecoverySession,
+        clearRecoverySession,
+        isTransientAuthError,
         getExpiresAt() {
             return getActiveExpiresAt();
         },

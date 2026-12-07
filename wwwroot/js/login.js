@@ -87,7 +87,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         try {
             result = identifier.includes('@')
                 ? await window.sb.auth.signInWithPassword({ email: identifier, password: password.value })
-                : await signInWithUsername(identifier, password.value);
+                : await signInWithUsername(identifier, password.value, shouldRemember);
         } catch (err) {
             result = { error: { status: 0, message: err?.message } };
         }
@@ -115,7 +115,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // Supabase chỉ đăng nhập bằng email: backend tra email theo username và trả về phiên,
     // trình duyệt không bao giờ thấy email. Trả lỗi cùng dạng { error } như supabase-js.
-    async function signInWithUsername(usernameValue, passwordValue) {
+    async function signInWithUsername(usernameValue, passwordValue, shouldRemember) {
         try {
             const response = await fetch('/api/auth/login-username', {
                 method: 'POST',
@@ -128,6 +128,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 return { error: { code: body.error, status: response.status } };
             }
 
+            window.AppAuthSession?.prepareLogin(shouldRemember);
             return await window.sb.auth.setSession({
                 access_token: body.accessToken,
                 refresh_token: body.refreshToken
