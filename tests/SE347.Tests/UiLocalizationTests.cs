@@ -69,8 +69,22 @@ namespace SE347.Tests
             var introHtml = await introResponse.Content.ReadAsStringAsync();
 
             Assert.Contains("<html lang=\"en\">", introHtml);
-            Assert.Contains("Learn English every day,", introHtml);
+            Assert.Contains("Wordfox", introHtml);
+            Assert.Contains("Learn English with Wordfox,", introHtml);
             Assert.Contains("Start learning free", introHtml);
+            Assert.Contains("What is Wordfox and is it free?", introHtml);
+
+            using var termsRequest = new HttpRequestMessage(HttpMethod.Get, "/Account/Terms");
+            termsRequest.Headers.Add("Cookie", "se347.language=en");
+            using var termsResponse = await client.SendAsync(termsRequest);
+
+            Assert.Equal(HttpStatusCode.OK, termsResponse.StatusCode);
+            var termsHtml = await termsResponse.Content.ReadAsStringAsync();
+
+            Assert.Contains("<html lang=\"en\">", termsHtml);
+            Assert.Contains("Terms of use for the Wordfox English learning platform", termsHtml);
+            Assert.Contains("Privacy", termsHtml);
+            Assert.Contains("Back to Wordfox Home", termsHtml);
 
             using var indexRequest = new HttpRequestMessage(HttpMethod.Get, "/Index");
             indexRequest.Headers.Add("Cookie", "se347.language=en");

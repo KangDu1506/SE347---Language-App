@@ -222,7 +222,66 @@ html {
 .intro-feature--sand { background: var(--surface-sand); }
 .intro-feature--purple { background: var(--surface-purple); }
 
+/* ---------- Steps ---------- */
+.intro-steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.intro-step {
+    display: grid;
+    align-content: start;
+    gap: var(--space-3);
+    padding: var(--space-5);
+    background: var(--bg-card);
+}
+
+.intro-step__num {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: var(--border-sticker-thin);
+    border-radius: 12px;
+    background: var(--surface-sand);
+    box-shadow: var(--shadow-sticker-sm);
+    font-family: var(--font-display);
+    font-size: var(--fs-lg);
+    font-weight: var(--fw-heavy);
+}
+
+.intro-step h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--fs-xl);
+    font-weight: var(--fw-heavy);
+    line-height: 1.15;
+}
+
+.intro-step p {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: var(--fs-sm);
+}
+
 /* ---------- Curriculum Preview ---------- */
+.intro-topics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0 0 var(--space-5);
+    padding: 0;
+    list-style: none;
+}
+
+.intro-topic {
+    background: var(--bg-soft);
+}
+
 .intro-curriculum {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -269,6 +328,69 @@ html {
     margin: 0;
     color: var(--text-secondary);
     font-size: var(--fs-sm);
+}
+
+/* ---------- FAQ ---------- */
+.intro-faq {
+    display: grid;
+    gap: var(--space-4);
+    max-width: 860px;
+}
+
+.intro-faq__item {
+    padding: 0;
+    overflow: hidden;
+    background: var(--bg-card);
+}
+
+.intro-faq__item summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding: var(--space-4) var(--space-5);
+    font-family: var(--font-display);
+    font-size: var(--fs-lg);
+    font-weight: var(--fw-heavy);
+    line-height: 1.25;
+    cursor: pointer;
+    list-style: none;
+}
+
+.intro-faq__item summary::-webkit-details-marker {
+    display: none;
+}
+
+.intro-faq__item summary::after {
+    content: "+";
+    flex: 0 0 auto;
+    display: inline-grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border: var(--border-sticker-thin);
+    border-radius: 8px;
+    background: var(--surface-sand);
+    color: var(--paper-text);
+    font-size: var(--fs-lg);
+    line-height: 1;
+}
+
+.intro-faq__item[open] summary::after {
+    content: "−";
+    background: var(--surface-mint);
+}
+
+.intro-faq__item summary:focus-visible {
+    outline: 3px solid var(--color-secondary);
+    outline-offset: -3px;
+}
+
+.intro-faq__item p {
+    margin: 0;
+    padding: 0 var(--space-5) var(--space-5);
+    color: var(--text-secondary);
+    font-size: var(--fs-md);
 }
 
 /* ---------- Bottom CTA ---------- */
@@ -350,6 +472,7 @@ html {
     .intro-feature--mint,
     .intro-feature--sand,
     .intro-feature--purple,
+    .intro-step__num,
     .intro-lesson__level,
     .intro-cta-banner
 ) {
@@ -416,6 +539,7 @@ html {
     }
 
     .intro-features,
+    .intro-steps,
     .intro-curriculum {
         grid-template-columns: 1fr;
     }

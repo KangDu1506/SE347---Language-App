@@ -1,5 +1,6 @@
 @page "/"
 @using System.Text.Json
+@using SE347.DTOs.Lesson
 @using SE347.Services
 @inject ILessonService LessonService
 @inject IUiTextLocalizer UiText
@@ -10,15 +11,23 @@
         ? $"{Request.Scheme}://{Request.Host}{pathBase}".TrimEnd('/')
         : "https://localhost";
     var canonicalUrl = $"{baseUrl}/";
+    var ogLocale = locale == "en" ? "en_US" : "vi_VN";
+    var ogAlternateLocale = locale == "en" ? "vi_VN" : "en_US";
 
-    var pageTitle = UiText.Translate(locale, "intro.page_title") ?? "Học tiếng Anh qua lộ trình, Flashcard & Luyện nói";
-    var fullTitle = $"{pageTitle} · Wordfox";
-    var metaDescription = UiText.Translate(locale, "intro.meta_description")
-        ?? "Wordfox giúp bạn học tiếng Anh mỗi ngày với lộ trình CEFR phân nhánh, thẻ flashcard, mini-quiz củng cố, luyện nói AI và bảng xếp hạng XP.";
+    string T(string key, string fallback) => UiText.Translate(locale, key) ?? fallback;
+
+    var pageTitle = T("intro.page_title", "Wordfox — Học tiếng Anh Oxford 3000, Flashcard & Luyện nói");
+    var metaDescription = T(
+        "intro.meta_description",
+        "Học tiếng Anh miễn phí cùng Wordfox theo lộ trình CEFR A1–C1 và từ vựng Oxford 3000: flashcard thông minh, quiz cuối bài, luyện nói AI và bảng xếp hạng XP.");
 
     var allLessons = LessonService.GetAll();
     var lessonCount = allLessons.Count;
-    var skillCount = allLessons.Select(l => l.Category).Where(c => !string.IsNullOrWhiteSpace(c)).Distinct(StringComparer.OrdinalIgnoreCase).Count();
+    var skillCount = allLessons
+        .Select(l => l.Category)
+        .Where(c => !string.IsNullOrWhiteSpace(c))
+        .Distinct(StringComparer.OrdinalIgnoreCase)
+        .Count();
     if (skillCount == 0)
     {
         skillCount = 4;
@@ -36,18 +45,106 @@
         _ => $"{distinctLevels[0]}–{distinctLevels[^1]}"
     };
 
-    var featuredLessons = allLessons.Take(6).ToList();
+    var distinctTopics = allLessons
+        .Select(l => l.Topic?.Trim())
+        .Where(t => !string.IsNullOrWhiteSpace(t))
+        .Select(t => t!)
+        .Distinct(StringComparer.OrdinalIgnoreCase)
+        .ToList();
+
+    // Select a balanced 6-lesson preview spanning skills and CEFR levels.
+    var featuredLessons = new List<LessonSummaryDto>(6);
+    var selectedIds = new HashSet<string>(StringComparer.Ordinal);
+    foreach (var byCategory in allLessons.GroupBy(l => l.Category, StringComparer.OrdinalIgnoreCase))
+    {
+        var pick = byCategory.First();
+        if (selectedIds.Add(pick.LessonId))
+        {
+            featuredLessons.Add(pick);
+        }
+    }
+    foreach (var byLevel in allLessons.GroupBy(l => l.Level, StringComparer.OrdinalIgnoreCase))
+    {
+        if (featuredLessons.Count >= 6) break;
+        var pick = byLevel.FirstOrDefault(l => !selectedIds.Contains(l.LessonId));
+        if (pick is not null && selectedIds.Add(pick.LessonId))
+        {
+            featuredLessons.Add(pick);
+        }
+    }
+    foreach (var lesson in allLessons)
+    {
+        if (featuredLessons.Count >= 6) break;
+        if (selectedIds.Add(lesson.LessonId))
+        {
+            featuredLessons.Add(lesson);
+        }
+    }
+
+    var faqs = new (string QKey, string QFallback, string AKey, string AFallback)[]
+    {
+        ("intro.faq1_q", "Wordfox là gì và có miễn phí không?", "intro.faq1_a", "Wordfox là ứng dụng học tiếng Anh trực tuyến miễn phí giúp bạn xây dựng thói quen học mỗi ngày qua lộ trình CEFR, từ vựng Oxford 3000, flashcard, bài kiểm tra củng cố và luyện nói tương tác."),
+        ("intro.faq2_q", "Wordfox phù hợp với trình độ tiếng Anh nào?", "intro.faq2_a", "Chương trình học trên Wordfox được sắp xếp theo chuẩn CEFR từ sơ cấp đến nâng cao, bao gồm 4 kỹ năng Từ vựng, Ngữ pháp, Nghe và Nói để người mới bắt đầu lẫn người học trung cấp đều theo sát được."),
+        ("intro.faq3_q", "Tính năng luyện nói và thi thử hoạt động như thế nào?", "intro.faq3_a", "Trong bài học Nói, bạn có thể luyện hội thoại theo ngữ cảnh và nhận phản hồi ngữ pháp, từ vựng cùng phát âm mẫu. Ở mục Thi thử, bạn làm đề độc lập theo nhịp độ riêng, xem giải thích chi tiết và tích lũy XP."),
+        ("intro.faq4_q", "Tiến độ học tập và chuỗi ngày học được lưu ở đâu?", "intro.faq4_a", "Khi đăng ký tài khoản Wordfox, mọi bài đã hoàn thành, điểm XP, chuỗi ngày học và lịch sử bài thi đều được đồng bộ tự động để bạn tiếp tục học trên bất kỳ thiết bị nào.")
+    };
 
     var structuredDataJson = JsonSerializer.Serialize(new Dictionary<string, object>
     {
         ["@context"] = "https://schema.org",
-        ["@type"] = "WebApplication",
-        ["name"] = "Wordfox",
-        ["url"] = canonicalUrl,
-        ["applicationCategory"] = "EducationalApplication",
-        ["operatingSystem"] = "Web",
-        ["inLanguage"] = new[] { "vi", "en" },
-        ["description"] = metaDescription
+        ["@graph"] = new object[]
+        {
+            new Dictionary<string, object>
+            {
+                ["@type"] = "WebSite",
+                ["@id"] = $"{canonicalUrl}#website",
+                ["name"] = "Wordfox",
+                ["alternateName"] = new[] { "Wordfox English", "Wordfox Language App" },
+                ["url"] = canonicalUrl,
+                ["inLanguage"] = new[] { "vi", "en" },
+                ["description"] = metaDescription
+            },
+            new Dictionary<string, object>
+            {
+                ["@type"] = "WebApplication",
+                ["@id"] = $"{canonicalUrl}#app",
+                ["name"] = "Wordfox",
+                ["url"] = canonicalUrl,
+                ["applicationCategory"] = "EducationalApplication",
+                ["operatingSystem"] = "Web",
+                ["isAccessibleForFree"] = true,
+                ["offers"] = new Dictionary<string, object>
+                {
+                    ["@type"] = "Offer",
+                    ["price"] = "0",
+                    ["priceCurrency"] = "VND"
+                },
+                ["inLanguage"] = new[] { "vi", "en" },
+                ["description"] = metaDescription,
+                ["featureList"] = new[]
+                {
+                    T("intro.feat_path_title", "Bàn cờ học tập phân nhánh"),
+                    T("intro.feat_flashcard_title", "Flashcard & Quiz cuối bài"),
+                    T("intro.feat_speaking_title", "Luyện nói tương tác"),
+                    T("intro.feat_trial_title", "Thi thử & Bảng xếp hạng")
+                }
+            },
+            new Dictionary<string, object>
+            {
+                ["@type"] = "FAQPage",
+                ["@id"] = $"{canonicalUrl}#faq",
+                ["mainEntity"] = faqs.Select(item => new Dictionary<string, object>
+                {
+                    ["@type"] = "Question",
+                    ["name"] = T(item.QKey, item.QFallback),
+                    ["acceptedAnswer"] = new Dictionary<string, object>
+                    {
+                        ["@type"] = "Answer",
+                        ["text"] = T(item.AKey, item.AFallback)
+                    }
+                }).ToArray()
+            }
+        }
     });
 
     string CategoryKey(string category) => category.ToLowerInvariant() switch
@@ -65,17 +162,22 @@
         <meta charset="UTF-8">
         <partial name="_PreferencesHead" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title data-i18n="intro.page_title" data-i18n-suffix=" · Wordfox">@fullTitle</title>
+        <title data-i18n="intro.page_title">@pageTitle</title>
         <meta name="description" content="@metaDescription" data-i18n-content="intro.meta_description" />
-        <meta name="robots" content="index, follow" />
+        <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+        <meta name="application-name" content="Wordfox" />
+        <meta name="theme-color" content="#fff9f0" media="(prefers-color-scheme: light)" />
+        <meta name="theme-color" content="#1c1b1f" media="(prefers-color-scheme: dark)" />
         <link rel="canonical" href="@canonicalUrl" />
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="Wordfox" />
-        <meta property="og:title" content="@fullTitle" />
+        <meta property="og:locale" content="@ogLocale" />
+        <meta property="og:locale:alternate" content="@ogAlternateLocale" />
+        <meta property="og:title" content="@pageTitle" data-i18n-content="intro.page_title" />
         <meta property="og:description" content="@metaDescription" data-i18n-content="intro.meta_description" />
         <meta property="og:url" content="@canonicalUrl" />
         <meta name="twitter:card" content="summary" />
-        <meta name="twitter:title" content="@fullTitle" />
+        <meta name="twitter:title" content="@pageTitle" data-i18n-content="intro.page_title" />
         <meta name="twitter:description" content="@metaDescription" data-i18n-content="intro.meta_description" />
         <partial name="_SharedHead" />
         <link rel="stylesheet" href="~/assets/_colorpalettes/themes.css" />
@@ -105,8 +207,8 @@
                     <div class="intro-hero__copy">
                         <span class="tag intro-hero__tag" data-i18n="intro.hero_tag">Nền tảng học tiếng Anh Wordfox</span>
                         <h1 id="intro-hero-title">
-                            <span data-i18n="intro.hero_title_a">Học tiếng Anh mỗi ngày,</span><br />
-                            <span class="intro-hl" data-i18n="intro.hero_title_hl">tiến bộ thấy rõ.</span>
+                            <span data-i18n="intro.hero_title_a">Học tiếng Anh cùng Wordfox,</span><br />
+                            <span class="intro-hl" data-i18n="intro.hero_title_hl">tiến bộ rõ mỗi ngày.</span>
                         </h1>
                         <p class="intro-hero__desc" data-i18n="intro.hero_desc">Đi theo lộ trình CEFR phân nhánh với từ vựng Oxford 3000, ôn sâu bằng flashcard, luyện nói tương tác và thi thử theo nhịp độ của riêng bạn.</p>
                         <div class="intro-hero__cta">
@@ -115,7 +217,7 @@
                         </div>
                     </div>
 
-                    <aside class="sticker intro-hero__showcase" aria-hidden="false">
+                    <aside class="sticker intro-hero__showcase">
                         <svg class="foxy intro-hero__fox" aria-hidden="true" focusable="false"><use href="/images/mascot/foxy.svg#foxy-wave" /></svg>
                         <ul class="intro-stats">
                             <li class="intro-stat intro-stat--mint">
@@ -167,6 +269,33 @@
                 </div>
             </section>
 
+            <section class="intro-section" aria-labelledby="intro-steps-title">
+                <div class="intro-wrap">
+                    <header class="intro-section__head">
+                        <span class="tag" data-i18n="intro.steps_tag">Cách học trên Wordfox</span>
+                        <h2 id="intro-steps-title" data-i18n="intro.steps_title">Ba bước gọn nhẹ cho mỗi buổi học tiếng Anh</h2>
+                    </header>
+
+                    <ol class="intro-steps">
+                        <li class="sticker intro-step">
+                            <span class="intro-step__num" aria-hidden="true">01</span>
+                            <h3 data-i18n="intro.step1_title">Học theo lộ trình chuẩn CEFR</h3>
+                            <p data-i18n="intro.step1_desc">Mỗi bài học tập trung vào từ vựng Oxford 3000, phiên âm IPA, ví dụ thực tế và ngữ pháp ứng dụng ngắn gọn.</p>
+                        </li>
+                        <li class="sticker intro-step">
+                            <span class="intro-step__num" aria-hidden="true">02</span>
+                            <h3 data-i18n="intro.step2_title">Ôn sâu bằng Flashcard &amp; Luyện nói</h3>
+                            <p data-i18n="intro.step2_desc">Lật thẻ để nhớ lâu từng mẫu câu, thực hành phản xạ hội thoại và làm mini-quiz kiểm tra ngay sau khi học.</p>
+                        </li>
+                        <li class="sticker intro-step">
+                            <span class="intro-step__num" aria-hidden="true">03</span>
+                            <h3 data-i18n="intro.step3_title">Thi thử và giữ chuỗi XP</h3>
+                            <p data-i18n="intro.step3_desc">Đánh giá năng lực qua bộ đề thi thử độc lập, xem lại đáp án giải thích và theo dõi tiến độ mỗi ngày.</p>
+                        </li>
+                    </ol>
+                </div>
+            </section>
+
             @if (featuredLessons.Count > 0)
             {
                 <section class="intro-section" aria-labelledby="intro-curriculum-title">
@@ -176,6 +305,16 @@
                             <h2 id="intro-curriculum-title" data-i18n="intro.curriculum_title">Khám phá các chủ đề trong lộ trình</h2>
                             <p class="intro-section__desc" data-i18n="intro.curriculum_desc">Tạo tài khoản miễn phí để mở khóa toàn bộ bài học, lưu tiến độ và theo dõi chuỗi ngày học.</p>
                         </header>
+
+                        @if (distinctTopics.Count > 0)
+                        {
+                            <ul class="intro-topics" aria-label="Các chủ đề tiếng Anh trên Wordfox" data-i18n-aria-label="intro.topics_aria">
+                                @foreach (var topic in distinctTopics)
+                                {
+                                    <li class="tag intro-topic" lang="en">@topic</li>
+                                }
+                            </ul>
+                        }
 
                         <ol class="intro-curriculum">
                             @foreach (var lesson in featuredLessons)
@@ -202,6 +341,26 @@
                     </div>
                 </section>
             }
+
+            <section class="intro-section" aria-labelledby="intro-faq-title">
+                <div class="intro-wrap">
+                    <header class="intro-section__head">
+                        <span class="tag" data-i18n="intro.faq_tag">Câu hỏi thường gặp</span>
+                        <h2 id="intro-faq-title" data-i18n="intro.faq_title">Giải đáp nhanh về Wordfox</h2>
+                    </header>
+
+                    <div class="intro-faq">
+                        @for (var i = 0; i < faqs.Length; i++)
+                        {
+                            var faq = faqs[i];
+                            <details class="sticker intro-faq__item" open="@(i == 0 ? "open" : null)">
+                                <summary data-i18n="@faq.QKey">@faq.QFallback</summary>
+                                <p data-i18n="@faq.AKey">@faq.AFallback</p>
+                            </details>
+                        }
+                    </div>
+                </div>
+            </section>
 
             <section class="intro-section intro-section--cta" aria-labelledby="intro-cta-title">
                 <div class="intro-wrap">

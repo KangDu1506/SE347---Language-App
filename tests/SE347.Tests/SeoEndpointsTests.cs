@@ -26,12 +26,20 @@ namespace SE347.Tests
 
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
             Assert.Contains("text/html", response.Content.Headers.ContentType?.MediaType);
+            Assert.Contains("<title data-i18n=\"intro.page_title\">Wordfox ", WebUtility.HtmlDecode(html));
             Assert.Contains("<link rel=\"canonical\" href=\"https://seo.example.test/\"", html);
-            Assert.Contains("<meta name=\"robots\" content=\"index, follow\"", html);
+            Assert.Contains("<meta name=\"robots\" content=\"index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1\"", html);
             Assert.Contains("<meta name=\"description\"", html);
+            Assert.Contains("<meta name=\"application-name\" content=\"Wordfox\"", html);
+            Assert.Contains("<meta property=\"og:locale\" content=\"vi_VN\"", html);
             Assert.Contains("<script type=\"application/ld+json\">", html);
             Assert.Contains("\"@context\":\"https://schema.org\"", html);
+            Assert.Contains("\"@type\":\"WebSite\"", html);
             Assert.Contains("\"@type\":\"WebApplication\"", html);
+            Assert.Contains("\"@type\":\"FAQPage\"", html);
+            Assert.Contains("class=\"intro-steps\"", html);
+            Assert.Contains("class=\"intro-topics\"", html);
+            Assert.Contains("class=\"intro-faq\"", html);
             Assert.Contains("href=\"/Account/Signup\"", html);
             Assert.Contains("href=\"/Account/Login\"", html);
             Assert.Contains("href=\"/Account/Terms\"", html);
@@ -45,6 +53,31 @@ namespace SE347.Tests
             Assert.Equal(HttpStatusCode.OK, dashboardResponse.StatusCode);
             Assert.Contains("auth-guard", dashboardHtml);
             Assert.Contains("data-dashboard-state", dashboardHtml);
+        }
+
+        [Fact]
+        public async Task TermsPage_IsPublic_AndHasSeoMetadataAndStructuredData()
+        {
+            using var client = _factory.CreateClient(new WebApplicationFactoryClientOptions
+            {
+                AllowAutoRedirect = false,
+                BaseAddress = new Uri("https://seo.example.test")
+            });
+
+            using var response = await client.GetAsync("/Account/Terms");
+            var html = await response.Content.ReadAsStringAsync();
+
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            Assert.Contains("text/html", response.Content.Headers.ContentType?.MediaType);
+            Assert.Contains("<link rel=\"canonical\" href=\"https://seo.example.test/Account/Terms\"", html);
+            Assert.Contains("<meta name=\"robots\" content=\"index, follow, max-snippet:-1\"", html);
+            Assert.Contains("<meta name=\"description\"", html);
+            Assert.Contains("<meta property=\"og:url\" content=\"https://seo.example.test/Account/Terms\"", html);
+            Assert.Contains("<script type=\"application/ld+json\">", html);
+            Assert.Contains("\"@type\":\"WebPage\"", html);
+            Assert.Contains("\"@type\":\"BreadcrumbList\"", html);
+            Assert.Contains("href=\"/\"", html);
+            Assert.DoesNotContain("auth-guard", html);
         }
 
         [Fact]

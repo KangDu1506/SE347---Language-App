@@ -1,20 +1,108 @@
 @page
+@using System.Text.Json
+@using SE347.Services
+@inject IUiTextLocalizer UiText
+@{
+    var locale = UiText.ResolveLocale(HttpContext);
+    var pathBase = Request.PathBase.HasValue ? Request.PathBase.Value?.TrimEnd('/') : string.Empty;
+    var baseUrl = Request.Host.HasValue
+        ? $"{Request.Scheme}://{Request.Host}{pathBase}".TrimEnd('/')
+        : "https://localhost";
+    var homeUrl = $"{baseUrl}/";
+    var canonicalUrl = $"{baseUrl}/Account/Terms";
+    var ogLocale = locale == "en" ? "en_US" : "vi_VN";
+    var ogAlternateLocale = locale == "en" ? "vi_VN" : "en_US";
+
+    string T(string key, string fallback) => UiText.Translate(locale, key) ?? fallback;
+
+    var termsHeading = T("ui.terms_of_use", "Điều khoản sử dụng");
+    var fullTitle = $"{termsHeading} · Wordfox";
+    var metaDescription = T(
+        "terms.meta_description",
+        "Điều khoản sử dụng ứng dụng học tiếng Anh Wordfox: quy định tài khoản, quyền sử dụng nội dung học tập, chuẩn mực cộng đồng và quyền riêng tư dữ liệu.");
+
+    var structuredDataJson = JsonSerializer.Serialize(new Dictionary<string, object>
+    {
+        ["@context"] = "https://schema.org",
+        ["@graph"] = new object[]
+        {
+            new Dictionary<string, object>
+            {
+                ["@type"] = "WebPage",
+                ["@id"] = $"{canonicalUrl}#webpage",
+                ["url"] = canonicalUrl,
+                ["name"] = fullTitle,
+                ["description"] = metaDescription,
+                ["inLanguage"] = locale,
+                ["isPartOf"] = new Dictionary<string, object>
+                {
+                    ["@type"] = "WebSite",
+                    ["name"] = "Wordfox",
+                    ["url"] = homeUrl
+                }
+            },
+            new Dictionary<string, object>
+            {
+                ["@type"] = "BreadcrumbList",
+                ["itemListElement"] = new object[]
+                {
+                    new Dictionary<string, object>
+                    {
+                        ["@type"] = "ListItem",
+                        ["position"] = 1,
+                        ["name"] = "Wordfox",
+                        ["item"] = homeUrl
+                    },
+                    new Dictionary<string, object>
+                    {
+                        ["@type"] = "ListItem",
+                        ["position"] = 2,
+                        ["name"] = termsHeading,
+                        ["item"] = canonicalUrl
+                    }
+                }
+            }
+        }
+    });
+}
 <!DOCTYPE html>
 <html lang="vi">
     <head>
         <meta charset="UTF-8">
         <partial name="_PreferencesHead" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title data-i18n="ui.terms_of_use" data-i18n-suffix=" · Wordfox">Điều khoản sử dụng · Wordfox</title>
+        <title data-i18n="ui.terms_of_use" data-i18n-suffix=" · Wordfox">@fullTitle</title>
+        <meta name="description" content="@metaDescription" data-i18n-content="terms.meta_description" />
+        <meta name="robots" content="index, follow, max-snippet:-1" />
+        <meta name="application-name" content="Wordfox" />
+        <meta name="theme-color" content="#fff9f0" media="(prefers-color-scheme: light)" />
+        <meta name="theme-color" content="#1c1b1f" media="(prefers-color-scheme: dark)" />
+        <link rel="canonical" href="@canonicalUrl" />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="Wordfox" />
+        <meta property="og:locale" content="@ogLocale" />
+        <meta property="og:locale:alternate" content="@ogAlternateLocale" />
+        <meta property="og:title" content="@fullTitle" />
+        <meta property="og:description" content="@metaDescription" data-i18n-content="terms.meta_description" />
+        <meta property="og:url" content="@canonicalUrl" />
+        <meta name="twitter:card" content="summary" />
+        <meta name="twitter:title" content="@fullTitle" />
+        <meta name="twitter:description" content="@metaDescription" data-i18n-content="terms.meta_description" />
         <partial name="_SharedHead" />
         <link rel="stylesheet" href="~/assets/_colorpalettes/themes.css"/>
         <link rel="stylesheet" href="~/css/Account/Account.css"/>
         <link rel="stylesheet" href="~/css/Shared/Preferences.css" asp-append-version="true" />
+        <!script type="application/ld+json">@Html.Raw(structuredDataJson)</!script>
     </head>
     <body>
         <partial name="_AccountHeader" />
         <main class="account-page terms-page">
             <article class="account-card" aria-labelledby="terms-title">
+                <nav class="terms-breadcrumb" aria-label="Đường dẫn trang" data-i18n-aria-label="terms.breadcrumb_aria">
+                    <a href="/" data-i18n="terms.breadcrumb_home">Trang chủ Wordfox</a>
+                    <span aria-hidden="true">/</span>
+                    <span aria-current="page" data-i18n="ui.terms_of_use">Điều khoản sử dụng</span>
+                </nav>
                 <div class="account-card__heading">
                     <p class="account-eyebrow" data-i18n="ui.usage_information">Thông tin sử dụng</p>
                     <h1 id="terms-title" data-i18n="ui.terms_of_use">Điều khoản sử dụng</h1>
@@ -29,10 +117,17 @@
                     <p data-i18n="ui.do_not_use_the_app_to_post_unlawful_content_or_harm_other_users">Không sử dụng ứng dụng để đăng tải nội dung vi phạm pháp luật hoặc gây ảnh hưởng đến người dùng khác.</p>
                     <h2 data-i18n="ui.4_changes_to_the_terms">4. Thay đổi điều khoản</h2>
                     <p data-i18n="ui.these_terms_may_be_updated_for_new_features_and_rules_the_current_version_takes_effect_on_publication">Điều khoản có thể được cập nhật để phù hợp với tính năng và quy định mới. Phiên bản hiện tại được áp dụng từ ngày công bố.</p>
+                    <h2 data-i18n="terms.5_privacy_title">5. Quyền riêng tư &amp; Dữ liệu học tập</h2>
+                    <p data-i18n="terms.5_privacy_desc">Bạn có thể chuyển đổi chế độ hồ sơ công khai hoặc riêng tư trong phần Hồ sơ để kiểm soát việc hiển thị trên bảng xếp hạng. Khóa API cá nhân (nếu dùng cho trợ lý hoặc luyện nói) chỉ được lưu cục bộ trên trình duyệt của bạn.</p>
                 </div>
-                <p class="account-switch">
-                    <a href="/Account/Signup" id="closeTermsTab" data-i18n="ui.back_to_sign_up">Quay lại đăng ký</a>
-                </p>
+                <div class="terms-actions">
+                    <p class="account-switch">
+                        <a href="/Account/Signup" id="closeTermsTab" data-i18n="ui.back_to_sign_up">Quay lại đăng ký</a>
+                    </p>
+                    <p class="account-switch">
+                        <a href="/" data-i18n="terms.back_to_intro">Về trang giới thiệu Wordfox</a>
+                    </p>
+                </div>
             </article>
         </main>
         <script>

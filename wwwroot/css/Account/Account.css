@@ -637,8 +637,40 @@ button {
     background: var(--status-success);
 }
 
+.terms-breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin-bottom: var(--space-4);
+    color: var(--text-secondary);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-bold);
+}
+
+.terms-breadcrumb a {
+    color: var(--color-primary);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
 .terms-page .account-card__heading > p:last-child {
     margin-bottom: var(--space-4);
+}
+
+.terms-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-top: var(--space-5);
+    padding-top: var(--space-4);
+    border-top: 2px dashed var(--border-strong);
+}
+
+.terms-actions .account-switch {
+    margin: 0;
 }
 
 .terms-content {
