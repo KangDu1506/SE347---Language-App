@@ -60,9 +60,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     const reminderTimeInputEl = page.querySelector('[data-edit-reminder-time]');
     const passwordFormEl = page.querySelector('[data-password-form]');
     const passwordSaveButtonEl = page.querySelector('[data-password-save]');
-    const geminiKeyInputEl = page.querySelector('[data-gemini-key]');
-    const geminiKeyStatusEl = page.querySelector('[data-gemini-key-status]');
-    const GEMINI_KEY_STORAGE = 'wordfox.geminiApiKey';
     let usernameCheckTimer = 0;
     let usernameCheckRequest = 0;
     let avatarPreviewUrl = null;
@@ -580,16 +577,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     }
 
-    function hasLocalGeminiKey() {
-        try {
-            return Boolean(localStorage.getItem(GEMINI_KEY_STORAGE));
-        } catch {
-            return false;
-        }
-    }
-
-    function setGeminiKeyStatus(key, fallback) {
-        if (geminiKeyStatusEl) geminiKeyStatusEl.textContent = t(key, fallback);
+    function setDialogScrollLock(isOpen) {
+        document.documentElement.classList.toggle('has-profile-dialog-open', isOpen);
+        document.body.classList.toggle('has-profile-dialog-open', isOpen);
     }
 
     function openProfileEditor() {
@@ -622,12 +612,11 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (removeAvatarButton) removeAvatarButton.disabled = !profile.avatarPath;
         renderEditorAvatar(profile);
 
-        if (geminiKeyInputEl) geminiKeyInputEl.value = '';
-        setGeminiKeyStatus(
-            hasLocalGeminiKey() ? 'profile.gemini_key_saved' : 'profile.gemini_key_empty',
-            hasLocalGeminiKey() ? 'Đã lưu key trên trình duyệt này.' : 'Chưa lưu key trên trình duyệt này.'
-        );
-        editorDialogEl?.showModal();
+        if (editorDialogEl) {
+            setDialogScrollLock(true);
+            editorDialogEl.showModal();
+            editorDialogEl.querySelector('.profile-dialog__scroll')?.scrollTo(0, 0);
+        }
     }
 
     async function checkUsernameAvailability() {
@@ -798,6 +787,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (event.target === editorDialogEl) editorDialogEl.close();
     });
     editorDialogEl?.addEventListener('close', () => {
+        setDialogScrollLock(false);
         window.clearTimeout(usernameCheckTimer);
         if (avatarPreviewUrl) URL.revokeObjectURL(avatarPreviewUrl);
         avatarPreviewUrl = null;
@@ -833,34 +823,6 @@ document.addEventListener('DOMContentLoaded', async () => {
             window.AppToast?.error(error.message || t('profile.password_failed', 'Không đổi được mật khẩu. Vui lòng thử lại.'));
         } finally {
             passwordSaveButtonEl.disabled = false;
-        }
-    });
-
-    page.querySelector('[data-save-gemini-key]')?.addEventListener('click', () => {
-        const key = geminiKeyInputEl?.value.trim();
-        if (!key) {
-            window.AppToast?.warning(t('profile.gemini_key_required', 'Nhập API key trước khi lưu.'));
-            geminiKeyInputEl?.focus();
-            return;
-        }
-        try {
-            localStorage.setItem(GEMINI_KEY_STORAGE, key);
-            geminiKeyInputEl.value = '';
-            setGeminiKeyStatus('profile.gemini_key_saved', 'Đã lưu key trên trình duyệt này.');
-            window.AppToast?.success(t('profile.gemini_key_saved', 'Đã lưu key trên trình duyệt này.'));
-        } catch {
-            window.AppToast?.error(t('profile.gemini_key_storage_failed', 'Trình duyệt không cho phép lưu key.'));
-        }
-    });
-
-    page.querySelector('[data-delete-gemini-key]')?.addEventListener('click', () => {
-        try {
-            localStorage.removeItem(GEMINI_KEY_STORAGE);
-            if (geminiKeyInputEl) geminiKeyInputEl.value = '';
-            setGeminiKeyStatus('profile.gemini_key_empty', 'Chưa lưu key trên trình duyệt này.');
-            window.AppToast?.success(t('profile.gemini_key_deleted', 'Đã xóa key khỏi trình duyệt này.'));
-        } catch {
-            window.AppToast?.error(t('profile.gemini_key_storage_failed', 'Trình duyệt không cho phép xóa key.'));
         }
     });
 
