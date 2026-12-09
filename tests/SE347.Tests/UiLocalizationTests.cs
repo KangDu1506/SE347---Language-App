@@ -97,16 +97,28 @@ namespace SE347.Tests
             Assert.Contains("No API key", indexHtml);
             Assert.DoesNotContain("chat-widget__settings-trigger", indexHtml);
 
-            using var trialRequest = new HttpRequestMessage(HttpMethod.Get, "/TrialTest");
+            using var trialRequest = new HttpRequestMessage(HttpMethod.Get, "/PracticeTest");
             trialRequest.Headers.Add("Cookie", "se347.language=en");
             using var trialResponse = await client.SendAsync(trialRequest);
 
             Assert.Equal(HttpStatusCode.OK, trialResponse.StatusCode);
             var trialHtml = await trialResponse.Content.ReadAsStringAsync();
 
+            Assert.Contains("Practice test · Wordfox", System.Net.WebUtility.HtmlDecode(trialHtml));
+            Assert.Contains("href=\"/PracticeTest\"", trialHtml);
             Assert.Contains("Test library", trialHtml);
+            Assert.Contains("Official", trialHtml);
+            Assert.Contains("Community", trialHtml);
             Assert.Contains("Create a test", trialHtml);
             Assert.Contains("All categories", trialHtml);
+
+            using var noRedirectClient = _factory.CreateClient(new Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactoryClientOptions
+            {
+                AllowAutoRedirect = false
+            });
+            using var legacyRedirect = await noRedirectClient.GetAsync("/TrialTest?tab=community");
+            Assert.Equal(HttpStatusCode.Redirect, legacyRedirect.StatusCode);
+            Assert.Equal("/PracticeTest?tab=community", legacyRedirect.Headers.Location?.OriginalString);
         }
 
         [Fact]

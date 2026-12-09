@@ -58,7 +58,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function renderActions(quiz) {
         const actions = root.querySelector('[data-detail-actions]');
-        const quizPath = `/TrialTest/${encodeURIComponent(quiz.slug || quiz.id)}`;
+        const quizPath = `/PracticeTest/${encodeURIComponent(quiz.slug || quiz.id)}`;
         actions.replaceChildren();
 
         const rankingLink = root.querySelector('[data-ranking-link]');
@@ -116,10 +116,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const links = element('td', 'trial-history-links');
             const resultLink = element('a', '', 'Kết quả');
-            resultLink.href = `/TrialTest/Result/${encodeURIComponent(attempt.attemptId)}`;
+            resultLink.href = `/PracticeTest/Result/${encodeURIComponent(attempt.attemptId)}`;
             resultLink.setAttribute('aria-label', `Xem kết quả lượt ${index + 1}`);
             const reviewLink = element('a', '', 'Xem lại');
-            reviewLink.href = `/TrialTest/Review/${encodeURIComponent(attempt.attemptId)}`;
+            reviewLink.href = `/PracticeTest/Review/${encodeURIComponent(attempt.attemptId)}`;
             reviewLink.setAttribute('aria-label', `Xem lại lượt ${index + 1}`);
             links.append(resultLink, reviewLink);
             row.append(links);

@@ -27,7 +27,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const norm = value => String(value ?? '').trim().toLowerCase();
     const answers = value => Array.isArray(value) ? value : [];
     const isSkipped = question => !answers(question.userAnswer).some(hasText);
-    const quizPath = quiz => `/TrialTest/${encodeURIComponent(quiz?.slug || quiz?.id || '')}`;
+    const quizPath = quiz => `/PracticeTest/${encodeURIComponent(quiz?.slug || quiz?.id || '')}`;
 
     function show(view) {
         views.forEach(node => { node.hidden = node.dataset.view !== view; });
@@ -261,7 +261,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (typeof data.passed === 'boolean') parts.push(data.passed ? 'Đạt' : 'Chưa đạt');
         parts.push(`${questions.length} câu`);
         $('[data-review-summary]').textContent = parts.join(' · ');
-        $('[data-back-result]').href = `/TrialTest/Result/${encodeURIComponent(data.attemptId ?? attemptId)}`;
+        $('[data-back-result]').href = `/PracticeTest/Result/${encodeURIComponent(data.attemptId ?? attemptId)}`;
         $('[data-hidden-notice]').hidden = !state.hidden;
 
         document.title = `Xem lại · ${quiz.title || 'Thi thử'} · Wordfox`;
@@ -278,18 +278,18 @@ document.addEventListener('DOMContentLoaded', () => {
             setCrumb(quiz);
             if (data.status === 'in_progress') {
                 setMessage('Bài làm chưa nộp', 'Bạn cần nộp bài trước khi xem lại.',
-                    [link('btn btn--ink', 'Tiếp tục làm bài', `${quizPath(quiz)}/Take`), link('btn', 'Về danh sách', '/TrialTest')], 'foxy-wave');
+                    [link('btn btn--ink', 'Tiếp tục làm bài', `${quizPath(quiz)}/Take`), link('btn', 'Về danh sách', '/PracticeTest')], 'foxy-wave');
                 return;
             }
             if (data.status === 'abandoned') {
                 setMessage('Lượt làm bài đã bị hủy', 'Lượt này không có bài làm để xem lại.',
-                    [link('btn btn--ink', 'Về trang đề thi', quizPath(quiz)), link('btn', 'Về danh sách', '/TrialTest')]);
+                    [link('btn btn--ink', 'Về trang đề thi', quizPath(quiz)), link('btn', 'Về danh sách', '/PracticeTest')]);
                 return;
             }
             render(data);
         } catch (error) {
             if (error.status === 401) return;
-            const back = link('btn', 'Về danh sách', '/TrialTest');
+            const back = link('btn', 'Về danh sách', '/PracticeTest');
             if (error.status === 404) setMessage('Không tìm thấy lượt làm bài', 'Lượt làm bài này không tồn tại hoặc đã bị xóa.', [back]);
             else if (error.status === 403) setMessage('Bạn không có quyền xem', 'Lượt làm bài này thuộc về tài khoản khác.', [back]);
             else if (error.status === 0) setMessage('Chưa tải được bài làm', 'Không thể kết nối máy chủ. Kiểm tra mạng rồi thử lại.', [retryButton(), back]);

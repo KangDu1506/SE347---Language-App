@@ -1,4 +1,4 @@
-@page "/TrialTest/Result/{attemptId:long}"
+@page "/PracticeTest/Result/{attemptId:long}"
 @{
     Layout = "_Layout";
     ViewData["Title"] = "Kết quả thi thử";
@@ -19,9 +19,9 @@
 
 <main class="trial-page trial-result-page result-page" data-trial-result data-attempt-id="@attemptId">
     <nav class="trial-breadcrumb" aria-label="Đường dẫn">
-        <a href="/TrialTest">Thi thử</a>
+        <a href="/PracticeTest">Thi thử</a>
         <span aria-hidden="true">/</span>
-        <a data-crumb-quiz href="/TrialTest">Đề thi</a>
+        <a data-crumb-quiz href="/PracticeTest">Đề thi</a>
         <span aria-hidden="true">/</span>
         <span aria-current="page">Kết quả</span>
     </nav>
@@ -70,7 +70,7 @@
             <a class="btn btn--ink btn--lg" data-cta="review" href="#">Xem lại bài làm</a>
             <a class="btn btn--secondary btn--lg" data-cta="ranking" href="#">BXH của bài</a>
             <a class="btn btn--lg" data-cta="retake" href="#" hidden>Làm lại</a>
-            <a class="btn btn--lg" data-cta="list" href="/TrialTest">Về danh sách</a>
+            <a class="btn btn--lg" data-cta="list" href="/PracticeTest">Về danh sách</a>
         </div>
     </div>
 </main>

@@ -169,6 +169,7 @@ namespace SE347.Tests
                 "/Lesson",
                 "/Flashcard",
                 "/Result",
+                "/PracticeTest",
                 "/TrialTest",
                 "/Ranking",
                 "/CreateQuiz",

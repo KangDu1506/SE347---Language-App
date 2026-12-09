@@ -165,9 +165,14 @@ document.addEventListener('DOMContentLoaded', () => {
             btn.setAttribute('aria-pressed', String(btn.dataset.viewOption === officialView));
         });
 
-        list.classList.toggle('trial-grid--list', isOfficial && officialView === 'list');
+        list.classList.toggle('trial-grid--grouped', isOfficial);
+        list.classList.remove('trial-grid--list');
         if (isOfficial) {
             list.dataset.activeSort = officialSort;
+            list.querySelectorAll('.trial-group__cards').forEach(groupGrid => {
+                groupGrid.classList.toggle('trial-grid--list', officialView === 'list');
+                groupGrid.dataset.activeSort = officialSort;
+            });
         } else {
             delete list.dataset.activeSort;
         }
@@ -309,7 +314,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (quiz.category) addText(top, 'span', 'trial-tag trial-tag--category', categoryLabel(quiz.category));
         main.append(top);
 
-        addText(main, 'h3', 'trial-card__title', quiz.title);
+        addText(main, activeTab === 'official' ? 'h4' : 'h3', 'trial-card__title', quiz.title);
         if (quiz.topic) {
             addText(main, 'p', 'trial-card__topic', quiz.topic);
         }
@@ -343,7 +348,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         const link = document.createElement('a');
         link.className = 'trial-card__link';
-        link.href = `/TrialTest/${encodeURIComponent(quiz.slug || quiz.id)}`;
+        link.href = `/PracticeTest/${encodeURIComponent(quiz.slug || quiz.id)}`;
         link.textContent = statusKey === 'in_progress'
             ? `${t('trial.action_continue', 'Tiếp tục')} →`
             : `${t('trial.action_view', 'Xem đề')} →`;
@@ -364,6 +369,63 @@ document.addEventListener('DOMContentLoaded', () => {
             : t('trial.duration_hour', '{hour} giờ', { hour: hours });
     }
 
+    function groupOfficialItems(sortedItems) {
+        const groups = new Map();
+        for (const quiz of sortedItems) {
+            let key;
+            let label;
+            if (officialSort === 'genre') {
+                key = String(quiz.category || '').trim().toLowerCase() || '__other__';
+                label = key === '__other__' ? t('trial.group_other', 'Khác') : categoryLabel(key);
+            } else {
+                key = String(quiz.cefrLevel || '').trim().toUpperCase() || '__other__';
+                label = key === '__other__' ? t('trial.group_other', 'Khác') : key;
+            }
+            if (!groups.has(key)) {
+                groups.set(key, { key, label, items: [] });
+            }
+            groups.get(key).items.push(quiz);
+        }
+        return Array.from(groups.values()).filter(g => g.items.length > 0);
+    }
+
+    function renderOfficialGroup(group) {
+        const section = document.createElement('section');
+        section.className = `trial-group trial-group--${officialSort}`;
+        section.dataset.trialGroup = group.key;
+
+        const headingId = `trial-group-${officialSort}-${group.key.replace(/[^a-z0-9_-]/gi, '').toLowerCase()}`;
+        section.setAttribute('aria-labelledby', headingId);
+
+        const head = document.createElement('header');
+        head.className = 'trial-group__head';
+
+        const title = document.createElement('h3');
+        title.className = 'trial-group__title';
+        title.id = headingId;
+        title.textContent = group.label;
+
+        const rule = document.createElement('span');
+        rule.className = 'trial-group__rule';
+        rule.setAttribute('aria-hidden', 'true');
+
+        const countEl = document.createElement('span');
+        countEl.className = 'trial-group__count';
+        countEl.textContent = t('trial.results_count', '{count} đề thi', { count: group.items.length });
+
+        head.append(title, rule, countEl);
+
+        const grid = document.createElement('div');
+        grid.className = officialView === 'list'
+            ? 'trial-group__cards trial-grid trial-grid--list'
+            : 'trial-group__cards trial-grid';
+        grid.dataset.activeSort = officialSort;
+        grid.append(...group.items.map(renderCard));
+
+        section.append(head, grid);
+        return section;
+    }
+
     function renderLoadedResult(result) {
         count.textContent = t('trial.results_count', '{count} đề thi', { count: result.total });
         const items = activeTab === 'official' ? sortOfficialItems(result.items) : result.items;
@@ -376,7 +438,11 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         emptyPanel.hidden = true;
-        list.replaceChildren(...items.map(renderCard));
+        if (activeTab === 'official') {
+            list.replaceChildren(...groupOfficialItems(items).map(renderOfficialGroup));
+        } else {
+            list.replaceChildren(...items.map(renderCard));
+        }
         const pageCount = Math.max(1, Math.ceil(result.total / result.pageSize));
         if (pageCount > 1) {
             pagination.hidden = false;

@@ -129,7 +129,21 @@ app.UseRateLimiter();
 
 app.Use(async (context, next) =>
 {
-    var path = context.Request.Path.Value?.TrimEnd('/');
+    var rawPath = context.Request.Path.Value ?? string.Empty;
+    if (context.Request.Method is "GET" or "HEAD"
+        && (string.Equals(rawPath, "/TrialTest", StringComparison.OrdinalIgnoreCase)
+            || rawPath.StartsWith("/TrialTest/", StringComparison.OrdinalIgnoreCase)))
+    {
+        var suffix = rawPath.Length > "/TrialTest".Length ? rawPath["/TrialTest".Length..] : string.Empty;
+        if (string.Equals(suffix, "/Index", StringComparison.OrdinalIgnoreCase))
+        {
+            suffix = string.Empty;
+        }
+        context.Response.Redirect($"/PracticeTest{suffix}{context.Request.QueryString}", permanent: false);
+        return;
+    }
+
+    var path = rawPath.TrimEnd('/');
     var isLoginPage = string.Equals(path, "/account/login", StringComparison.OrdinalIgnoreCase);
     var isSignupPage = string.Equals(path, "/account/signup", StringComparison.OrdinalIgnoreCase);
     var isForgotPasswordPage = string.Equals(path, "/account/forgetpassword", StringComparison.OrdinalIgnoreCase);

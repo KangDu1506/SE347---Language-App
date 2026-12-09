@@ -1,4 +1,4 @@
-@page "{idOrSlug}"
+@page "/PracticeTest/{idOrSlug}"
 @{
     Layout = "_Layout";
     ViewData["Title"] = "Thông tin bài thi";
@@ -18,7 +18,7 @@
 
 <main class="trial-page trial-detail-page" data-trial-detail data-quiz-key="@idOrSlug">
     <nav class="trial-breadcrumb" aria-label="Đường dẫn">
-        <a href="/TrialTest">Thi thử</a>
+        <a href="/PracticeTest">Thi thử</a>
         <span aria-hidden="true">/</span>
         <span aria-current="page">Thông tin bài thi</span>
     </nav>
@@ -29,7 +29,7 @@
         <span data-detail-error-message>Vui lòng thử lại.</span>
         <div class="trial-detail-error-actions">
             <button type="button" data-detail-retry>Thử lại</button>
-            <a href="/TrialTest">Về danh sách đề</a>
+            <a href="/PracticeTest">Về danh sách đề</a>
         </div>
     </section>
 

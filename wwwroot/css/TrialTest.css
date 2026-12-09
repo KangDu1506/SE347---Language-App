@@ -595,6 +595,61 @@ html body .trial-page {
     gap: 14px;
 }
 
+.trial-grid--grouped {
+    grid-template-columns: 1fr;
+    gap: 30px;
+}
+
+/* ---------- Nhóm đề thi chính thức theo trình độ / thể loại ---------- */
+.trial-group {
+    display: grid;
+    gap: 16px;
+}
+
+.trial-group__head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.trial-group__title {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 5px 15px;
+    border: var(--border-sticker-thin);
+    border-radius: var(--radius-pill);
+    color: var(--paper-text);
+    background: var(--surface-sand);
+    box-shadow: 3px 3px 0 var(--ink);
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: var(--fw-heavy);
+    letter-spacing: -.01em;
+    line-height: 1.2;
+}
+
+.trial-group--genre .trial-group__title {
+    background: var(--surface-purple);
+}
+
+.trial-group__rule {
+    flex: 1 1 auto;
+    height: 0;
+    border-top: 2px dashed var(--border-strong);
+}
+
+.trial-group__count {
+    flex: 0 0 auto;
+    color: var(--text-secondary);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-heavy);
+    letter-spacing: .03em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
 .trial-card {
     display: flex;
     min-width: 0;
@@ -1118,6 +1173,7 @@ html body .trial-page {
     .trial-filter-btn--secondary:hover,
     .trial-pagination button:not(:disabled):hover,
     .trial-results__count,
+    .trial-group__title,
     .trial-tag:not(.trial-tag--category),
     .trial-grid[data-active-sort="genre"] .trial-tag--category,
     .trial-card__link,

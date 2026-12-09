@@ -1,4 +1,4 @@
-@page "/TrialTest/Review/{attemptId:long}"
+@page "/PracticeTest/Review/{attemptId:long}"
 @{
     Layout = "_Layout";
     ViewData["Title"] = "Xem lại bài làm";
@@ -19,9 +19,9 @@
 
 <main class="trial-page trial-review-page result-page" data-trial-review data-attempt-id="@attemptId">
     <nav class="trial-breadcrumb" aria-label="Đường dẫn">
-        <a href="/TrialTest">Thi thử</a>
+        <a href="/PracticeTest">Thi thử</a>
         <span aria-hidden="true">/</span>
-        <a data-crumb-quiz href="/TrialTest">Đề thi</a>
+        <a data-crumb-quiz href="/PracticeTest">Đề thi</a>
         <span aria-hidden="true">/</span>
         <span aria-current="page">Xem lại</span>
     </nav>

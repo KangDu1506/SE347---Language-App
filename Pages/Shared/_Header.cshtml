@@ -9,7 +9,7 @@
     {
         ("/Index", "Trang chủ", "ui.home", "M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"),
         ("/Study", "Học tập", "ui.study", "M4 4h7a3 3 0 0 1 3 3v14a2 2 0 0 0-2-2H4zm16 0h-7a3 3 0 0 0-3 3v14a2 2 0 0 1 2-2h8z"),
-        ("/TrialTest", "Thi thử", "ui.practice_test", "M9 3h6v3H9zM5 5h2v3h10V5h2v16H5zm4 8 2 2 4-4"),
+        ("/PracticeTest", "Thi thử", "ui.practice_test", "M9 3h6v3H9zM5 5h2v3h10V5h2v16H5zm4 8 2 2 4-4"),
         ("/Ranking", "Xếp hạng", "ui.rankings", "M4 21V11h4v10zm6 0V4h4v17zm6 0v-7h4v7z")
     };
     var isProfileActive = string.Equals(currentPage, "/Account/Profile", StringComparison.OrdinalIgnoreCase);
@@ -63,7 +63,10 @@
                     // Trang chi tiết bài học thuộc mục Học tập
                     var isActive = string.Equals(currentPage, link.Href, StringComparison.OrdinalIgnoreCase)
                         || (link.Href == "/Study" && string.Equals(currentPage, "/Lesson", StringComparison.OrdinalIgnoreCase))
-                        || (link.Href == "/TrialTest" && currentPage.StartsWith("/TrialTest/", StringComparison.OrdinalIgnoreCase));
+                        || (link.Href == "/PracticeTest" && (
+                            string.Equals(currentPage, "/TrialTest", StringComparison.OrdinalIgnoreCase)
+                            || currentPage.StartsWith("/TrialTest/", StringComparison.OrdinalIgnoreCase)
+                            || currentPage.StartsWith("/PracticeTest/", StringComparison.OrdinalIgnoreCase)));
                     <a class="site-nav__link@(isActive ? " is-active" : string.Empty)" href="@link.Href" aria-current="@(isActive ? "page" : null)">
                         <svg class="site-nav__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="@link.Icon" /></svg>
                         <span data-i18n="@link.I18nKey">@link.Label</span>

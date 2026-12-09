@@ -30,6 +30,7 @@ namespace SE347.Endpoints
             "Disallow: /Lesson",
             "Disallow: /Flashcard",
             "Disallow: /Result",
+            "Disallow: /PracticeTest",
             "Disallow: /TrialTest",
             "Disallow: /Ranking",
             "Disallow: /CreateQuiz",

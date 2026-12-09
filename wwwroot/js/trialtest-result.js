@@ -78,7 +78,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return button;
     }
 
-    const quizPath = quiz => `/TrialTest/${encodeURIComponent(quiz?.slug || quiz?.id || '')}`;
+    const quizPath = quiz => `/PracticeTest/${encodeURIComponent(quiz?.slug || quiz?.id || '')}`;
 
     function setCrumb(quiz) {
         const crumb = $('[data-crumb-quiz]');
@@ -141,7 +141,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         renderRank(data.ranking);
 
-        $('[data-cta="review"]').href = `/TrialTest/Review/${encodeURIComponent(data.attemptId ?? attemptId)}`;
+        $('[data-cta="review"]').href = `/PracticeTest/Review/${encodeURIComponent(data.attemptId ?? attemptId)}`;
         $('[data-cta="ranking"]').href = `${path}/Ranking`;
         const retake = $('[data-cta="retake"]');
         retake.href = `${path}/Take`;
@@ -153,7 +153,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function renderError(error) {
         if (error.status === 401) return;
-        const back = link('btn', 'Về danh sách', '/TrialTest');
+        const back = link('btn', 'Về danh sách', '/PracticeTest');
         if (error.status === 404) {
             setMessage('Không tìm thấy lượt làm bài', 'Lượt làm bài này không tồn tại hoặc đã bị xóa.', [back]);
         } else if (error.status === 403) {
@@ -174,12 +174,12 @@ document.addEventListener('DOMContentLoaded', () => {
             setCrumb(quiz);
             if (data.status === 'in_progress') {
                 setMessage('Bài làm chưa nộp', 'Bạn chưa nộp bài này nên chưa có kết quả.',
-                    [link('btn btn--ink', 'Tiếp tục làm bài', `${quizPath(quiz)}/Take`), link('btn', 'Về danh sách', '/TrialTest')], 'foxy-wave');
+                    [link('btn btn--ink', 'Tiếp tục làm bài', `${quizPath(quiz)}/Take`), link('btn', 'Về danh sách', '/PracticeTest')], 'foxy-wave');
                 return;
             }
             if (data.status === 'abandoned') {
                 setMessage('Lượt làm bài đã bị hủy', 'Lượt này không được chấm điểm.',
-                    [link('btn btn--ink', 'Về trang đề thi', quizPath(quiz)), link('btn', 'Về danh sách', '/TrialTest')]);
+                    [link('btn btn--ink', 'Về trang đề thi', quizPath(quiz)), link('btn', 'Về danh sách', '/PracticeTest')]);
                 return;
             }
             render(data);
