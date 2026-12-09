@@ -179,6 +179,7 @@ namespace SE347.Tests
 
         [Theory]
         [InlineData(QuizListScopes.System, new[] { "system" })]
+        [InlineData(QuizListScopes.Users, new[] { "community", "mine-private", "mine-public" })]
         [InlineData(QuizListScopes.Public, new[] { "community" })]
         [InlineData(QuizListScopes.Mine, new[] { "mine-private", "mine-public" })]
         [InlineData(QuizListScopes.All, new[] { "community", "mine-private", "mine-public", "system" })]

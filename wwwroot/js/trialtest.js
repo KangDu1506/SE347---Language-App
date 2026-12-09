@@ -2,19 +2,40 @@ document.addEventListener('DOMContentLoaded', () => {
     const root = document.querySelector('[data-trial-list]');
     if (!root) return;
 
+    const tabBar = root.querySelector('[data-trial-mode-tabs]');
+    const pill = tabBar?.querySelector('.trial-mode-switch__pill');
+    const tabs = tabBar ? Array.from(tabBar.querySelectorAll('[role="tab"]')) : [];
+    const panel = root.querySelector('[data-trial-panel]');
+    const officialControls = root.querySelector('[data-official-controls]');
+    const sortButtons = Array.from(root.querySelectorAll('[data-sort-option]'));
+    const viewButtons = Array.from(root.querySelectorAll('[data-view-option]'));
     const form = root.querySelector('[data-filter-form]');
+    const resultsHeading = root.querySelector('[data-results-heading]');
     const list = root.querySelector('[data-quiz-list]');
     const loading = root.querySelector('[data-loading]');
     const errorPanel = root.querySelector('[data-error]');
     const errorMessageEl = root.querySelector('[data-error-message]');
     const emptyPanel = root.querySelector('[data-empty]');
+    const emptyDescEl = emptyPanel?.querySelector('.trial-state__detail');
     const pagination = root.querySelector('[data-pagination]');
     const count = root.querySelector('[data-result-count]');
     const pageLabel = root.querySelector('[data-page-label]');
-    const pageSize = 12;
+
+    const OFFICIAL_VIEW_STORAGE = 'se347.trial.officialView';
+    const COMMUNITY_SCOPES = new Set(['users', 'public', 'mine']);
+    const LEVEL_ORDER = { A1: 1, A2: 2, B1: 3, B2: 4, C1: 5, C2: 6 };
+    const GENRE_ORDER = { vocabulary: 1, grammar: 2, listening: 3, speaking: 4 };
+    const COMMUNITY_PAGE_SIZE = 12;
+    const OFFICIAL_PAGE_SIZE = 50;
+
+    let activeTab = 'official';
+    let officialSort = 'level';
+    let officialView = loadSavedView();
     let activeRequest = 0;
     let lastResult = null;
     let lastError = null;
+
+    const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     const t = (key, fallback, params) => {
         let text = window.AppI18n?.t(key, fallback) || fallback;
@@ -25,6 +46,24 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         return text;
     };
+
+    function loadSavedView() {
+        try {
+            const saved = window.localStorage.getItem(OFFICIAL_VIEW_STORAGE);
+            if (saved === 'grid' || saved === 'list') return saved;
+        } catch {
+            // localStorage unavailable
+        }
+        return 'grid';
+    }
+
+    function saveViewPreference(view) {
+        try {
+            window.localStorage.setItem(OFFICIAL_VIEW_STORAGE, view);
+        } catch {
+            // localStorage unavailable
+        }
+    }
 
     const categoryLabel = (category) => {
         const map = {
@@ -39,7 +78,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const sourceLabel = (source) => {
         const map = {
-            system: ['trial.scope_system', 'Hệ thống'],
+            system: ['trial.tab_official', 'Chính thức'],
             community: ['trial.scope_public', 'Cộng đồng'],
             mine: ['trial.scope_mine', 'Của tôi']
         };
@@ -57,23 +96,196 @@ document.addEventListener('DOMContentLoaded', () => {
         return t(entry[0], entry[1]);
     };
 
-    function setFormFromUrl() {
+    // ---------- Wide sliding tab bar ----------
+    function getActiveTabElement() {
+        return tabs.find(tab => tab.dataset.trialTab === activeTab) || tabs[0] || null;
+    }
+
+    function movePill(tab, animate) {
+        if (!tabBar || !pill || !tab) return;
+        const width = tab.offsetWidth;
+        if (width <= 0) return;
+
+        const ready = tabBar.classList.contains('is-ready');
+        const apply = () => {
+            pill.style.transform = `translateX(${tab.offsetLeft}px)`;
+            pill.style.width = `${width}px`;
+            if (!ready) tabBar.classList.add('is-ready');
+        };
+        if (animate && ready && !reduceMotion()) {
+            apply();
+            return;
+        }
+        pill.style.transition = 'none';
+        apply();
+        void pill.offsetWidth;
+        pill.style.transition = '';
+    }
+
+    const syncPill = () => movePill(getActiveTabElement(), false);
+
+    function syncControlsUi({ animatePill = false } = {}) {
+        const isOfficial = activeTab === 'official';
+        const activeEl = getActiveTabElement();
+
+        tabs.forEach(tab => {
+            const selected = tab === activeEl;
+            tab.setAttribute('aria-selected', String(selected));
+            tab.tabIndex = selected ? 0 : -1;
+        });
+
+        if (panel && activeEl?.id) {
+            panel.setAttribute('aria-labelledby', activeEl.id);
+        }
+
+        if (officialControls) officialControls.hidden = !isOfficial;
+        if (form) form.hidden = isOfficial;
+
+        if (resultsHeading) {
+            const headingKey = isOfficial ? 'trial.official_heading' : 'trial.community_heading';
+            const headingFallback = isOfficial ? 'Đề thi chính thức' : 'Đề thi cộng đồng';
+            resultsHeading.dataset.i18n = headingKey;
+            resultsHeading.textContent = t(headingKey, headingFallback);
+        }
+
+        if (emptyDescEl) {
+            const emptyKey = isOfficial ? 'trial.empty_official_desc' : 'trial.empty_desc';
+            const emptyFallback = isOfficial
+                ? 'Hiện chưa có đề thi chính thức nào. Hãy quay lại sau nhé.'
+                : 'Thử thay đổi từ khóa hoặc bộ lọc để xem thêm đề thi.';
+            emptyDescEl.dataset.i18n = emptyKey;
+            emptyDescEl.textContent = t(emptyKey, emptyFallback);
+        }
+
+        sortButtons.forEach(btn => {
+            btn.setAttribute('aria-pressed', String(btn.dataset.sortOption === officialSort));
+        });
+
+        viewButtons.forEach(btn => {
+            btn.setAttribute('aria-pressed', String(btn.dataset.viewOption === officialView));
+        });
+
+        list.classList.toggle('trial-grid--list', isOfficial && officialView === 'list');
+        if (isOfficial) {
+            list.dataset.activeSort = officialSort;
+        } else {
+            delete list.dataset.activeSort;
+        }
+
+        movePill(activeEl, animatePill);
+    }
+
+    // ---------- URL state sync ----------
+    function normalizeCommunityScope(rawScope) {
+        const value = String(rawScope || '').trim().toLowerCase();
+        return COMMUNITY_SCOPES.has(value) ? value : 'users';
+    }
+
+    function setStateFromUrl() {
         const params = new URLSearchParams(window.location.search);
-        for (const field of form.elements) {
-            if (field.name && params.has(field.name)) field.value = params.get(field.name);
+        const rawTab = (params.get('tab') || '').trim().toLowerCase();
+        const rawScope = (params.get('scope') || '').trim().toLowerCase();
+        const hasCommunityFilter = ['q', 'category', 'level', 'status'].some(k => Boolean(params.get(k)))
+            || COMMUNITY_SCOPES.has(rawScope);
+
+        if (rawTab === 'official' || rawTab === 'community') {
+            activeTab = rawTab;
+        } else if (rawScope === 'system') {
+            activeTab = 'official';
+        } else if (hasCommunityFilter) {
+            activeTab = 'community';
+        } else {
+            activeTab = 'official';
+        }
+
+        const rawSort = (params.get('sort') || '').trim().toLowerCase();
+        officialSort = rawSort === 'genre' ? 'genre' : 'level';
+
+        const rawView = (params.get('view') || '').trim().toLowerCase();
+        if (rawView === 'grid' || rawView === 'list') {
+            officialView = rawView;
+            saveViewPreference(rawView);
+        } else {
+            officialView = loadSavedView();
+        }
+
+        if (form) {
+            for (const field of form.elements) {
+                if (!field.name) continue;
+                if (field.name === 'scope') {
+                    field.value = normalizeCommunityScope(params.get('scope'));
+                } else {
+                    field.value = params.has(field.name) ? params.get(field.name) : '';
+                }
+            }
         }
     }
 
-    function buildParams(page) {
+    function buildApiParams(page) {
         const params = new URLSearchParams();
-        for (const [key, value] of new FormData(form)) {
-            if (String(value).trim()) params.set(key, String(value).trim());
+        if (activeTab === 'official') {
+            params.set('scope', 'system');
+            params.set('page', String(page));
+            params.set('pageSize', String(OFFICIAL_PAGE_SIZE));
+            return params;
         }
+
+        if (form) {
+            for (const [key, value] of new FormData(form)) {
+                const trimmed = String(value).trim();
+                if (!trimmed) continue;
+                params.set(key, key === 'scope' ? normalizeCommunityScope(trimmed) : trimmed);
+            }
+        }
+        if (!params.has('scope')) params.set('scope', 'users');
         params.set('page', String(page));
-        params.set('pageSize', String(pageSize));
+        params.set('pageSize', String(COMMUNITY_PAGE_SIZE));
         return params;
     }
 
+    function buildUrlParams(page) {
+        const params = new URLSearchParams();
+        params.set('tab', activeTab);
+        if (activeTab === 'official') {
+            params.set('sort', officialSort);
+            params.set('view', officialView);
+            if (page > 1) params.set('page', String(page));
+            return params;
+        }
+
+        if (form) {
+            for (const [key, value] of new FormData(form)) {
+                const trimmed = String(value).trim();
+                if (!trimmed) continue;
+                params.set(key, key === 'scope' ? normalizeCommunityScope(trimmed) : trimmed);
+            }
+        }
+        if (!params.has('scope')) params.set('scope', 'users');
+        if (page > 1) params.set('page', String(page));
+        return params;
+    }
+
+    // ---------- Sorting for Official tests ----------
+    function sortOfficialItems(items) {
+        const copy = Array.isArray(items) ? items.slice() : [];
+        const levelRank = (lvl) => LEVEL_ORDER[String(lvl || '').toUpperCase()] || 99;
+        const genreRank = (cat) => GENRE_ORDER[String(cat || '').toLowerCase()] || 99;
+        const compareTitle = (a, b) => String(a.title || '').localeCompare(String(b.title || ''), undefined, { sensitivity: 'base' });
+
+        copy.sort((a, b) => {
+            if (officialSort === 'genre') {
+                return (genreRank(a.category) - genreRank(b.category))
+                    || (levelRank(a.cefrLevel) - levelRank(b.cefrLevel))
+                    || compareTitle(a, b);
+            }
+            return (levelRank(a.cefrLevel) - levelRank(b.cefrLevel))
+                || (genreRank(a.category) - genreRank(b.category))
+                || compareTitle(a, b);
+        });
+        return copy;
+    }
+
+    // ---------- Card rendering ----------
     function addText(parent, tag, className, text) {
         const node = document.createElement(tag);
         if (className) node.className = className;
@@ -86,19 +298,26 @@ document.addEventListener('DOMContentLoaded', () => {
         const card = document.createElement('article');
         card.className = 'sticker trial-card';
 
+        const main = document.createElement('div');
+        main.className = 'trial-card__main';
+
         const top = document.createElement('div');
         top.className = 'trial-card__top';
         const sourceKey = ['system', 'community', 'mine'].includes(quiz.source) ? quiz.source : 'system';
         addText(top, 'span', `trial-tag trial-tag--source trial-tag--source-${sourceKey}`, sourceLabel(quiz.source));
         if (quiz.cefrLevel) addText(top, 'span', 'trial-tag trial-tag--level', quiz.cefrLevel);
         if (quiz.category) addText(top, 'span', 'trial-tag trial-tag--category', categoryLabel(quiz.category));
-        card.append(top);
+        main.append(top);
 
-        addText(card, 'h3', 'trial-card__title', quiz.title);
+        addText(main, 'h3', 'trial-card__title', quiz.title);
         if (quiz.topic) {
-            addText(card, 'p', 'trial-card__topic', quiz.topic);
+            addText(main, 'p', 'trial-card__topic', quiz.topic);
         }
-        if (quiz.description) addText(card, 'p', 'trial-card__description', quiz.description);
+        if (quiz.description) addText(main, 'p', 'trial-card__description', quiz.description);
+        card.append(main);
+
+        const side = document.createElement('div');
+        side.className = 'trial-card__side';
 
         const meta = document.createElement('dl');
         meta.className = 'trial-card__meta';
@@ -113,7 +332,7 @@ document.addEventListener('DOMContentLoaded', () => {
             addText(pair, 'dd', '', value);
             meta.append(pair);
         }
-        card.append(meta);
+        side.append(meta);
 
         const footer = document.createElement('div');
         footer.className = 'trial-card__footer';
@@ -129,7 +348,9 @@ document.addEventListener('DOMContentLoaded', () => {
             ? `${t('trial.action_continue', 'Tiếp tục')} →`
             : `${t('trial.action_view', 'Xem đề')} →`;
         footer.append(link);
-        card.append(footer);
+        side.append(footer);
+        card.append(side);
+
         return card;
     }
 
@@ -145,7 +366,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function renderLoadedResult(result) {
         count.textContent = t('trial.results_count', '{count} đề thi', { count: result.total });
-        if (!result.items.length) {
+        const items = activeTab === 'official' ? sortOfficialItems(result.items) : result.items;
+
+        if (!items.length) {
             emptyPanel.hidden = false;
             pagination.hidden = true;
             list.replaceChildren();
@@ -153,7 +376,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         emptyPanel.hidden = true;
-        list.replaceChildren(...result.items.map(renderCard));
+        list.replaceChildren(...items.map(renderCard));
         const pageCount = Math.max(1, Math.ceil(result.total / result.pageSize));
         if (pageCount > 1) {
             pagination.hidden = false;
@@ -175,8 +398,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     async function loadPage(page = 1, updateHistory = true) {
         const requestId = ++activeRequest;
-        const params = buildParams(page);
-        if (updateHistory) history.pushState(null, '', `${window.location.pathname}?${params}`);
+        const apiParams = buildApiParams(page);
+        if (updateHistory) {
+            const urlParams = buildUrlParams(page);
+            history.pushState(null, '', `${window.location.pathname}?${urlParams}`);
+        }
 
         lastResult = null;
         lastError = null;
@@ -188,7 +414,7 @@ document.addEventListener('DOMContentLoaded', () => {
         list.replaceChildren();
 
         try {
-            const result = await AppApi.get(`/api/quizzes?${params}`);
+            const result = await AppApi.get(`/api/quizzes?${apiParams}`);
             if (requestId !== activeRequest) return;
 
             loading.hidden = true;
@@ -203,38 +429,109 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    form.addEventListener('submit', event => {
+    // ---------- Event bindings ----------
+    function selectModeTab(tab, { focus = false } = {}) {
+        const nextTab = tab?.dataset?.trialTab;
+        if (!nextTab) return;
+        const changed = nextTab !== activeTab;
+        activeTab = nextTab;
+        syncControlsUi({ animatePill: true });
+        if (focus) tab.focus();
+        if (changed || lastError) {
+            loadPage(1, true);
+        }
+    }
+
+    tabs.forEach(tab => tab.addEventListener('click', () => selectModeTab(tab)));
+
+    tabBar?.addEventListener('keydown', event => {
+        const index = tabs.indexOf(document.activeElement);
+        if (index < 0) return;
+        let next = null;
+        if (event.key === 'ArrowRight') next = tabs[(index + 1) % tabs.length];
+        else if (event.key === 'ArrowLeft') next = tabs[(index - 1 + tabs.length) % tabs.length];
+        else if (event.key === 'Home') next = tabs[0];
+        else if (event.key === 'End') next = tabs[tabs.length - 1];
+        if (!next) return;
+        event.preventDefault();
+        selectModeTab(next, { focus: true });
+    });
+
+    sortButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const nextSort = btn.dataset.sortOption === 'genre' ? 'genre' : 'level';
+            if (nextSort === officialSort) return;
+            officialSort = nextSort;
+            syncControlsUi({ animatePill: false });
+            history.replaceState(null, '', `${window.location.pathname}?${buildUrlParams(lastResult?.page || 1)}`);
+            if (lastResult) renderLoadedResult(lastResult);
+        });
+    });
+
+    viewButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const nextView = btn.dataset.viewOption === 'list' ? 'list' : 'grid';
+            if (nextView === officialView) return;
+            officialView = nextView;
+            saveViewPreference(nextView);
+            syncControlsUi({ animatePill: false });
+            history.replaceState(null, '', `${window.location.pathname}?${buildUrlParams(lastResult?.page || 1)}`);
+        });
+    });
+
+    form?.addEventListener('submit', event => {
         event.preventDefault();
         loadPage(1);
     });
-    form.addEventListener('reset', () => {
+
+    form?.addEventListener('reset', () => {
         requestAnimationFrame(() => {
-            form.elements.scope.value = 'all';
+            if (form.elements.scope) form.elements.scope.value = 'users';
             loadPage(1);
         });
     });
-    root.querySelector('[data-retry]').addEventListener('click', () => {
+
+    root.querySelector('[data-retry]')?.addEventListener('click', () => {
         const page = Number(new URLSearchParams(window.location.search).get('page')) || 1;
         loadPage(page, false);
     });
-    root.querySelector('[data-page-prev]').addEventListener('click', () => {
+    root.querySelector('[data-page-prev]')?.addEventListener('click', () => {
         const page = Number(new URLSearchParams(window.location.search).get('page')) || 1;
         if (page > 1) loadPage(page - 1);
     });
-    root.querySelector('[data-page-next]').addEventListener('click', () => {
+    root.querySelector('[data-page-next]')?.addEventListener('click', () => {
         const page = Number(new URLSearchParams(window.location.search).get('page')) || 1;
         loadPage(page + 1);
     });
+
     window.addEventListener('popstate', () => {
-        setFormFromUrl();
+        setStateFromUrl();
+        syncControlsUi({ animatePill: true });
         const page = Number(new URLSearchParams(window.location.search).get('page')) || 1;
         loadPage(page, false);
     });
+
+    window.addEventListener('resize', syncPill);
+    document.fonts?.ready?.then(syncPill);
+
+    if (typeof ResizeObserver === 'function' && tabBar) {
+        const pillResizeObserver = new ResizeObserver(syncPill);
+        pillResizeObserver.observe(tabBar);
+        tabs.forEach(tab => pillResizeObserver.observe(tab));
+    }
+    if (typeof MutationObserver === 'function') {
+        new MutationObserver(() => {
+            if (!root.hidden) requestAnimationFrame(syncPill);
+        }).observe(root, { attributes: true, attributeFilter: ['hidden'] });
+    }
+
     window.addEventListener('app:languagechange', () => {
+        syncControlsUi({ animatePill: false });
         if (lastResult) renderLoadedResult(lastResult);
         else if (lastError) renderError(lastError);
     });
 
-    setFormFromUrl();
+    setStateFromUrl();
+    syncControlsUi({ animatePill: false });
     loadPage(Number(new URLSearchParams(window.location.search).get('page')) || 1, false);
 });

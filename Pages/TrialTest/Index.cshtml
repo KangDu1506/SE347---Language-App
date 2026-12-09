@@ -34,7 +34,124 @@
             </a>
         </header>
 
-        <form class="sticker trial-filters" data-filter-form role="search">
+        <div class="trial-mode-switch"
+             role="tablist"
+             data-trial-mode-tabs
+             data-i18n-aria-label="trial.mode_switch_aria"
+             aria-label="Chọn danh mục đề thi">
+            <span class="trial-mode-switch__pill" aria-hidden="true"></span>
+            <button class="trial-mode-switch__tab"
+                    type="button"
+                    role="tab"
+                    id="trial-tab-official"
+                    aria-controls="trial-results-panel"
+                    aria-selected="true"
+                    data-trial-tab="official">
+                <svg class="trial-mode-switch__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3Z" />
+                    <path d="m9 12 2 2 4-4" />
+                </svg>
+                <span data-i18n="trial.tab_official">Chính thức</span>
+            </button>
+            <button class="trial-mode-switch__tab"
+                    type="button"
+                    role="tab"
+                    id="trial-tab-community"
+                    aria-controls="trial-results-panel"
+                    aria-selected="false"
+                    tabindex="-1"
+                    data-trial-tab="community">
+                <svg class="trial-mode-switch__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                    <circle cx="9" cy="7" r="4" />
+                    <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                </svg>
+                <span data-i18n="trial.tab_community">Cộng đồng</span>
+            </button>
+        </div>
+
+        <section class="sticker trial-official-bar"
+                 data-official-controls
+                 data-i18n-aria-label="trial.official_controls_aria"
+                 aria-label="Tùy chọn sắp xếp và hiển thị đề thi chính thức">
+            <div class="trial-official-bar__group">
+                <span class="trial-official-bar__label" data-i18n="trial.sort_label">Sắp xếp</span>
+                <div class="trial-sort-toggle"
+                     role="group"
+                     data-official-sort
+                     data-i18n-aria-label="trial.sort_label"
+                     aria-label="Sắp xếp">
+                    <button class="trial-control-btn"
+                            type="button"
+                            data-sort-option="level"
+                            aria-pressed="true">
+                        <svg class="trial-control-btn__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <path d="M4 20h16" />
+                            <rect x="5" y="13" width="3.2" height="5" rx="1" />
+                            <rect x="10.4" y="9" width="3.2" height="9" rx="1" />
+                            <rect x="15.8" y="5" width="3.2" height="13" rx="1" />
+                        </svg>
+                        <span data-i18n="trial.sort_level">Theo trình độ</span>
+                    </button>
+                    <button class="trial-control-btn"
+                            type="button"
+                            data-sort-option="genre"
+                            aria-pressed="false">
+                        <svg class="trial-control-btn__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <path d="m12 3 9 4.5-9 4.5-9-4.5L12 3Z" />
+                            <path d="m3 12 9 4.5 9-4.5" />
+                            <path d="m3 16.5 9 4.5 9-4.5" />
+                        </svg>
+                        <span data-i18n="trial.sort_genre">Theo thể loại</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="trial-official-bar__group">
+                <span class="trial-official-bar__label" data-i18n="trial.view_label">Hiển thị</span>
+                <div class="trial-view-toggle"
+                     role="group"
+                     data-official-view
+                     data-i18n-aria-label="trial.view_label"
+                     aria-label="Hiển thị">
+                    <button class="trial-view-btn"
+                            type="button"
+                            data-view-option="grid"
+                            aria-pressed="true"
+                            data-i18n-aria-label="trial.view_grid"
+                            data-i18n-title="trial.view_grid"
+                            aria-label="Dạng lưới"
+                            title="Dạng lưới">
+                        <svg class="trial-view-btn__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <rect x="3.5" y="3.5" width="7" height="7" rx="1.6" />
+                            <rect x="13.5" y="3.5" width="7" height="7" rx="1.6" />
+                            <rect x="3.5" y="13.5" width="7" height="7" rx="1.6" />
+                            <rect x="13.5" y="13.5" width="7" height="7" rx="1.6" />
+                        </svg>
+                    </button>
+                    <button class="trial-view-btn"
+                            type="button"
+                            data-view-option="list"
+                            aria-pressed="false"
+                            data-i18n-aria-label="trial.view_list"
+                            data-i18n-title="trial.view_list"
+                            aria-label="Dạng danh sách"
+                            title="Dạng danh sách">
+                        <svg class="trial-view-btn__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <circle cx="4.5" cy="6.5" r="1.4" fill="currentColor" stroke="none" />
+                            <path d="M9 6.5h11.5" />
+                            <circle cx="4.5" cy="12" r="1.4" fill="currentColor" stroke="none" />
+                            <path d="M9 12h11.5" />
+                            <circle cx="4.5" cy="17.5" r="1.4" fill="currentColor" stroke="none" />
+                            <path d="M9 17.5h11.5" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <form class="sticker trial-filters" data-filter-form role="search" hidden>
             <div class="trial-filters__top">
                 <label class="trial-field trial-search">
                     <span class="trial-field__label" data-i18n="trial.search_label">Tìm đề thi</span>
@@ -89,8 +206,7 @@
                 <label class="trial-field">
                     <span class="trial-field__label" data-i18n="trial.scope_label">Nguồn đề</span>
                     <select name="scope">
-                        <option value="all" data-i18n="trial.scope_all">Tất cả nguồn</option>
-                        <option value="system" data-i18n="trial.scope_system">Hệ thống</option>
+                        <option value="users" data-i18n="trial.scope_all">Tất cả nguồn</option>
                         <option value="public" data-i18n="trial.scope_public">Cộng đồng</option>
                         <option value="mine" data-i18n="trial.scope_mine">Của tôi</option>
                     </select>
@@ -107,9 +223,15 @@
             </div>
         </form>
 
-        <section class="trial-results" data-i18n-aria-label="trial.results_aria" aria-label="Danh sách đề thi">
+        <section class="trial-results"
+                 id="trial-results-panel"
+                 role="tabpanel"
+                 aria-labelledby="trial-tab-official"
+                 data-trial-panel
+                 data-i18n-aria-label="trial.results_aria"
+                 aria-label="Danh sách đề thi">
             <div class="trial-results__heading">
-                <h2 data-i18n="trial.results_heading">Đề thi</h2>
+                <h2 data-results-heading data-i18n="trial.official_heading">Đề thi chính thức</h2>
                 <p class="trial-results__count" data-result-count aria-live="polite"></p>
             </div>
 

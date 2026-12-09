@@ -32,6 +32,8 @@ namespace SE347.Services
             {
                 QuizListScopes.System => quizzes.Where(x => x.CreatorId == null
                     && x.IsPublished && x.Visibility == Quiz.VisibilityPublic),
+                QuizListScopes.Users => quizzes.Where(x => x.CreatorId == userId
+                    || (x.CreatorId != null && x.IsPublished && x.Visibility == Quiz.VisibilityPublic)),
                 QuizListScopes.Public => quizzes.Where(x => x.CreatorId != null && x.CreatorId != userId
                     && x.IsPublished && x.Visibility == Quiz.VisibilityPublic),
                 QuizListScopes.Mine => quizzes.Where(x => x.CreatorId == userId),

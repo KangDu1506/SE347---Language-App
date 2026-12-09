@@ -7,12 +7,14 @@ namespace SE347.DTOs.Quiz
         public const string All = "all";
         /// <summary>Đề hệ thống (creator_id null) đang công khai.</summary>
         public const string System = "system";
+        /// <summary>Đề cộng đồng công khai của người khác + mọi đề của mình (không gồm đề hệ thống).</summary>
+        public const string Users = "users";
         /// <summary>Đề cộng đồng công khai của người khác.</summary>
         public const string Public = "public";
         /// <summary>Mọi đề do mình tạo (kể cả private / unlisted / chưa publish).</summary>
         public const string Mine = "mine";
 
-        public static readonly IReadOnlyList<string> Values = [All, System, Public, Mine];
+        public static readonly IReadOnlyList<string> Values = [All, System, Users, Public, Mine];
     }
 
     /// <summary>Nguồn của một đề, để frontend gắn nhãn Hệ thống / Cộng đồng / Của tôi.</summary>

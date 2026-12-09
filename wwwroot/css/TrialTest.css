@@ -139,6 +139,197 @@ html body .trial-page {
     outline-offset: 3px;
 }
 
+/* ---------- Thanh trượt chuyển chế độ Chính thức / Cộng đồng ---------- */
+.trial-mode-switch {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    width: 100%;
+    padding: 6px;
+    border: var(--border-sticker);
+    border-radius: var(--radius-pill);
+    background: var(--bg-card);
+    box-shadow: var(--shadow-sticker);
+}
+
+.trial-mode-switch__pill {
+    box-sizing: border-box;
+    position: absolute;
+    top: 6px;
+    bottom: 6px;
+    left: 0;
+    z-index: 0;
+    width: 0;
+    border: var(--border-sticker-thin);
+    border-radius: var(--radius-pill);
+    background: var(--surface-orange);
+    opacity: 0;
+    transform: translateX(0);
+    transition:
+        transform var(--tabs-dur, .26s) var(--tabs-ease, cubic-bezier(.22, 1, .36, 1)),
+        width var(--tabs-dur, .26s) var(--tabs-ease, cubic-bezier(.22, 1, .36, 1));
+    will-change: transform, width;
+    pointer-events: none;
+}
+
+.trial-mode-switch.is-ready .trial-mode-switch__pill {
+    opacity: 1;
+}
+
+.trial-mode-switch__tab {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 48px;
+    padding: 0 20px;
+    border: 0;
+    border-radius: var(--radius-pill);
+    color: var(--text-secondary);
+    background: transparent;
+    font-family: var(--font-display);
+    font-size: var(--fs-md);
+    font-weight: var(--fw-heavy);
+    letter-spacing: -.01em;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color var(--tabs-dur, .26s) var(--tabs-ease, cubic-bezier(.22, 1, .36, 1));
+}
+
+.trial-mode-switch__tab:hover {
+    color: var(--text-primary);
+}
+
+.trial-mode-switch__tab[aria-selected="true"] {
+    color: var(--paper-text);
+}
+
+.trial-mode-switch:not(.is-ready) .trial-mode-switch__tab[aria-selected="true"] {
+    background: var(--surface-orange);
+    box-shadow: inset 0 0 0 2px var(--ink);
+}
+
+.trial-mode-switch__tab:focus-visible {
+    outline: 3px solid var(--color-secondary);
+    outline-offset: 2px;
+}
+
+.trial-mode-switch__icon {
+    width: 20px;
+    height: 20px;
+    flex: 0 0 auto;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* ---------- Thanh sắp xếp & hiển thị cho Đề thi chính thức ---------- */
+.trial-official-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px 20px;
+    padding: 14px 18px;
+    background: var(--bg-card);
+}
+
+.trial-official-bar__group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.trial-official-bar__label {
+    color: var(--text-secondary);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-heavy);
+    letter-spacing: .05em;
+    text-transform: uppercase;
+}
+
+.trial-sort-toggle,
+.trial-view-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px;
+    border: 2px solid var(--border-strong);
+    border-radius: 14px;
+    background: var(--bg-main);
+}
+
+.trial-control-btn,
+.trial-view-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 2px solid transparent;
+    border-radius: 10px;
+    color: var(--text-secondary);
+    background: transparent;
+    font: var(--fw-heavy) var(--fs-sm)/1 var(--font-sans);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: transform .12s ease, box-shadow .12s ease, background-color .15s ease, color .15s ease, border-color .15s ease;
+}
+
+.trial-control-btn {
+    min-height: 38px;
+    padding: 0 14px;
+}
+
+.trial-view-btn {
+    width: 40px;
+    height: 38px;
+    padding: 0;
+}
+
+.trial-control-btn:hover,
+.trial-view-btn:hover {
+    color: var(--text-primary);
+    background: var(--bg-soft);
+}
+
+.trial-control-btn[aria-pressed="true"] {
+    border-color: var(--ink);
+    color: var(--paper-text);
+    background: var(--surface-sand);
+    box-shadow: 2px 2px 0 var(--ink);
+}
+
+.trial-view-btn[aria-pressed="true"] {
+    border-color: var(--ink);
+    color: var(--paper-text);
+    background: var(--surface-mint);
+    box-shadow: 2px 2px 0 var(--ink);
+}
+
+.trial-control-btn:focus-visible,
+.trial-view-btn:focus-visible {
+    outline: 3px solid var(--color-secondary);
+    outline-offset: 2px;
+}
+
+.trial-control-btn__icon,
+.trial-view-btn__icon {
+    width: 18px;
+    height: 18px;
+    flex: 0 0 auto;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
 /* ---------- Khối lọc dạng sticker ---------- */
 .trial-filters {
     display: grid;
@@ -399,6 +590,11 @@ html body .trial-page {
     gap: 20px;
 }
 
+.trial-grid--list {
+    grid-template-columns: 1fr;
+    gap: 14px;
+}
+
 .trial-card {
     display: flex;
     min-width: 0;
@@ -406,6 +602,67 @@ html body .trial-page {
     padding: 22px;
     background: var(--bg-card);
     transition: transform .14s ease, box-shadow .14s ease;
+}
+
+.trial-card__main,
+.trial-card__side {
+    display: contents;
+}
+
+.trial-grid--list .trial-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px 24px;
+    padding: 18px 22px;
+}
+
+.trial-grid--list .trial-card__main {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+}
+
+.trial-grid--list .trial-card__side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 12px;
+    min-width: 270px;
+}
+
+.trial-grid--list .trial-card__title {
+    margin: 10px 0 2px;
+    font-size: 20px;
+}
+
+.trial-grid--list .trial-card__description {
+    min-height: 0;
+    margin: 6px 0 0;
+    -webkit-line-clamp: 1;
+}
+
+.trial-grid--list .trial-card__meta {
+    width: 100%;
+    margin: 0;
+    gap: 8px;
+}
+
+.trial-grid--list .trial-card__meta div {
+    padding: 7px 10px;
+}
+
+.trial-grid--list .trial-card__footer {
+    width: 100%;
+    justify-content: flex-end;
+    padding-top: 0;
+    border-top: 0;
+}
+
+.trial-grid[data-active-sort="genre"] .trial-tag--category {
+    border-color: var(--ink);
+    color: var(--paper-text);
+    background: var(--surface-purple);
 }
 
 .trial-card:hover {
@@ -854,11 +1111,15 @@ html body .trial-page {
 [data-theme="dark"] :is(
     .trial-eyebrow,
     .trial-create,
+    .trial-mode-switch__tab[aria-selected="true"],
+    .trial-control-btn[aria-pressed="true"],
+    .trial-view-btn[aria-pressed="true"],
     .trial-filter-btn--primary,
     .trial-filter-btn--secondary:hover,
     .trial-pagination button:not(:disabled):hover,
     .trial-results__count,
     .trial-tag:not(.trial-tag--category),
+    .trial-grid[data-active-sort="genre"] .trial-tag--category,
     .trial-card__link,
     .trial-state__icon--empty,
     .trial-state__btn,
@@ -896,6 +1157,10 @@ html body .trial-page {
 }
 
 @media (max-width: 760px) {
+    .trial-official-bar { padding: 12px 14px; }
+    .trial-grid--list .trial-card { grid-template-columns: 1fr; gap: 14px; }
+    .trial-grid--list .trial-card__side { align-items: stretch; min-width: 0; }
+    .trial-grid--list .trial-card__footer { justify-content: space-between; padding-top: 12px; border-top: 2px dashed var(--border-strong); }
     .trial-filters__top { grid-template-columns: 1fr; }
     .trial-filter-actions { width: 100%; }
     .trial-filter-actions button { flex: 1; }
@@ -908,6 +1173,13 @@ html body .trial-page {
     .trial-header { align-items: flex-start; flex-direction: column; gap: 18px; }
     .trial-header h1 { font-size: clamp(38px, 11vw, 52px); }
     .trial-create { align-self: stretch; justify-content: center; }
+    .trial-mode-switch { padding: 5px; gap: 4px; }
+    .trial-mode-switch__pill { top: 5px; bottom: 5px; }
+    .trial-mode-switch__tab { min-height: 44px; padding: 0 12px; font-size: var(--fs-sm); gap: 7px; }
+    .trial-official-bar { flex-direction: column; align-items: stretch; }
+    .trial-official-bar__group { justify-content: space-between; }
+    .trial-sort-toggle { flex: 1; }
+    .trial-control-btn { flex: 1; padding: 0 10px; font-size: var(--fs-xs); }
     .trial-filters { padding: 14px; }
     .trial-filters__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .trial-card { padding: 18px; }
@@ -929,6 +1201,10 @@ html body .trial-page {
 
 @media (prefers-reduced-motion: reduce) {
     .trial-create,
+    .trial-mode-switch__pill,
+    .trial-mode-switch__tab,
+    .trial-control-btn,
+    .trial-view-btn,
     .trial-search__box,
     .trial-filters select,
     .trial-filter-btn,
