@@ -1,7 +1,8 @@
 <div class="chat-widget">
     <button class="chat-widget__launcher"
             type="button"
-            aria-label="Mở chatbot"
+            data-i18n-aria-label="chatbot.launcher_aria"
+            aria-label="Mở trợ lý Foxy"
             aria-haspopup="dialog"
             aria-controls="chat-widget-dialog">
         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -14,9 +15,15 @@
                  id="chat-widget-dialog"
                  role="dialog"
                  aria-modal="true"
-                 aria-label="Chatbot">
+                 data-i18n-aria-label="chatbot.title"
+                 aria-label="Trợ lý Foxy">
             <header class="chat-widget__header">
-                <h2>Chat bot</h2>
+                <div class="chat-widget__title-wrap">
+                    <span class="chat-widget__fox-badge" aria-hidden="true">
+                        <svg viewBox="0 0 64 64" focusable="false"><use href="/images/mascot/foxy.svg#foxy-head" /></svg>
+                    </span>
+                    <h2 data-i18n="chatbot.title">Trợ lý Foxy</h2>
+                </div>
                 <div class="chat-widget__actions">
                     <select class="chat-widget__model-select"
                             id="chat-widget-model-select"
@@ -25,9 +32,22 @@
                             disabled>
                         <option value="" data-i18n="chatbot.no_key_option">Chưa có key</option>
                     </select>
+                    <button class="chat-widget__clear"
+                            type="button"
+                            data-i18n-aria-label="chatbot.clear_chat"
+                            data-i18n-title="chatbot.clear_chat"
+                            aria-label="Cuộc trò chuyện mới"
+                            title="Cuộc trò chuyện mới"
+                            hidden>
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                            <path d="M3 3v5h5" />
+                        </svg>
+                    </button>
                     <button class="chat-widget__close"
                             type="button"
-                            aria-label="Đóng hộp thoại chatbot">
+                            data-i18n-aria-label="chatbot.close_aria"
+                            aria-label="Đóng hộp thoại trợ lý">
                         <svg viewBox="0 0 24 24" aria-hidden="true">
                             <path d="m6 6 12 12M18 6 6 18" />
                         </svg>
@@ -35,7 +55,7 @@
                 </div>
             </header>
             <div class="chat-widget__stage">
-                <div class="chat-widget__body"></div>
+                <div class="chat-widget__body" aria-live="polite"></div>
                 <div class="chat-widget__missing-key" hidden>
                     <div class="chat-widget__missing-key-card">
                         <div class="chat-widget__missing-key-icon" aria-hidden="true">
@@ -53,6 +73,7 @@
                     </div>
                 </div>
                 <div class="chat-widget__voice-wave" aria-hidden="true">
+                    <p class="chat-widget__voice-transcript"></p>
                     <canvas class="chat-widget__voice-canvas"></canvas>
                     <p class="chat-widget__voice-hint"></p>
                 </div>
@@ -62,19 +83,35 @@
                     <div class="chat-widget__input-shell">
                         <input class="chat-widget__message-input"
                                type="text"
-                               placeholder="tell me what's in your mind..."
-                               aria-label="tell me what's in your mind..."
+                               maxlength="2000"
+                               data-i18n-placeholder="chatbot.input_placeholder"
+                               data-i18n-aria-label="chatbot.input_placeholder"
+                               placeholder="Hỏi Foxy về tiếng Anh..."
+                               aria-label="Hỏi Foxy về tiếng Anh..."
                                autocomplete="off">
                         <button class="chat-widget__send"
                                 type="submit"
-                                aria-label="Send message">
+                                data-i18n-aria-label="chatbot.send_aria"
+                                aria-label="Gửi tin nhắn">
                             <svg viewBox="0 0 24 24" aria-hidden="true">
                                 <path d="M7 17 17 7M8 7h9v9" />
                             </svg>
                         </button>
+                        <button class="chat-widget__stop"
+                                type="button"
+                                data-i18n-aria-label="chatbot.stop_aria"
+                                data-i18n-title="chatbot.stop_aria"
+                                aria-label="Dừng tạo phản hồi"
+                                title="Dừng tạo phản hồi"
+                                hidden>
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor" stroke="none" />
+                            </svg>
+                        </button>
                         <button class="chat-widget__text-mode-trigger"
                                 type="button"
-                                aria-label="Return to text input">
+                                data-i18n-aria-label="chatbot.text_mode_aria"
+                                aria-label="Quay lại nhập chữ">
                             <svg viewBox="0 0 24 24" aria-hidden="true">
                                 <path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6.5A7.5 7.5 0 1 1 20 11.5Z" />
                             </svg>
@@ -84,10 +121,11 @@
                         <div class="chat-widget__voice-popover"
                              id="chat-widget-voice-options"
                              role="group"
-                             aria-label="Voice streaming"
+                             data-i18n-aria-label="chatbot.realtime_voice"
+                             aria-label="Phát giọng nói trực tiếp"
                              hidden>
                             <div class="chat-widget__voice-realtime">
-                                <span id="chat-widget-realtime-label" data-i18n="chatbot.realtime_voice">Voice streaming</span>
+                                <span id="chat-widget-realtime-label" data-i18n="chatbot.realtime_voice">Phát giọng nói trực tiếp</span>
                                 <button class="chat-widget__voice-switch"
                                         type="button"
                                         role="switch"
@@ -95,6 +133,13 @@
                                         aria-checked="false">
                                     <span></span>
                                 </button>
+                            </div>
+                            <div class="chat-widget__voice-lang-row">
+                                <span id="chat-widget-voice-lang-label" data-i18n="chatbot.voice_lang_label">Ngôn ngữ nói</span>
+                                <div class="chat-widget__voice-lang" role="group" aria-labelledby="chat-widget-voice-lang-label">
+                                    <button type="button" class="chat-widget__voice-lang-btn" data-voice-lang="en-US" aria-pressed="true">EN</button>
+                                    <button type="button" class="chat-widget__voice-lang-btn" data-voice-lang="vi-VN" aria-pressed="false">VI</button>
+                                </div>
                             </div>
                         </div>
                         <button class="chat-widget__mic"

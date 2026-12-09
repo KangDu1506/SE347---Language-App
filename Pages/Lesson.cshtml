@@ -13,6 +13,7 @@
 
 @section Styles {
     <link rel="stylesheet" href="~/css/Lesson.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/Shared/ChatWidget.css" asp-append-version="true" />
 }
 
 @section Scripts {
@@ -21,6 +22,7 @@
     <script src="~/js/auth-guard.js" asp-append-version="true" defer></script>
     <script src="~/js/Shared/quiz-result.js" asp-append-version="true" defer></script>
     <script src="~/js/lesson.js" asp-append-version="true" defer></script>
+    <partial name="_ChatWidgetScripts" />
 }
 
 <main class="lesson-page" data-lesson-id="@lessonId">
@@ -193,3 +195,4 @@
         </li>
     </template>
 </main>
+<partial name="Shared/_ChatWidget" />

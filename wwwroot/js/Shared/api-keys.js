@@ -9,19 +9,22 @@
 
     const POPULAR_MODEL_PREFIXES = {
         openai: [
-            "gpt-6.2-astra", "gpt-6.2-sol", "gpt-6.1-terra", "gpt-6-luna",
-            "gpt-5.5", "gpt-5.4", "gpt-5.3", "gpt-5.2", "gpt-5.1",
-            "gpt-5", "gpt-4.1", "gpt-4o", "o4-mini", "o3"
+            "gpt-5-mini", "gpt-4.1-mini", "gpt-4o-mini",
+            "gpt-5.4", "gpt-5.3", "gpt-5.2", "gpt-5.1", "gpt-5",
+            "gpt-4.1", "gpt-4o", "o4-mini", "o3",
+            "gpt-6.2-sol", "gpt-6.1-terra", "gpt-6-luna", "gpt-6.2-astra", "gpt-5.5"
         ],
         gemini: [
-            "gemini-4-carbon", "gemini-4-neon", "gemini-4-hydrogen", "gemini-4-argon",
+            "gemini-4-hydrogen",
             "gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite",
-            "gemini-2.5-pro", "gemini-2.5-flash"
+            "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash",
+            "gemini-4-neon", "gemini-4-carbon", "gemini-2.5-pro"
         ],
         anthropic: [
-            "claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5",
-            "claude-opus-5", "claude-sonnet-5", "claude-haiku-5",
-            "claude-opus-4-8", "claude-sonnet-4-6", "claude-haiku-4-5"
+            "claude-haiku-4-5", "claude-sonnet-4-6",
+            "claude-haiku-5", "claude-sonnet-5",
+            "claude-haiku-5-5", "claude-sonnet-5-5",
+            "claude-opus-4-8", "claude-opus-5", "claude-opus-5-5"
         ]
     };
 
@@ -70,20 +73,53 @@
     const makeMinusIcon = () => createIcon([{ d: "M5 12h14" }]);
     const makeDiscardIcon = () => createIcon([{ d: "M6 6l12 12M18 6 6 18" }]);
 
+    const normalizeModelId = (modelId) => String(modelId || "").replace(/^models\//i, "").toLowerCase();
+
+    const getModelPriorityRank = (providerId, modelId) => {
+        const id = normalizeModelId(modelId);
+        const prefixes = POPULAR_MODEL_PREFIXES[providerId] || [];
+        let bestRank = Number.MAX_SAFE_INTEGER;
+        let bestPrefixLen = -1;
+
+        for (let index = 0; index < prefixes.length; index++) {
+            const prefix = prefixes[index];
+            if (id === prefix) {
+                return index * 2;
+            }
+            if (id.startsWith(`${prefix}-`) && prefix.length > bestPrefixLen) {
+                bestPrefixLen = prefix.length;
+                bestRank = index * 2 + 1;
+            }
+        }
+        return bestRank;
+    };
+
+    const sortModelsByPriority = (providerId, models) => {
+        return models
+            .map((model, originalIndex) => ({
+                model,
+                originalIndex,
+                rank: getModelPriorityRank(providerId, model.id)
+            }))
+            .sort((a, b) => (a.rank - b.rank) || (a.originalIndex - b.originalIndex))
+            .map((item) => item.model);
+    };
+
     const getPopularModels = (providerId, models) => {
         const candidates = models.filter((model) => {
-            const id = model.id.replace(/^models\//i, "").toLowerCase();
+            const id = normalizeModelId(model.id);
             return !EXCLUDED_MODEL_TYPES.test(id);
         });
         const ranked = [];
         const prefixes = POPULAR_MODEL_PREFIXES[providerId] || [];
 
         for (const prefix of prefixes) {
-            const model = candidates.find((candidate) => {
-                const id = candidate.id.replace(/^models\//i, "").toLowerCase();
-                return id === prefix || id.startsWith(`${prefix}-`);
+            const exact = candidates.find((candidate) => normalizeModelId(candidate.id) === prefix);
+            const fallback = exact || candidates.find((candidate) => {
+                const id = normalizeModelId(candidate.id);
+                return id.startsWith(`${prefix}-`) && !ranked.some((item) => item.id === candidate.id);
             });
-            if (model && !ranked.some((item) => item.id === model.id)) ranked.push(model);
+            if (fallback && !ranked.some((item) => item.id === fallback.id)) ranked.push(fallback);
             if (ranked.length === 5) break;
         }
         return ranked.length > 0 ? ranked : candidates.slice(0, 5);
@@ -155,12 +191,13 @@
             if (seen.has(item.provider)) continue;
             const apiKey = typeof item.apiKey === "string" ? item.apiKey.trim() : "";
             if (!apiKey) continue;
-            const models = Array.isArray(item.models)
+            const rawModels = Array.isArray(item.models)
                 ? item.models
                     .filter((m) => m && typeof m.id === "string" && m.id && typeof m.label === "string" && m.label)
                     .slice(0, 5)
                     .map((m) => ({ id: m.id, label: m.label }))
                 : [];
+            const models = sortModelsByPriority(item.provider, rawModels);
             seen.add(item.provider);
             entries.push({ provider: item.provider, apiKey, models });
         }
