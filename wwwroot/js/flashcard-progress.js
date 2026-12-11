@@ -51,7 +51,7 @@ document.addEventListener('DOMContentLoaded', () => {
             let result = prior;
             for (const contentId of session.contentIds) {
                 if (completed.has(contentId)) continue;
-                result = await window.AppApi.post(`/api/progress/lessons/${encodeURIComponent(session.lessonId)}/contents/${encodeURIComponent(contentId)}/complete`);
+                result = await window.AppApi.post(`/api/progress/lessons/${encodeURIComponent(session.lessonId)}/contents/${encodeURIComponent(contentId)}/complete?awardXp=false`);
                 if (current !== context || page.flashcardSession?.sessionId !== session.sessionId) return;
                 completed.add(contentId);
                 context.progress = result;
@@ -60,7 +60,7 @@ document.addEventListener('DOMContentLoaded', () => {
             // Flashcard sessions can finish a lesson without a quiz. Lessons with quizzes
             // must use the quiz submit flow to become lesson-complete.
             if (!session.hasQuiz) {
-                result = await window.AppApi.post(`/api/progress/lessons/${encodeURIComponent(session.lessonId)}/complete`);
+                result = await window.AppApi.post(`/api/progress/lessons/${encodeURIComponent(session.lessonId)}/complete?awardXp=false`);
                 if (current !== context || page.flashcardSession?.sessionId !== session.sessionId) return;
                 context.progress = result;
             }

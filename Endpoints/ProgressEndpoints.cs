@@ -72,15 +72,15 @@ namespace SE347.Endpoints
                 return ToResult(await progress.MarkLessonOpenedAsync(userId, lessonId, ct));
             }).AddEndpointFilter(RequireUnlockedLesson);
 
-            // POST /api/progress/lessons/{lessonId}/contents/{contentId}/complete: flashcard "Nhớ", mục đã học (+XP lần đầu)
-            group.MapPost("/lessons/{lessonId}/contents/{contentId}/complete", async (string lessonId, string contentId, ClaimsPrincipal user, ILearningResultService results, CancellationToken ct) =>
+            // awardXp defaults to true for existing callers; Flashcard can opt out while retaining progress.
+            group.MapPost("/lessons/{lessonId}/contents/{contentId}/complete", async (string lessonId, string contentId, ClaimsPrincipal user, ILearningResultService results, CancellationToken ct, bool awardXp = true) =>
             {
                 if (user.GetUserId() is not Guid userId)
                 {
                     return Results.Unauthorized();
                 }
 
-                return ToResult(await results.CompleteContentAsync(userId, lessonId, contentId, ct));
+                return ToResult(await results.CompleteContentAsync(userId, lessonId, contentId, ct, awardXp));
             }).AddEndpointFilter(RequireUnlockedLesson);
 
             // POST /api/progress/lessons/{lessonId}/quiz/check: chấm một câu ngay trong mini-game, không ghi attempt/XP.
@@ -106,15 +106,15 @@ namespace SE347.Endpoints
                 return ToResult(await results.SubmitQuizAsync(userId, lessonId, request.Answers, request.DurationSeconds, ct));
             }).AddEndpointFilter(RequireUnlockedLesson);
 
-            // POST /api/progress/lessons/{lessonId}/complete: hoàn thành bài không có quiz (đã học hết các mục nội dung)
-            group.MapPost("/lessons/{lessonId}/complete", async (string lessonId, ClaimsPrincipal user, ILearningResultService results, CancellationToken ct) =>
+            // awardXp defaults to true; callers can retain lesson completion without awarding XP.
+            group.MapPost("/lessons/{lessonId}/complete", async (string lessonId, ClaimsPrincipal user, ILearningResultService results, CancellationToken ct, bool awardXp = true) =>
             {
                 if (user.GetUserId() is not Guid userId)
                 {
                     return Results.Unauthorized();
                 }
 
-                return ToResult(await results.CompleteLessonAsync(userId, lessonId, ct));
+                return ToResult(await results.CompleteLessonAsync(userId, lessonId, ct, awardXp));
             }).AddEndpointFilter(RequireUnlockedLesson);
 
             return app;

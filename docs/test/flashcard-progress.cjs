@@ -78,9 +78,9 @@ async function main() {
     await page.dispatchEvent(new TestEvent('flashcard:session-complete', { detail: { lessonId: 'sample-lesson', sessionId: 'session-1' } }));
     await new Promise(resolve => setImmediate(resolve));
     assert.deepEqual(calls.slice(2), [
-        ['POST', '/api/progress/lessons/sample-lesson/contents/word-1/complete'],
-        ['POST', '/api/progress/lessons/sample-lesson/contents/word-2/complete'],
-        ['POST', '/api/progress/lessons/sample-lesson/complete']
+        ['POST', '/api/progress/lessons/sample-lesson/contents/word-1/complete?awardXp=false'],
+        ['POST', '/api/progress/lessons/sample-lesson/contents/word-2/complete?awardXp=false'],
+        ['POST', '/api/progress/lessons/sample-lesson/complete?awardXp=false']
     ]);
     assert.deepEqual(states.map(state => [state.phase, state.persistence, state.revision]),
         [['saving', 'pending', 1], ['completed', 'saved', 2]]);
@@ -94,7 +94,7 @@ async function main() {
     const beforeQuizCompletion = calls.length;
     await page.dispatchEvent(new TestEvent('flashcard:session-complete', { detail: { lessonId: 'sample-lesson', sessionId: 'session-2' } }));
     await new Promise(resolve => setImmediate(resolve));
-    assert.equal(calls.slice(beforeQuizCompletion).some(([, url]) => url === '/api/progress/lessons/sample-lesson/complete'), false,
+    assert.equal(calls.slice(beforeQuizCompletion).some(([, url]) => url.startsWith('/api/progress/lessons/sample-lesson/complete')), false,
         'quiz lessons are not completed through the no-quiz endpoint');
 
     page.flashcardSession = { ...session, sessionId: 'session-3' };

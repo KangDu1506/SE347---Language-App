@@ -19,7 +19,7 @@ namespace SE347.Services
             _progress = progress;
         }
 
-        public Task<ProgressResult<LessonProgressDto>> CompleteContentAsync(Guid userId, string lessonId, string contentId, CancellationToken cancellationToken = default)
+        public Task<ProgressResult<LessonProgressDto>> CompleteContentAsync(Guid userId, string lessonId, string contentId, CancellationToken cancellationToken = default, bool awardXp = true)
         {
             var lesson = _lessons.GetDetail(lessonId);
             if (lesson is null)
@@ -33,7 +33,8 @@ namespace SE347.Services
             }
 
             var countsAsWord = string.Equals(lesson.Category, LessonCategories.Vocabulary, StringComparison.OrdinalIgnoreCase);
-            return _progress.MarkContentCompletedAsync(userId, lessonId, contentId, ILearningResultService.XpPerContent, countsAsWord, cancellationToken);
+            var xp = awardXp ? ILearningResultService.XpPerContent : 0;
+            return _progress.MarkContentCompletedAsync(userId, lessonId, contentId, xp, countsAsWord, cancellationToken);
         }
 
         public Task<ProgressResult<QuizSubmissionResultDto>> SubmitQuizAsync(Guid userId, string lessonId, IReadOnlyList<QuizAnswerDto>? answers, CancellationToken cancellationToken = default) =>
@@ -106,7 +107,7 @@ namespace SE347.Services
                 : Task.FromResult(ProgressResult<QuizQuestionResultDto>.Ok(questionResult));
         }
 
-        public async Task<ProgressResult<LessonProgressDto>> CompleteLessonAsync(Guid userId, string lessonId, CancellationToken cancellationToken = default)
+        public async Task<ProgressResult<LessonProgressDto>> CompleteLessonAsync(Guid userId, string lessonId, CancellationToken cancellationToken = default, bool awardXp = true)
         {
             var lesson = _lessons.GetDetail(lessonId);
             if (lesson is null)
@@ -131,7 +132,8 @@ namespace SE347.Services
                 return ProgressResult<LessonProgressDto>.Fail(ProgressError.ContentsIncomplete);
             }
 
-            return await _progress.MarkLessonCompletedAsync(userId, lessonId, ILearningResultService.XpLessonCompleted, cancellationToken);
+            var xp = awardXp ? ILearningResultService.XpLessonCompleted : 0;
+            return await _progress.MarkLessonCompletedAsync(userId, lessonId, xp, cancellationToken);
         }
 
         /// <summary>

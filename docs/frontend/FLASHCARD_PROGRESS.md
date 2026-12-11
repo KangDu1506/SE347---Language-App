@@ -32,11 +32,14 @@ page.dispatchEvent(new CustomEvent('flashcard:session-complete', {
 ```
 
 SCRUM-76 then posts each not-yet-completed content ID to
-`POST /api/progress/lessons/{lessonId}/contents/{contentId}/complete`. It does not post
+`POST /api/progress/lessons/{lessonId}/contents/{contentId}/complete?awardXp=false` to
+record item progress and vocabulary word count without awarding XP. Other callers omit
+`awardXp` and retain the existing XP behavior. It does not post
 per flip, rating, or navigation. This endpoint is idempotent for XP on the server, so a
 retry after a partial network failure can safely repeat a request. After all content is
 acknowledged, lessons without a quiz also call
-`POST /api/progress/lessons/{lessonId}/complete`. Quiz lessons do not use that route;
+`POST /api/progress/lessons/{lessonId}/complete?awardXp=false` to record lesson completion
+without awarding XP. Quiz lessons do not use that route;
 their final lesson completion remains owned by the quiz submission flow.
 
 The adapter emits the SCRUM-75 `saving/pending`, then either `completed/saved` after server

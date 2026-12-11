@@ -497,8 +497,8 @@ const lesson = { lessonId: 'at-the-coffee-shop', name: 'At the coffee shop', con
         }
         await wait("document.querySelector('[data-completion-message]').dataset.i18n==='flashcard.saved_text'");
         const expectedCompletion = source.map(item =>
-            ['POST', base + '/api/progress/lessons/' + lesson.lessonId + '/contents/' + item.id + '/complete']);
-        expectedCompletion.push(['POST', base + '/api/progress/lessons/' + lesson.lessonId + '/complete']);
+            ['POST', base + '/api/progress/lessons/' + lesson.lessonId + '/contents/' + item.id + '/complete?awardXp=false']);
+        expectedCompletion.push(['POST', base + '/api/progress/lessons/' + lesson.lessonId + '/complete?awardXp=false']);
         assert.deepEqual(completionWrites().slice(writesBeforeClassification).map(request => [request.method, request.url]), expectedCompletion);
         assert(await run("document.querySelector('[data-answered-count]').textContent.endsWith('4/4')"));
         assert(await run("!document.querySelector('[data-view=complete]').hidden && document.querySelector('[data-view=ready]').hidden"));
