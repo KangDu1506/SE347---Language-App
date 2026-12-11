@@ -17,6 +17,7 @@
     {
         <partial name="_SupabaseClient" />
         <script src="~/js/Shared/api.js" asp-append-version="true" defer></script>
+        <script src="~/js/auth-guard.js" asp-append-version="true" defer></script>
     }
     <script src="~/js/flashcard-data.js" asp-append-version="true" defer></script>
     <script src="~/js/flashcard.js" asp-append-version="true" defer></script>
@@ -87,12 +88,16 @@
                     <p class="flashcard-eyebrow" data-i18n="flashcard.eyebrow">Ôn tập bài học</p>
                     <h1 id="flashcard-title" data-lesson-heading></h1>
                 </div>
-                <a class="btn btn--secondary" data-back-to-lesson href="#" data-i18n="flashcard.exit">Thoát flashcard</a>
+                <div class="flashcard-heading__actions">
+                    <a class="btn btn--ink" data-go-quiz href="#" hidden data-i18n="flashcard.go_quiz">Làm bài kiểm tra →</a>
+                    <a class="btn btn--secondary" data-back-to-lesson href="#" data-i18n="flashcard.exit">Thoát flashcard</a>
+                </div>
             </header>
 
             <div class="flashcard-progress-row">
                 <span data-card-count aria-live="polite"></span>
                 <span data-answered-count aria-live="polite"></span>
+                <span data-i18n="flashcard.position_label">Vị trí trong bộ thẻ</span>
             </div>
             <div class="flashcard-progress" role="progressbar" aria-label="Vị trí trong bộ thẻ" data-i18n-aria-label="flashcard.position_label" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0">
                 <span data-progress-fill></span>

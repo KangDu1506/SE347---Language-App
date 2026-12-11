@@ -36,7 +36,10 @@ namespace SE347.Services
             return _progress.MarkContentCompletedAsync(userId, lessonId, contentId, ILearningResultService.XpPerContent, countsAsWord, cancellationToken);
         }
 
-        public async Task<ProgressResult<QuizSubmissionResultDto>> SubmitQuizAsync(Guid userId, string lessonId, IReadOnlyList<QuizAnswerDto>? answers, CancellationToken cancellationToken = default)
+        public Task<ProgressResult<QuizSubmissionResultDto>> SubmitQuizAsync(Guid userId, string lessonId, IReadOnlyList<QuizAnswerDto>? answers, CancellationToken cancellationToken = default) =>
+            SubmitQuizAsync(userId, lessonId, answers, durationSeconds: null, cancellationToken);
+
+        public async Task<ProgressResult<QuizSubmissionResultDto>> SubmitQuizAsync(Guid userId, string lessonId, IReadOnlyList<QuizAnswerDto>? answers, int? durationSeconds, CancellationToken cancellationToken)
         {
             var questions = _lessons.GetQuizQuestions(lessonId);
             if (questions is null)
@@ -69,10 +72,38 @@ namespace SE347.Services
                 ? correctCount * ILearningResultService.XpPerCorrectAnswer
                 : 0;
 
-            var attempt = await _progress.RecordQuizAttemptAsync(userId, lessonId, correctCount, questions.Count, xp, cancellationToken);
+            var attempt = durationSeconds.HasValue
+                ? await _progress.RecordQuizAttemptAsync(userId, lessonId, correctCount, questions.Count, xp, results, durationSeconds, cancellationToken)
+                : await _progress.RecordQuizAttemptAsync(userId, lessonId, correctCount, questions.Count, xp, results, cancellationToken);
             return attempt.Error == ProgressError.None
                 ? ProgressResult<QuizSubmissionResultDto>.Ok(new QuizSubmissionResultDto(attempt.Value!, results))
                 : ProgressResult<QuizSubmissionResultDto>.Fail(attempt.Error, attempt.Detail);
+        }
+
+        public Task<ProgressResult<QuizQuestionResultDto>> CheckQuizAnswerAsync(string lessonId, QuizAnswerDto answer)
+        {
+            var questions = _lessons.GetQuizQuestions(lessonId);
+            if (questions is null)
+            {
+                return Task.FromResult(ProgressResult<QuizQuestionResultDto>.Fail(ProgressError.LessonNotFound));
+            }
+
+            if (questions.Count == 0)
+            {
+                return Task.FromResult(ProgressResult<QuizQuestionResultDto>.Fail(ProgressError.QuizNotFound));
+            }
+
+            var error = Grade(questions, [answer], out var results);
+            if (error is not null)
+            {
+                return Task.FromResult(ProgressResult<QuizQuestionResultDto>.Fail(ProgressError.InvalidInput, error));
+            }
+
+            var questionResult = results.FirstOrDefault(result =>
+                string.Equals(result.QuestionId, answer.QuestionId?.Trim(), StringComparison.Ordinal));
+            return questionResult is null
+                ? Task.FromResult(ProgressResult<QuizQuestionResultDto>.Fail(ProgressError.InvalidInput, "Câu hỏi không hợp lệ."))
+                : Task.FromResult(ProgressResult<QuizQuestionResultDto>.Ok(questionResult));
         }
 
         public async Task<ProgressResult<LessonProgressDto>> CompleteLessonAsync(Guid userId, string lessonId, CancellationToken cancellationToken = default)

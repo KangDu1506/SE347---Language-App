@@ -30,18 +30,54 @@ var connectionString = builder.Configuration.GetConnectionString("Supabase");
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseNpgsql(connectionString));
 
-// Xác thực JWT của Supabase cho /api/* (Auth/)
-builder.Services.AddSupabaseJwtAuth(builder.Configuration);
+// Bypass chỉ dùng được khi app chạy Development và được bật tường minh trong local secrets.
+var localAuthBypassEnabled = builder.Environment.IsDevelopment()
+    && builder.Configuration.GetValue<bool>("LocalAuthBypass:Enabled");
+if (localAuthBypassEnabled)
+{
+    if (!Guid.TryParse(builder.Configuration["LocalAuthBypass:UserId"], out var localUserId))
+    {
+        throw new InvalidOperationException("LocalAuthBypass:UserId phải là GUID của một profile local.");
+    }
+
+    builder.Services
+        .AddAuthentication(options =>
+        {
+            options.DefaultAuthenticateScheme = LocalDevelopmentAuthHandler.SchemeName;
+            options.DefaultChallengeScheme = LocalDevelopmentAuthHandler.SchemeName;
+        })
+        .AddScheme<LocalDevelopmentAuthOptions, LocalDevelopmentAuthHandler>(
+            LocalDevelopmentAuthHandler.SchemeName,
+            options => options.UserId = localUserId);
+    builder.Services.AddAuthorization();
+}
+else
+{
+    // Xác thực JWT của Supabase cho /api/* (Auth/)
+    builder.Services.AddSupabaseJwtAuth(builder.Configuration);
+}
 
 // Services nghiệp vụ (Services/)
+builder.Services.AddScoped<IUserProfileInitializer, UserProfileInitializer>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddHttpClient<IAuthService, AuthService>();
+builder.Services.AddHttpClient<IAvatarStorage, SupabaseAvatarStorage>(client => client.Timeout = TimeSpan.FromSeconds(30));
+// Gradium TTS cho bài Speaking (S3-17): Gradium:ApiKey đặt qua User Secrets / biến môi trường Gradium__ApiKey
+builder.Services.Configure<GradiumOptions>(builder.Configuration.GetSection(GradiumOptions.Section));
+builder.Services.AddHttpClient<IGradiumTtsService, GradiumTtsService>();
+builder.Services.AddSpeakingRateLimit(builder.Configuration);
+builder.Services.AddScoped<IMyProfileService, MyProfileService>();
 builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<IUiTextLocalizer, JsonUiTextLocalizer>();
 builder.Services.AddSingleton<ILessonService, LessonService>();
 builder.Services.AddSingleton<ILessonLookup, FileLessonLookup>();
 builder.Services.AddScoped<IProgressService, ProgressService>();
 builder.Services.AddScoped<ILessonAccessService, LessonAccessService>();
+builder.Services.AddScoped<ILearningPathService, LearningPathService>();
 builder.Services.AddScoped<ILearningResultService, LearningResultService>();
+builder.Services.AddScoped<IStandaloneQuizService, StandaloneQuizService>();
+builder.Services.AddScoped<IQuizAuthoringService, QuizAuthoringService>();
+builder.Services.AddScoped<IRankingService, RankingService>();
 
 // CORS chỉ dùng khi dev: frontend chạy ở origin khác (Live Server, Vite) gọi /api/*.
 // Production phục vụ trang và API cùng origin nên không bật. Danh sách origin: Cors:DevOrigins.
@@ -53,7 +89,15 @@ builder.Services.AddCors(options => options.AddPolicy(DevCorsPolicy, policy =>
 // 1. Kích hoạt tính năng đọc và render file .cshtml (SSR)
 builder.Services.AddRazorPages();
 
+// Lỗi chưa bắt ở /api/* trả JSON ProblemDetails (status, title, traceId) thay vì body rỗng
+builder.Services.AddProblemDetails();
+
 var app = builder.Build();
+
+if (!app.Environment.IsDevelopment())
+{
+    app.UseExceptionHandler();
+}
 
 app.Use(async (context, next) =>
 {
@@ -80,10 +124,26 @@ if (app.Environment.IsDevelopment())
 
 app.UseAuthentication();
 app.UseAuthorization();
+// Sau xác thực: giới hạn số request theo user id (POST /api/speaking/tts)
+app.UseRateLimiter();
 
 app.Use(async (context, next) =>
 {
-    var path = context.Request.Path.Value?.TrimEnd('/');
+    var rawPath = context.Request.Path.Value ?? string.Empty;
+    if (context.Request.Method is "GET" or "HEAD"
+        && (string.Equals(rawPath, "/TrialTest", StringComparison.OrdinalIgnoreCase)
+            || rawPath.StartsWith("/TrialTest/", StringComparison.OrdinalIgnoreCase)))
+    {
+        var suffix = rawPath.Length > "/TrialTest".Length ? rawPath["/TrialTest".Length..] : string.Empty;
+        if (string.Equals(suffix, "/Index", StringComparison.OrdinalIgnoreCase))
+        {
+            suffix = string.Empty;
+        }
+        context.Response.Redirect($"/PracticeTest{suffix}{context.Request.QueryString}", permanent: false);
+        return;
+    }
+
+    var path = rawPath.TrimEnd('/');
     var isLoginPage = string.Equals(path, "/account/login", StringComparison.OrdinalIgnoreCase);
     var isSignupPage = string.Equals(path, "/account/signup", StringComparison.OrdinalIgnoreCase);
     var isForgotPasswordPage = string.Equals(path, "/account/forgetpassword", StringComparison.OrdinalIgnoreCase);
@@ -124,16 +184,6 @@ app.Use(async (context, next) =>
         }
     }
 
-    var isDashboardEntry = string.Equals(path, string.Empty, StringComparison.OrdinalIgnoreCase)
-        || string.Equals(path, "/index", StringComparison.OrdinalIgnoreCase)
-        || string.Equals(path, "/index.cshtml", StringComparison.OrdinalIgnoreCase);
-
-    if (isDashboardEntry && path == string.Empty)
-    {
-        context.Response.Redirect("/Index");
-        return;
-    }
-
     await next();
 });
 
@@ -149,7 +199,12 @@ app.MapUserEndpoints();
 app.MapAuthEndpoints();
 app.MapProgressEndpoints();
 app.MapLessonEndpoints();
+app.MapLearningPathEndpoints();
+app.MapQuizEndpoints();
+app.MapSpeakingEndpoints();
+app.MapRankingEndpoints();
 app.MapHealthEndpoints();
+app.MapSeoEndpoints(app.Environment);
 
 // Kích hoạt Server chạy
 app.Run();

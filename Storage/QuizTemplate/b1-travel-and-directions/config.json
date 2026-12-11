@@ -1,0 +1,18 @@
+{
+    "$schema": "../../LessonTemplate/schemas/QuizConfig.schema.json",
+    "id": "b1-travel-and-directions",
+    "title": "Travel and Directions Challenge",
+    "description": "B1 challenge about travelling, asking for and giving directions. Correct answers are not shown after submitting.",
+    "category": "vocabulary",
+    "topic": "Travel",
+    "level": "B1",
+    "questions": "./questions.json",
+    "time-limit-seconds": 420,
+    "pass-score": 60,
+    "xp-reward": 60,
+    "shuffle-questions": false,
+    "shuffle-answers": true,
+    "show-results-immediately": false,
+    "allow-retake": true,
+    "show-explanations": true
+}

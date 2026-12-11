@@ -1,16 +1,25 @@
 User-agent: *
 Allow: /
+# Private authenticated app pages
 Disallow: /Index
 Disallow: /Study
+Disallow: /Lesson
+Disallow: /Flashcard
+Disallow: /Result
+Disallow: /PracticeTest
 Disallow: /TrialTest
 Disallow: /Ranking
 Disallow: /CreateQuiz
 Disallow: /Account/Profile
+# Account and auth workflows
 Disallow: /Account/Login
 Disallow: /Account/Signup
 Disallow: /Account/Authentication
 Disallow: /Account/ForgetPassword
 Disallow: /Account/ResetPassword
+# Legacy redirects and internal endpoints
+Disallow: /LessonDetail
 Disallow: /api/
+Disallow: /health
 
 Sitemap: https://hononu-ead7cjd2f2ftb4hr.malaysiawest-01.azurewebsites.net/sitemap.xml

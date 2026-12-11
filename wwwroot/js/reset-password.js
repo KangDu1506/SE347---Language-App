@@ -73,7 +73,11 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
 
         // Đăng xuất phiên khôi phục, người dùng đăng nhập lại bằng mật khẩu mới.
-        await window.sb.auth.signOut();
+        try {
+            await window.sb.auth.signOut();
+        } finally {
+            window.AppAuthSession?.clearSession();
+        }
         sessionStorage.setItem('passwordResetDone', '1');
         window.location.assign('/Account/Login');
     });

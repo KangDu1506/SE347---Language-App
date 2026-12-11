@@ -1,6 +1,19 @@
-document.addEventListener('DOMContentLoaded', () => {
-    if (new URLSearchParams(window.location.search).get('logout') === '1') {
-        window.sb?.auth.signOut();
+document.addEventListener('DOMContentLoaded', async () => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('logout') === '1') {
+        try {
+            sessionStorage.removeItem('wordfox.headerProfile');
+        } catch {
+            // Bỏ qua nếu trình duyệt chặn sessionStorage
+        }
+        try {
+            await window.sb?.auth.signOut();
+        } catch {
+            // Tiếp tục xóa query logout ngay cả khi mạng lỗi
+        } finally {
+            window.AppAuthSession?.clearSession();
+        }
+        window.history.replaceState({}, '', window.location.pathname);
     }
 
     const form = document.querySelector('.login-card form');
@@ -13,7 +26,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!form) return;
     const completion = window.FormCompletion.attach(form);
 
-    const verified = new URLSearchParams(window.location.search).get('verified') === '1';
+    const verified = params.get('verified') === '1';
     if (verified) {
         const banner = document.createElement('p');
         banner.className = 'auth-banner';
@@ -60,21 +73,34 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         const identifier = username.value.trim().toLowerCase();
+        const rememberLogin = form.querySelector('#rememberLogin');
+        const shouldRemember = Boolean(rememberLogin?.checked);
 
         const submitButton = form.querySelector('button[type="submit"]');
         const originalButtonText = submitButton.textContent;
         completion.setBusy(true);
         submitButton.textContent = window.authUi.localize('Đang đăng nhập...');
 
-        const { error } = identifier.includes('@')
-            ? await window.sb.auth.signInWithPassword({ email: identifier, password: password.value })
-            : await signInWithUsername(identifier, password.value);
+        window.AppAuthSession?.prepareLogin(shouldRemember);
 
+        let result;
+        try {
+            result = identifier.includes('@')
+                ? await window.sb.auth.signInWithPassword({ email: identifier, password: password.value })
+                : await signInWithUsername(identifier, password.value, shouldRemember);
+        } catch (err) {
+            result = { error: { status: 0, message: err?.message } };
+        }
+
+        const { error } = result || {};
         if (error) {
+            window.AppAuthSession?.cancelPendingLogin();
             if (error.code === 'email_not_confirmed') {
                 message.textContent = window.authUi.localize('Email chưa được xác thực. Vui lòng kiểm tra hộp thư.');
             } else if (error.status === 429) {
                 message.textContent = window.authUi.localize('Bạn yêu cầu quá nhiều lần. Vui lòng đợi ít phút rồi thử lại.');
+            } else if (error.status === 0 || error.status >= 500 || error.name === 'AuthRetryableFetchError') {
+                message.textContent = window.authUi.localize('Không kết nối được máy chủ xác thực. Vui lòng thử lại sau.');
             } else {
                 AppI18n.setText(message, 'ui.incorrect_email_username_or_password');
             }
@@ -89,7 +115,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Supabase chỉ đăng nhập bằng email: backend tra email theo username và trả về phiên,
     // trình duyệt không bao giờ thấy email. Trả lỗi cùng dạng { error } như supabase-js.
-    async function signInWithUsername(usernameValue, passwordValue) {
+    async function signInWithUsername(usernameValue, passwordValue, shouldRemember) {
         try {
             const response = await fetch('/api/auth/login-username', {
                 method: 'POST',
@@ -102,12 +128,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 return { error: { code: body.error, status: response.status } };
             }
 
+            window.AppAuthSession?.prepareLogin(shouldRemember);
             return await window.sb.auth.setSession({
                 access_token: body.accessToken,
                 refresh_token: body.refreshToken
             });
         } catch (error) {
-            return { error };
+            return { error: { status: 0, message: error?.message } };
         }
     }
 

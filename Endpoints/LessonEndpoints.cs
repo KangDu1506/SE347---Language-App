@@ -2,6 +2,7 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.StaticFiles;
 using SE347.Auth;
 using SE347.DTOs.Lesson;
+using SE347.Models;
 using SE347.Services;
 
 namespace SE347.Endpoints
@@ -20,7 +21,7 @@ namespace SE347.Endpoints
         {
             var group = app.MapGroup("/api/lessons").RequireAuthorization();
 
-            // GET /api/lessons?category=grammar&level=A1: Lấy danh sách bài học có thể lọc theo category và level
+            // GET /api/lessons?category=grammar&level=A1: danh sách bài học (lọc theo category và level), kèm isLocked / progressStatus theo user
             group.MapGet("/", async (ClaimsPrincipal user, string? category, string? level, ILessonService lessonService,
                 ILessonAccessService access, CancellationToken ct) =>
             {
@@ -46,8 +47,45 @@ namespace SE347.Endpoints
                     return Forbidden(denied);
                 }
 
-                var lessons = lessonService.GetAll(category, level);
+                var lockState = await access.GetLockStateAsync(userId, ct);
+                var lessons = lessonService.GetAll(category, level)
+                    .Select(l => LessonListItemDto.From(l,
+                        lockState.LockedLessonIds.Contains(l.LessonId),
+                        lockState.StatusByLesson.TryGetValue(l.LessonId, out var status)
+                            ? status == UserLessonProgress.StatusCompleted ? LessonProgressStatuses.Completed : LessonProgressStatuses.InProgress
+                            : LessonProgressStatuses.NotStarted))
+                    .ToList();
                 return Results.Ok(lessons);
+            });
+
+            // GET /api/lessons/recommendations?limit=3&scope=all|outside_path: bài nên học tiếp (đã bỏ bài khóa / đã xong).
+            // Segment cố định nên được ưu tiên hơn /{lessonId}.
+            group.MapGet("/recommendations", async (ClaimsPrincipal user, int? limit, string? scope,
+                ILessonAccessService access, ILearningPathService paths, CancellationToken ct) =>
+            {
+                if (user.GetUserId() is not Guid userId)
+                {
+                    return Results.Unauthorized();
+                }
+
+                var take = limit ?? 3;
+                if (take is < 1 or > 20)
+                {
+                    return Results.BadRequest(new { error = "limit phải từ 1 đến 20." });
+                }
+
+                var normalizedScope = string.IsNullOrWhiteSpace(scope) ? "all" : scope.Trim().ToLowerInvariant();
+                if (!ILearningPathService.RecommendationScopes.Contains(normalizedScope))
+                {
+                    return Results.BadRequest(new { error = $"scope phải là một trong: {string.Join(", ", ILearningPathService.RecommendationScopes)}." });
+                }
+
+                if (await access.CheckProfileAsync(userId, ct) is not LessonAccess.Allowed and var denied)
+                {
+                    return Forbidden(denied);
+                }
+
+                return Results.Ok(await paths.GetRecommendationsAsync(userId, take, normalizedScope, ct));
             });
 
             // GET /api/lessons/{lessonId}: Lấy chi tiết bài học (nội dung và quiz không có đáp án)

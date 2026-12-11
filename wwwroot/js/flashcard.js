@@ -179,6 +179,11 @@ document.addEventListener('DOMContentLoaded', () => {
     function setLessonLinks(lesson) {
         const url = `/Lesson/${encodeURIComponent(lesson.lessonId)}`;
         page.querySelectorAll('[data-back-to-lesson], [data-empty-back], [data-complete-back-to-lesson]').forEach(link => { link.href = url; });
+        const quizLink = $('[data-go-quiz]');
+        if (quizLink) {
+            quizLink.href = `${url}#lesson-quiz`;
+            quizLink.hidden = !lesson.hasQuiz;
+        }
         setText('[data-lesson-name]', lesson.name);
         setText('[data-lesson-heading]', lesson.name);
         document.title = `${lesson.name} · Wordfox`;
@@ -195,6 +200,7 @@ document.addEventListener('DOMContentLoaded', () => {
         setText('[data-lesson-heading]', '');
         setText('[data-card-term]', '');
         setText('[data-answered-count]', '');
+        $('[data-go-quiz]').hidden = true;
         $('[data-card-back]').hidden = true;
         $('[data-examples]').replaceChildren();
         const lessonUrl = LESSON_ID_PATTERN.test(lessonId) ? `/Lesson/${encodeURIComponent(lessonId)}` : '/Study';

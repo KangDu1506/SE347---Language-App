@@ -46,11 +46,67 @@ document.addEventListener('DOMContentLoaded', () => {
 
     window.PasswordStrength.attach(password, strength);
 
+    const usernameInput = form.querySelector('#username');
+    let lastCheckedUsername = '';
+    let lastUsernameAvailable = null;
+    let usernameCustomErrorKey = 'validation.username_unavailable';
+
+    const showFieldCustomError = (input, key, fallbackText) => {
+        const label = input.closest('label');
+        if (!label) return;
+        const errorId = `${input.id}-error`;
+        let error = document.getElementById(errorId);
+        label.classList.add('has-error');
+        input.setAttribute('aria-invalid', 'true');
+        input.setAttribute('aria-describedby', errorId);
+        if (!error) {
+            error = document.createElement('small');
+            error.className = 'field-error';
+            error.id = errorId;
+            label.append(error);
+        }
+        error.textContent = fallbackText;
+        AppI18n.setText(error, key);
+    };
+
+    const checkUsernameAvailability = async (rawValue) => {
+        const normalized = String(rawValue || '').trim().toLowerCase();
+        if (normalized.length < 3) return { status: 'skip' };
+        if (normalized === lastCheckedUsername && lastUsernameAvailable !== null) {
+            return { status: 'ok', available: lastUsernameAvailable };
+        }
+        try {
+            const response = await fetch(`/api/users/username-available?username=${encodeURIComponent(normalized)}`);
+            if (!response.ok) return { status: 'error' };
+            const body = await response.json();
+            if (typeof body?.available !== 'boolean') return { status: 'error' };
+            lastCheckedUsername = normalized;
+            lastUsernameAvailable = body.available;
+            return { status: 'ok', available: body.available };
+        } catch {
+            return { status: 'error' };
+        }
+    };
+
     form.querySelectorAll('input').forEach((input) => {
-        input.addEventListener('blur', () => {
+        input.addEventListener('blur', async () => {
             setFieldError(input);
+            if (input === usernameInput && input.checkValidity()) {
+                const result = await checkUsernameAvailability(input.value);
+                if (result.status === 'ok' && result.available === false && input === usernameInput) {
+                    usernameCustomErrorKey = 'validation.username_unavailable';
+                    input.setCustomValidity('unavailable');
+                    showFieldCustomError(input, 'validation.username_unavailable', 'Tên đăng nhập đã được sử dụng hoặc không hợp lệ.');
+                }
+            }
         });
         input.addEventListener(input.type === 'checkbox' ? 'change' : 'input', () => {
+            if (input === usernameInput) {
+                input.setCustomValidity('');
+                usernameCustomErrorKey = 'validation.username_unavailable';
+                lastCheckedUsername = '';
+                lastUsernameAvailable = null;
+            }
             if (input.getAttribute('aria-invalid') === 'true') setFieldError(input);
         });
     });
@@ -67,16 +123,24 @@ document.addEventListener('DOMContentLoaded', () => {
         input.setAttribute('aria-invalid', isInvalid ? 'true' : 'false');
         input.setAttribute('aria-describedby', isInvalid ? errorId : '');
 
+        const key = input.validity.customError
+            ? (input === usernameInput ? usernameCustomErrorKey : 'validation.username_unavailable')
+            : input.validity.valueMissing
+                ? 'validation.required'
+                : input.validity.typeMismatch
+                    ? 'validation.email'
+                    : 'validation.short';
+
         if (isInvalid && !existingError) {
             const error = document.createElement('small');
             error.className = 'field-error';
             error.id = errorId;
-            AppI18n.setText(error, input.validity.valueMissing ? 'validation.required' : input.validity.typeMismatch ? 'validation.email' : 'validation.short');
+            AppI18n.setText(error, key);
             label.append(error);
         } else if (!isInvalid && existingError) {
             existingError.remove();
         } else if (isInvalid && existingError) {
-            AppI18n.setText(existingError, input.validity.valueMissing ? 'validation.required' : input.validity.typeMismatch ? 'validation.email' : 'validation.short');
+            AppI18n.setText(existingError, key);
         }
     }
 
@@ -92,6 +156,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     form.addEventListener('submit', async (event) => {
         event.preventDefault();
+        message.remove();
+
+        if (usernameCustomErrorKey === 'validation.username_check_failed') {
+            usernameInput.setCustomValidity('');
+            usernameCustomErrorKey = 'validation.username_unavailable';
+            setFieldError(usernameInput);
+        }
 
         if (!form.checkValidity()) {
             form.querySelectorAll('input').forEach((input) => {
@@ -101,6 +172,29 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         const formData = new FormData(form);
+        const usernameValue = String(formData.get('username')).trim().toLowerCase();
+        const usernameCheck = await checkUsernameAvailability(usernameValue);
+        if (usernameCheck.status === 'ok' && usernameCheck.available === false) {
+            usernameCustomErrorKey = 'validation.username_unavailable';
+            usernameInput.setCustomValidity('unavailable');
+            showFieldCustomError(usernameInput, 'validation.username_unavailable', 'Tên đăng nhập đã được sử dụng hoặc không hợp lệ.');
+            usernameInput.focus();
+            return;
+        }
+        if (usernameCheck.status !== 'ok') {
+            usernameCustomErrorKey = 'validation.username_check_failed';
+            usernameInput.setCustomValidity('check_failed');
+            showFieldCustomError(usernameInput, 'validation.username_check_failed', 'Không kiểm tra được tên đăng nhập lúc này. Vui lòng thử lại.');
+            usernameInput.focus();
+            return;
+        }
+
+        if (!window.sb) {
+            message.textContent = window.authUi.localize('Không kết nối được dịch vụ đăng ký. Vui lòng thử lại sau.');
+            form.before(message);
+            return;
+        }
+
         const email = String(formData.get('email')).trim().toLowerCase();
         saveFormDraft();
         sessionStorage.setItem('pendingSignupEmail', email);
@@ -112,7 +206,7 @@ document.addEventListener('DOMContentLoaded', () => {
             password: String(formData.get('password')),
             options: {
                 data: {
-                    username: String(formData.get('username')).trim().toLowerCase(),
+                    username: usernameValue,
                     display_name: String(formData.get('fullName')).trim()
                 }
             }

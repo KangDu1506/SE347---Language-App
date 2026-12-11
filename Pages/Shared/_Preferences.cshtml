@@ -1,5 +1,12 @@
+@inject SE347.Services.IUiTextLocalizer UiText
+@{
+    var currentLocale = UiText.ResolveLocale(ViewContext.HttpContext);
+    var switchKey = currentLocale == "vi" ? "settings.switch_to_en" : "settings.switch_to_vi";
+    var switchLabel = UiText.Translate(currentLocale, switchKey)
+        ?? (currentLocale == "vi" ? "Chuyển sang tiếng Anh" : "Switch to Vietnamese");
+}
 <div class="app-preferences" role="group" aria-label="Tùy chọn giao diện" data-i18n-aria-label="settings.preferences">
-    <button class="app-preferences__language" type="button" data-language-toggle aria-label="Chuyển sang tiếng Anh" title="Chuyển sang tiếng Anh">
+    <button class="app-preferences__language" type="button" data-language-toggle aria-label="@switchLabel" title="@switchLabel">
         <img class="app-preferences__flag app-preferences__vi" src="~/images/flags/vi.svg" alt="" aria-hidden="true" width="24" height="16" />
         <img class="app-preferences__flag app-preferences__en" src="~/images/flags/gb.svg" alt="" aria-hidden="true" width="24" height="16" />
         <span class="app-preferences__vi" lang="vi">Tiếng Việt</span>
