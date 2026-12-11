@@ -1327,3 +1327,36 @@ html body .trial-page {
 /* Khoảng cách cuối trang bằng khoảng cách đầu trang (chỉ còn lề trên của footer) */
 html body .trial-page.trial-result-page, html body .trial-page.trial-review-page { padding-bottom: 0; }
 .trial-result-page .result-actions.trial-result-actions, .trial-review-page .result-review, .trial-review-page .result-list { margin-bottom: 0; }
+
+/* ---------- BXH riêng của một bài thi (SCRUM-101) ---------- */
+.trial-ranking-header { display: grid; justify-items: start; gap: 12px; margin: 0 0 24px; }
+.trial-ranking-header h1 { margin: 0; color: var(--text-primary); font-family: var(--font-display); font-size: clamp(36px, 5vw, 58px); font-weight: var(--fw-heavy); line-height: 1; letter-spacing: -.035em; }
+.trial-ranking-header > p:last-child { max-width: 680px; margin: 0; color: var(--text-secondary); line-height: 1.55; }
+.trial-ranking-state { display: grid; justify-items: start; gap: 9px; padding: 24px; border: var(--border-sticker-thin); border-radius: 16px; background: var(--bg-card); box-shadow: var(--shadow-sticker); color: var(--text-primary); }
+.trial-ranking-state p { margin: 0; color: var(--text-secondary); }
+.trial-ranking-state--error { border-color: var(--surface-pink); }
+.trial-ranking-error-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+.trial-ranking-error-actions button, .trial-ranking-error-actions a { display: inline-flex; align-items: center; justify-content: center; min-height: 42px; padding: 0 15px; border: var(--border-sticker-thin); border-radius: 10px; color: var(--paper-text); background: var(--surface-purple); font: inherit; font-weight: var(--fw-bold); text-decoration: none; cursor: pointer; }
+.trial-ranking-error-actions a { color: var(--text-primary); background: var(--bg-soft); }
+.trial-ranking-content { display: grid; gap: 16px; }
+.trial-ranking-me { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: 8px 14px; padding: 16px 20px; border: var(--border-sticker); border-radius: 16px; color: var(--paper-text); background: var(--surface-purple); box-shadow: var(--shadow-sticker); }
+.trial-ranking-me__label { font-size: .82rem; font-weight: var(--fw-bold); }
+.trial-ranking-me__rank { font-family: var(--font-display); font-size: 1.45rem; }
+.trial-ranking-me > span:last-child { color: color-mix(in srgb, var(--paper-text) 84%, transparent); }
+.trial-ranking-count { margin: 0; color: var(--text-secondary); font-size: .9rem; font-weight: var(--fw-bold); }
+.trial-ranking-table-wrap { overflow-x: auto; border: var(--border-sticker); border-radius: 16px; background: var(--bg-card); box-shadow: var(--shadow-sticker); }
+.trial-ranking-table { width: 100%; border-collapse: collapse; text-align: left; }
+.trial-ranking-table th, .trial-ranking-table td { padding: 15px 18px; border-bottom: 1px solid var(--border-strong); }
+.trial-ranking-table th { color: var(--text-secondary); background: var(--bg-soft); font-size: .78rem; font-weight: var(--fw-heavy); letter-spacing: .045em; text-transform: uppercase; }
+.trial-ranking-table tbody tr:last-child td { border-bottom: 0; }
+.trial-ranking-row__rank, .trial-ranking-row__score { color: var(--text-primary); font-weight: var(--fw-heavy); white-space: nowrap; }
+.trial-ranking-row__name { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-weight: var(--fw-bold); }
+.trial-ranking-row__duration { color: var(--text-secondary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.trial-ranking-row.is-current-user { background: color-mix(in srgb, var(--surface-mint) 38%, var(--bg-card)); }
+.trial-ranking-you { padding: 3px 8px; border: var(--border-sticker-thin); border-radius: var(--radius-pill); color: var(--paper-text); background: var(--surface-mint); font-size: .7rem; font-weight: var(--fw-heavy); }
+@media (max-width: 600px) {
+    .trial-ranking-table th, .trial-ranking-table td { padding: 12px 10px; }
+    .trial-ranking-table th { font-size: .68rem; }
+    .trial-ranking-me { grid-template-columns: auto auto; }
+    .trial-ranking-me > span:last-child { grid-column: 1 / -1; }
+}
