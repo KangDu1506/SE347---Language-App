@@ -1,24 +1,170 @@
-@page
+@page "/CreateQuiz/{id?}"
 @{
     Layout = "_Layout";
-    ViewData["Title"] = "Tạo bài kiểm tra";
+    var quizId = ViewContext.RouteData.Values["id"]?.ToString();
+    ViewData["Title"] = quizId is null ? "Tạo bài kiểm tra" : "Sửa bài kiểm tra";
 }
 
 @section Styles {
-    <link rel="stylesheet" href="~/css/CreateQuiz.css" />
+    <link rel="stylesheet" href="~/css/CreateQuiz.css" asp-append-version="true" />
 }
 
 @section Scripts {
     <partial name="_SupabaseClient" />
+    <script src="~/js/Shared/api.js" asp-append-version="true" defer></script>
     <script src="~/js/auth-guard.js" asp-append-version="true" defer></script>
-    <script src="~/js/createquiz.js" defer></script>
+    <script src="~/js/createquiz.js" asp-append-version="true" defer></script>
 }
 
-		<main class="create-quiz-page">
-			<header class="create-quiz-header"><div><p class="create-quiz-eyebrow" data-i18n="ui.authoring_tools">Công cụ biên soạn</p><h1 data-i18n="ui.create_a_test">Tạo bài kiểm tra</h1><p data-i18n="ui.create_your_own_practice_content">Tạo nội dung luyện tập của riêng bạn.</p></div><a class="create-quiz-back" href="/Index" data-i18n="ui.back_to_home">Quay lại trang chủ</a></header>
-			<form class="quiz-builder" action="#" method="post">
-				<section class="quiz-builder__details"><div class="quiz-section-heading"><div><p class="create-quiz-eyebrow" data-i18n="ui.step_1">Bước 1</p><h2 data-i18n="ui.test_details">Thông tin bộ đề</h2></div><span data-i18n="ui.unsaved">Chưa lưu</span></div><div class="quiz-form-grid"><label><span data-i18n="ui.test_title">Tên bài kiểm tra</span><input type="text" name="quizTitle" placeholder="Ví dụ: Từ vựng giao tiếp" data-i18n-placeholder="ui.example_conversational_vocabulary" required></label><label><span data-i18n="ui.topic">Chủ đề</span><select name="quizTopic"><option value="Từ vựng" data-i18n="ui.vocabulary">Từ vựng</option><option value="Ngữ pháp" data-i18n="ui.grammar">Ngữ pháp</option><option value="Nghe hiểu" data-i18n="ui.listening">Nghe hiểu</option></select></label><label class="quiz-form-grid__wide"><span data-i18n="ui.description">Mô tả</span><textarea name="quizDescription" rows="3" placeholder="Mô tả ngắn về bài kiểm tra" data-i18n-placeholder="ui.a_short_description_of_the_test"></textarea></label></div></section>
-				<section class="quiz-builder__questions"><div class="quiz-section-heading"><div><p class="create-quiz-eyebrow" data-i18n="ui.step_2">Bước 2</p><h2 data-i18n="ui.question">Câu hỏi</h2></div><span>1 / 10</span></div><article class="quiz-question"><div class="quiz-question__heading"><strong data-i18n="ui.question_01">Câu hỏi 01</strong><button type="button" aria-label="Xóa câu hỏi" data-i18n-aria-label="ui.delete_question" data-i18n="ui.delete">Xóa</button></div><label><span data-i18n="ui.question_text">Nội dung câu hỏi</span><textarea name="question1" rows="3" placeholder="Nhập nội dung câu hỏi..." data-i18n-placeholder="ui.enter_the_question" required></textarea></label><div class="quiz-answers"><label><span class="quiz-answer-key">A</span><input type="text" name="answerA" placeholder="Đáp án A" data-i18n-placeholder="quiz.answer_A" required><input type="radio" name="correctAnswer" value="A" aria-label="Chọn đáp án A" data-i18n-aria-label="quiz.choose_A"></label><label><span class="quiz-answer-key">B</span><input type="text" name="answerB" placeholder="Đáp án B" data-i18n-placeholder="quiz.answer_B" required><input type="radio" name="correctAnswer" value="B" aria-label="Chọn đáp án B" data-i18n-aria-label="quiz.choose_B"></label><label><span class="quiz-answer-key">C</span><input type="text" name="answerC" placeholder="Đáp án C" data-i18n-placeholder="quiz.answer_C" required><input type="radio" name="correctAnswer" value="C" aria-label="Chọn đáp án C" data-i18n-aria-label="quiz.choose_C"></label><label><span class="quiz-answer-key">D</span><input type="text" name="answerD" placeholder="Đáp án D" data-i18n-placeholder="quiz.answer_D" required><input type="radio" name="correctAnswer" value="D" aria-label="Chọn đáp án D" data-i18n-aria-label="quiz.choose_D"></label></div></article><button class="quiz-add-question" type="button" data-i18n="ui.add_question">+ Thêm câu hỏi</button></section>
-				<footer class="quiz-builder__actions"><a href="/Index" data-i18n="ui.cancel">Hủy</a><button class="quiz-save-button" type="submit" data-i18n="ui.save_test">Lưu bài kiểm tra</button></footer>
-			</form>
-		</main>
+<main class="create-quiz-page" data-quiz-id="@quizId">
+    <header class="create-quiz-header">
+        <h1 data-quiz-heading data-i18n="@(quizId is null ? "ui.create_a_test" : "quiz_authoring.edit_title")">@ViewData["Title"]</h1>
+        <a class="create-quiz-back" href="/PracticeTest" data-i18n="quiz_authoring.back_to_tests">Về danh sách đề</a>
+    </header>
+
+    <section class="quiz-status quiz-status--error" data-load-error hidden>
+        <p data-load-message role="alert"></p>
+        <button class="quiz-button" type="button" data-load-retry data-i18n="quiz_authoring.retry">Thử lại</button>
+    </section>
+    <p class="quiz-status" data-loading role="status" data-i18n="quiz_authoring.loading" hidden>Đang tải bài kiểm tra…</p>
+
+    <form class="quiz-builder" method="post" hidden>
+        <fieldset class="quiz-builder__fields">
+            <section class="quiz-builder__details" aria-labelledby="quiz-details-heading">
+                <div class="quiz-section-heading">
+                    <h2 id="quiz-details-heading" data-i18n="ui.test_details">Thông tin bộ đề</h2>
+                    <span data-save-status role="status" data-i18n="ui.unsaved">Chưa lưu</span>
+                </div>
+                <div class="quiz-form-grid">
+                    <label class="quiz-form-grid__wide">
+                        <span data-i18n="ui.test_title">Tên bài kiểm tra</span>
+                        <input name="title" maxlength="200" required>
+                    </label>
+                    <label>
+                        <span data-i18n="quiz_authoring.category">Danh mục</span>
+                        <select name="category">
+                            <option value="" data-i18n="quiz_authoring.no_category">Không chọn danh mục</option>
+                            <option value="vocabulary" data-i18n="ui.vocabulary">Từ vựng</option>
+                            <option value="grammar" data-i18n="ui.grammar">Ngữ pháp</option>
+                            <option value="listening" data-i18n="ui.listening">Nghe hiểu</option>
+                            <option value="speaking" data-i18n="quiz_authoring.speaking">Nói</option>
+                        </select>
+                    </label>
+                    <label>
+                        <span data-i18n="ui.topic">Chủ đề</span>
+                        <input name="topic" maxlength="100">
+                    </label>
+                    <label>
+                        <span data-i18n="quiz_authoring.cefr_level">Trình độ CEFR</span>
+                        <select name="cefrLevel">
+                            <option value="" data-i18n="quiz_authoring.no_level">Không chọn trình độ</option>
+                            <option value="A1">A1</option>
+                            <option value="A2">A2</option>
+                            <option value="B1">B1</option>
+                            <option value="B2">B2</option>
+                            <option value="C1">C1</option>
+                            <option value="C2">C2</option>
+                        </select>
+                    </label>
+                    <label>
+                        <span data-i18n="quiz_authoring.visibility">Quyền xem</span>
+                        <select name="visibility">
+                            <option value="private" data-i18n="quiz_authoring.private">Riêng tư</option>
+                            <option value="unlisted" data-i18n="quiz_authoring.unlisted">Ai có liên kết</option>
+                            <option value="public" data-i18n="quiz_authoring.public">Công khai</option>
+                        </select>
+                    </label>
+                    <label>
+                        <span data-i18n="quiz_authoring.time_limit">Giới hạn thời gian (giây)</span>
+                        <input type="number" name="timeLimitSeconds" min="30" max="14400" aria-describedby="quiz-time-hint">
+                        <small id="quiz-time-hint" data-i18n="quiz_authoring.time_hint">Từ 30 đến 14.400 giây. Để trống nếu không giới hạn.</small>
+                    </label>
+                    <label>
+                        <span data-i18n="quiz_authoring.pass_score">Điểm đạt (%)</span>
+                        <input type="number" name="passScore" min="0" max="100" value="60" required>
+                    </label>
+                    <label class="quiz-form-grid__wide">
+                        <span data-i18n="ui.description">Mô tả</span>
+                        <textarea name="description" rows="3" maxlength="2000"></textarea>
+                    </label>
+                </div>
+                <div class="quiz-form-toggles">
+                    <label><input type="checkbox" name="allowRetake" checked> <span data-i18n="quiz_authoring.allow_retake">Cho phép làm lại</span></label>
+                    <label><input type="checkbox" name="showExplanations" checked> <span data-i18n="quiz_authoring.show_explanations">Hiện giải thích</span></label>
+                    <label><input type="checkbox" name="shuffleQuestions"> <span data-i18n="quiz_authoring.shuffle_questions">Trộn câu hỏi</span></label>
+                    <label><input type="checkbox" name="shuffleAnswers" checked> <span data-i18n="quiz_authoring.shuffle_answers">Trộn lựa chọn</span></label>
+                    <label><input type="checkbox" name="showResultsImmediately" checked> <span data-i18n="quiz_authoring.show_results">Hiện kết quả ngay</span></label>
+                    <label><input type="checkbox" name="isPublished" checked> <span data-i18n="quiz_authoring.published">Xuất bản đề</span></label>
+                </div>
+            </section>
+
+            <section class="quiz-builder__questions" aria-labelledby="quiz-questions-heading">
+                <div class="quiz-section-heading">
+                    <h2 id="quiz-questions-heading" data-i18n="ui.question">Câu hỏi</h2>
+                    <span data-question-count></span>
+                </div>
+                <div class="quiz-question-list" data-question-list></div>
+                <button class="quiz-button quiz-add-question" type="button" data-add-question data-i18n="ui.add_question">+ Thêm câu hỏi</button>
+            </section>
+        </fieldset>
+
+        <section class="quiz-status quiz-status--error" data-save-error role="alert" tabindex="-1" hidden>
+            <p data-save-message></p>
+            <ul data-validation-errors hidden></ul>
+        </section>
+        <footer class="quiz-builder__actions">
+            <a href="/PracticeTest" data-i18n="ui.cancel">Hủy</a>
+            <button class="quiz-save-button" type="submit" data-save-button data-i18n="ui.save_test">Lưu bài kiểm tra</button>
+        </footer>
+
+        <section class="quiz-share" data-share aria-labelledby="quiz-share-heading" hidden>
+            <h2 id="quiz-share-heading" data-i18n="quiz_authoring.share_title">Chia sẻ bài kiểm tra</h2>
+            <div class="quiz-share__controls">
+                <label>
+                    <span data-i18n="quiz_authoring.share_url">Liên kết chia sẻ</span>
+                    <input type="url" readonly data-share-url>
+                </label>
+                <button class="quiz-button" type="button" data-share-copy data-i18n="quiz_authoring.copy">Sao chép liên kết</button>
+            </div>
+            <p class="quiz-share__status" data-copy-status role="status" hidden></p>
+            <a class="create-quiz-back" data-open-test data-i18n="quiz_authoring.open_test">Mở trang đề</a>
+        </section>
+    </form>
+
+    <template data-question-template>
+        <article class="quiz-question">
+            <header class="quiz-question__heading">
+                <h3><span data-i18n="ui.question">Câu hỏi</span> <span data-question-position></span></h3>
+                <div class="quiz-question__actions">
+                    <button class="quiz-button" type="button" data-move-up data-i18n="quiz_authoring.move_up">Lên</button>
+                    <button class="quiz-button" type="button" data-move-down data-i18n="quiz_authoring.move_down">Xuống</button>
+                    <button class="quiz-button quiz-button--danger" type="button" data-remove-question data-i18n="ui.delete">Xóa</button>
+                </div>
+            </header>
+            <div class="quiz-question__fields quiz-form-grid">
+                <label>
+                    <span data-i18n="quiz_authoring.question_type">Dạng câu hỏi</span>
+                    <select data-question-type>
+                        <option value="single-choice" data-i18n="quiz_authoring.single_choice">Một đáp án đúng</option>
+                        <option value="multiple-choice" data-i18n="quiz_authoring.multiple_choice">Nhiều đáp án đúng</option>
+                        <option value="true-false" data-i18n="quiz_authoring.true_false">Đúng / Sai</option>
+                        <option value="fill-in-the-blank" data-i18n="quiz_authoring.fill_in_the_blank">Điền vào chỗ trống</option>
+                    </select>
+                </label>
+                <label class="quiz-form-grid__wide">
+                    <span data-i18n="ui.question_text">Nội dung câu hỏi</span>
+                    <textarea data-question-prompt rows="3" maxlength="2000" required></textarea>
+                </label>
+                <div class="quiz-answers quiz-form-grid__wide" data-answer-editor></div>
+                <label>
+                    <span data-i18n="quiz_authoring.explanation">Giải thích</span>
+                    <textarea data-question-explanation rows="2" maxlength="2000"></textarea>
+                </label>
+                <label>
+                    <span data-i18n="quiz_authoring.translation">Bản dịch</span>
+                    <textarea data-question-translation rows="2" maxlength="2000"></textarea>
+                </label>
+            </div>
+        </article>
+    </template>
+</main>
