@@ -17,8 +17,8 @@ namespace SE347.Services
         /// <summary>XP khi hoàn thành bài không có quiz.</summary>
         const int XpLessonCompleted = 20;
 
-        /// <summary>Đánh dấu một mục nội dung đã học; bài vocabulary tính thêm 1 từ đã học trong ngày.</summary>
-        Task<ProgressResult<LessonProgressDto>> CompleteContentAsync(Guid userId, string lessonId, string contentId, CancellationToken cancellationToken = default);
+        /// <summary>Đánh dấu một mục nội dung đã học; bài vocabulary tính thêm 1 từ đã học trong ngày. awardXp=false giữ tiến độ nhưng bỏ XP.</summary>
+        Task<ProgressResult<LessonProgressDto>> CompleteContentAsync(Guid userId, string lessonId, string contentId, CancellationToken cancellationToken = default, bool awardXp = true);
 
         /// <summary>
         /// Chấm bài quiz theo quiz.json rồi lưu lần nộp. Câu không trả lời tính là sai.
@@ -33,7 +33,7 @@ namespace SE347.Services
         /// <summary>Chấm một câu riêng lẻ để mini-game có thể phản hồi ngay; không ghi nhận attempt hay XP.</summary>
         Task<ProgressResult<QuizQuestionResultDto>> CheckQuizAnswerAsync(string lessonId, QuizAnswerDto answer);
 
-        /// <summary>Hoàn thành bài không có quiz; cần học hết các mục nội dung trước.</summary>
-        Task<ProgressResult<LessonProgressDto>> CompleteLessonAsync(Guid userId, string lessonId, CancellationToken cancellationToken = default);
+        /// <summary>Hoàn thành bài không có quiz; cần học hết các mục nội dung trước. awardXp=false giữ hoàn thành nhưng bỏ XP.</summary>
+        Task<ProgressResult<LessonProgressDto>> CompleteLessonAsync(Guid userId, string lessonId, CancellationToken cancellationToken = default, bool awardXp = true);
     }
 }

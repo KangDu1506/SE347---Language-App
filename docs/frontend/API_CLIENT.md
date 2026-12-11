@@ -79,9 +79,9 @@ Server chấm điểm và tính XP từ dữ liệu bài học. Frontend chỉ g
 
 | Method | URL | Dùng khi |
 |---|---|---|
-| POST | `/api/progress/lessons/{lessonId}/contents/{contentId}/complete` | Flashcard bấm "Nhớ". Mỗi mục được +5 XP ở lần đầu, gọi lại không cộng thêm. Bài vocabulary tính thêm 1 từ đã học trong ngày |
+| POST | `/api/progress/lessons/{lessonId}/contents/{contentId}/complete` | Ghi nhận mục đã học; mỗi mục +5 XP ở lần đầu theo mặc định. `?awardXp=false` tắt XP nhưng vẫn lưu tiến độ. Bài vocabulary vẫn tính thêm 1 từ đã học trong ngày |
 | POST | `/api/progress/lessons/{lessonId}/quiz` | Nộp quiz hoặc mini-game |
-| POST | `/api/progress/lessons/{lessonId}/complete` | Hoàn thành bài không có quiz, sau khi đã học hết các mục nội dung. +20 XP một lần |
+| POST | `/api/progress/lessons/{lessonId}/complete` | Hoàn thành bài không có quiz sau khi đã học hết nội dung; +20 XP một lần theo mặc định. `?awardXp=false` tắt XP nhưng vẫn ghi nhận hoàn thành |
 
 Hai endpoint đầu và cuối trả tiến độ bài (`LessonProgressDto`), giống `/open`.
 

@@ -231,6 +231,11 @@ public sealed class LearningResultServiceTests
         progress.Setup(p => p.MarkLessonCompletedAsync(It.IsAny<Guid>(), "l", ILearningResultService.XpLessonCompleted, default))
             .ReturnsAsync(ProgressResult<LessonProgressDto>.Ok(Progress("completed", "1", "2")));
         Assert.Equal(ProgressError.None, (await service.CompleteLessonAsync(Guid.NewGuid(), "l")).Error);
+
+        progress.Setup(p => p.MarkLessonCompletedAsync(It.IsAny<Guid>(), "l", 0, CancellationToken.None))
+            .ReturnsAsync(ProgressResult<LessonProgressDto>.Ok(Progress("completed", "1", "2")));
+        Assert.Equal(ProgressError.None,
+            (await service.CompleteLessonAsync(Guid.NewGuid(), "l", CancellationToken.None, awardXp: false)).Error);
     }
 
     [Fact]
@@ -242,6 +247,8 @@ public sealed class LearningResultServiceTests
         Assert.Equal(ProgressError.ContentNotFound, (await vocabulary.CompleteContentAsync(Guid.NewGuid(), "l", "9")).Error);
         await vocabulary.CompleteContentAsync(Guid.NewGuid(), "l", "1");
         progress.Verify(p => p.MarkContentCompletedAsync(It.IsAny<Guid>(), "l", "1", ILearningResultService.XpPerContent, true, default));
+        await vocabulary.CompleteContentAsync(Guid.NewGuid(), "l", "1", CancellationToken.None, awardXp: false);
+        progress.Verify(p => p.MarkContentCompletedAsync(It.IsAny<Guid>(), "l", "1", 0, true, CancellationToken.None));
 
         await new LearningResultService(Lessons(quizCount: 0, LessonCategories.Grammar).Object, progress.Object)
             .CompleteContentAsync(Guid.NewGuid(), "l", "1");
