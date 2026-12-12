@@ -77,6 +77,7 @@ builder.Services.AddScoped<ILearningPathService, LearningPathService>();
 builder.Services.AddScoped<ILearningResultService, LearningResultService>();
 builder.Services.AddScoped<IStandaloneQuizService, StandaloneQuizService>();
 builder.Services.AddScoped<IQuizAuthoringService, QuizAuthoringService>();
+builder.Services.AddScoped<IQuizAttemptService, QuizAttemptService>();
 builder.Services.AddScoped<IRankingService, RankingService>();
 
 // CORS chỉ dùng khi dev: frontend chạy ở origin khác (Live Server, Vite) gọi /api/*.
@@ -201,6 +202,7 @@ app.MapProgressEndpoints();
 app.MapLessonEndpoints();
 app.MapLearningPathEndpoints();
 app.MapQuizEndpoints();
+app.MapQuizAttemptEndpoints();
 app.MapSpeakingEndpoints();
 app.MapRankingEndpoints();
 app.MapHealthEndpoints();
