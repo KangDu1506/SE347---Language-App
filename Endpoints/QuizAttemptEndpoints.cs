@@ -17,13 +17,13 @@ namespace SE347.Endpoints
     {
         public static IEndpointRouteBuilder MapQuizAttemptEndpoints(this IEndpointRouteBuilder app)
         {
-            app.MapPost("/api/quizzes/{idOrSlug}/attempts", async (string idOrSlug, ClaimsPrincipal user, ILessonAccessService access,
+            app.MapPost("/api/quizzes/{idOrSlug}/attempts", async (string idOrSlug, bool? restart, ClaimsPrincipal user, ILessonAccessService access,
                 IQuizAttemptService attempts, CancellationToken ct) =>
             {
                 if (user.GetUserId() is not Guid userId) return Results.Unauthorized();
                 if (await access.CheckProfileAsync(userId, ct) is not LessonAccess.Allowed and var denied) return LessonEndpoints.Forbidden(denied);
 
-                var result = await attempts.StartAsync(userId, idOrSlug, ct);
+                var result = await attempts.StartAsync(userId, idOrSlug, restart ?? false, ct);
                 if (result.Error != QuizAttemptError.None) return ToError(result.Error, result.Detail);
                 return result.Value!.Resumed
                     ? Results.Ok(result.Value)
@@ -39,6 +39,16 @@ namespace SE347.Endpoints
                 if (await access.CheckProfileAsync(userId, ct) is not LessonAccess.Allowed and var denied) return LessonEndpoints.Forbidden(denied);
 
                 var result = await attempts.SaveDraftAsync(userId, attemptId, request?.Answers, ct);
+                return result.Error == QuizAttemptError.None ? Results.Ok(result.Value) : ToError(result.Error, result.Detail);
+            });
+
+            group.MapPost("/{attemptId:long}/abandon", async (long attemptId, ClaimsPrincipal user, ILessonAccessService access,
+                IQuizAttemptService attempts, CancellationToken ct) =>
+            {
+                if (user.GetUserId() is not Guid userId) return Results.Unauthorized();
+                if (await access.CheckProfileAsync(userId, ct) is not LessonAccess.Allowed and var denied) return LessonEndpoints.Forbidden(denied);
+
+                var result = await attempts.AbandonAsync(userId, attemptId, ct);
                 return result.Error == QuizAttemptError.None ? Results.Ok(result.Value) : ToError(result.Error, result.Detail);
             });
 

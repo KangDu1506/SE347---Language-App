@@ -1,0 +1,18 @@
+{
+    "$schema": "../../LessonTemplate/schemas/QuizConfig.schema.json",
+    "id": "c2-proficiency-lexicon-and-rhetoric",
+    "title": "C2 Proficiency Lexicon & Rhetoric",
+    "description": "30-question C2 mastery test in 20 minutes assessing high-register lexicon, subtle semantic distinctions, rhetorical precision, and advanced cloze idioms.",
+    "category": "vocabulary",
+    "topic": "Proficiency Lexicon",
+    "level": "C2",
+    "questions": "./questions.json",
+    "time-limit-seconds": 1200,
+    "pass-score": 75,
+    "xp-reward": 180,
+    "shuffle-questions": false,
+    "shuffle-answers": true,
+    "show-results-immediately": true,
+    "allow-retake": true,
+    "show-explanations": true
+}

@@ -309,9 +309,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const top = document.createElement('div');
         top.className = 'trial-card__top';
         const sourceKey = ['system', 'community', 'mine'].includes(quiz.source) ? quiz.source : 'system';
-        addText(top, 'span', `trial-tag trial-tag--source trial-tag--source-${sourceKey}`, sourceLabel(quiz.source));
-        if (quiz.cefrLevel) addText(top, 'span', 'trial-tag trial-tag--level', quiz.cefrLevel);
-        if (quiz.category) addText(top, 'span', 'trial-tag trial-tag--category', categoryLabel(quiz.category));
+        addText(top, 'span', `tag trial-tag trial-tag--source trial-tag--source-${sourceKey}`, sourceLabel(quiz.source));
+        if (quiz.cefrLevel) addText(top, 'span', 'tag trial-tag trial-tag--level', quiz.cefrLevel);
+        if (quiz.category) addText(top, 'span', 'tag trial-tag trial-tag--category', categoryLabel(quiz.category));
         main.append(top);
 
         addText(main, activeTab === 'official' ? 'h4' : 'h3', 'trial-card__title', quiz.title);
@@ -341,13 +341,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const footer = document.createElement('div');
         footer.className = 'trial-card__footer';
-        const statusKey = quiz.myStatus || 'none';
+        const rawStatus = quiz.myStatus || 'none';
+        const inSession = rawStatus === 'in_progress' && Boolean(window.TrialTestSession?.get(quiz));
+        const statusKey = rawStatus === 'in_progress' && !inSession
+            ? (quiz.myBestScore !== null && quiz.myBestScore !== undefined ? 'submitted' : 'none')
+            : rawStatus;
         const status = addText(footer, 'span', `trial-status trial-status--${statusKey}`, statusLabel(statusKey));
         if (statusKey === 'submitted' && quiz.myBestScore !== null && quiz.myBestScore !== undefined) {
             status.textContent = t('trial.status_best', 'Đã nộp · cao nhất {score}%', { score: quiz.myBestScore });
         }
         const link = document.createElement('a');
-        link.className = 'trial-card__link';
+        link.className = 'btn btn--primary btn--sm trial-card__link';
         link.href = `/PracticeTest/${encodeURIComponent(quiz.slug || quiz.id)}`;
         link.textContent = statusKey === 'in_progress'
             ? `${t('trial.action_continue', 'Tiếp tục')} →`

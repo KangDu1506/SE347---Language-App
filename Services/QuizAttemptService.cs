@@ -28,7 +28,10 @@ namespace SE347.Services
 
         // ── POST /api/quizzes/{idOrSlug}/attempts ───────────────────
 
-        public async Task<QuizAttemptResult<QuizAttemptSessionDto>> StartAsync(Guid userId, string idOrSlug, CancellationToken cancellationToken = default)
+        public Task<QuizAttemptResult<QuizAttemptSessionDto>> StartAsync(Guid userId, string idOrSlug, CancellationToken cancellationToken = default) =>
+            StartAsync(userId, idOrSlug, restart: false, cancellationToken);
+
+        public async Task<QuizAttemptResult<QuizAttemptSessionDto>> StartAsync(Guid userId, string idOrSlug, bool restart, CancellationToken cancellationToken = default)
         {
             var quiz = await _quizzes.FindViewableAsync(userId, idOrSlug, cancellationToken);
             if (quiz is null)
@@ -47,11 +50,23 @@ namespace SE347.Services
             {
                 if (!IsPastGrace(open))
                 {
-                    return QuizAttemptResult<QuizAttemptSessionDto>.Ok(await BuildSessionAsync(open, quiz, questions, resumed: true, cancellationToken));
-                }
+                    if (!restart)
+                    {
+                        return QuizAttemptResult<QuizAttemptSessionDto>.Ok(await BuildSessionAsync(open, quiz, questions, resumed: true, cancellationToken));
+                    }
 
-                // Lượt cũ đã hết giờ: chốt từ bản nháp rồi xét như đã nộp
-                await SubmitAsync(userId, open.Id, answers: null, cancellationToken);
+                    // Người dùng yêu cầu bắt đầu lại (hoặc lượt cũ từ phiên trình duyệt khác): hủy lượt cũ rồi tạo mới
+                    var abandoned = await AbandonAsync(userId, open.Id, cancellationToken);
+                    if (abandoned.Error != QuizAttemptError.None && abandoned.Error != QuizAttemptError.NotInProgress)
+                    {
+                        return QuizAttemptResult<QuizAttemptSessionDto>.Fail(abandoned.Error, abandoned.Detail);
+                    }
+                }
+                else
+                {
+                    // Lượt cũ đã hết giờ: chốt từ bản nháp rồi xét như đã nộp
+                    await SubmitAsync(userId, open.Id, answers: null, cancellationToken);
+                }
             }
 
             var hasSubmitted = await _db.UserQuizAttempts.AnyAsync(
@@ -167,6 +182,39 @@ namespace SE347.Services
 
             return QuizAttemptResult<QuizAttemptDraftSavedDto>.Ok(new QuizAttemptDraftSavedDto(
                 attempt.Id, parsed.Count, attempt.ExpiresAt, RemainingSeconds(attempt.ExpiresAt)));
+        }
+
+        // ── POST /api/quiz-attempts/{attemptId}/abandon ────────────
+
+        public async Task<QuizAttemptResult<QuizAttemptAbandonedDto>> AbandonAsync(Guid userId, long attemptId,
+            CancellationToken cancellationToken = default)
+        {
+            await using var transaction = await LockAttemptAsync(attemptId, cancellationToken);
+            var (attempt, error) = await FindOwnAttemptLockedAsync(userId, attemptId, cancellationToken);
+            if (error != QuizAttemptError.None)
+            {
+                return QuizAttemptResult<QuizAttemptAbandonedDto>.Fail(error);
+            }
+
+            if (attempt!.Status == UserQuizAttempt.StatusAbandoned)
+            {
+                if (transaction is not null) await transaction.CommitAsync(cancellationToken);
+                return QuizAttemptResult<QuizAttemptAbandonedDto>.Ok(new QuizAttemptAbandonedDto(attempt.Id, attempt.Status));
+            }
+
+            if (attempt.Status != UserQuizAttempt.StatusInProgress)
+            {
+                return QuizAttemptResult<QuizAttemptAbandonedDto>.Fail(QuizAttemptError.NotInProgress);
+            }
+
+            attempt.Status = UserQuizAttempt.StatusAbandoned;
+            await _db.SaveChangesAsync(cancellationToken);
+            if (transaction is not null)
+            {
+                await transaction.CommitAsync(cancellationToken);
+            }
+
+            return QuizAttemptResult<QuizAttemptAbandonedDto>.Ok(new QuizAttemptAbandonedDto(attempt.Id, attempt.Status));
         }
 
         // ── POST /api/quiz-attempts/{attemptId}/submit ─────────────

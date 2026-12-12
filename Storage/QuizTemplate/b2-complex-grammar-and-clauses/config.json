@@ -1,0 +1,18 @@
+{
+    "$schema": "../../LessonTemplate/schemas/QuizConfig.schema.json",
+    "id": "b2-complex-grammar-and-clauses",
+    "title": "B2 Complex Grammar & Clauses",
+    "description": "30-question B2 grammar test in 20 minutes covering mixed conditionals, participle clauses, passive reporting, cleft sentences, and past modals of deduction.",
+    "category": "grammar",
+    "topic": "Complex Grammar",
+    "level": "B2",
+    "questions": "./questions.json",
+    "time-limit-seconds": 1200,
+    "pass-score": 65,
+    "xp-reward": 120,
+    "shuffle-questions": false,
+    "shuffle-answers": true,
+    "show-results-immediately": true,
+    "allow-retake": true,
+    "show-explanations": true
+}

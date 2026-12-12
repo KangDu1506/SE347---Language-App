@@ -1,0 +1,18 @@
+{
+    "$schema": "../../LessonTemplate/schemas/QuizConfig.schema.json",
+    "id": "c1-inversion-ellipsis-and-hedging",
+    "title": "C1 Inversion, Ellipsis & Advanced Syntax",
+    "description": "30-question C1 grammar exam in 20 minutes testing negative inversion, formal concession, ellipsis, fronting, nominalization, and academic hedging.",
+    "category": "grammar",
+    "topic": "Advanced Syntax",
+    "level": "C1",
+    "questions": "./questions.json",
+    "time-limit-seconds": 1200,
+    "pass-score": 70,
+    "xp-reward": 150,
+    "shuffle-questions": false,
+    "shuffle-answers": true,
+    "show-results-immediately": true,
+    "allow-retake": true,
+    "show-explanations": true
+}

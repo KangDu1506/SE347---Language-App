@@ -1,0 +1,438 @@
+[
+    {
+        "id": "1",
+        "type": "single-choice",
+        "question": "Rather than clarifying the fee structure, the footnote seemed deliberately crafted to ___ the true annual cost.",
+        "options": [
+            "obfuscate",
+            "elucidate",
+            "corroborate",
+            "vindicate"
+        ],
+        "answer": [
+            "obfuscate"
+        ],
+        "explanation": "'Obfuscate' means to intentionally make something obscure, unclear, or hard to understand—directly contrasting with 'elucidate' (clarify).",
+        "translation": "Thay vì làm rõ cơ cấu phí, phần chú thích có vẻ được viết cố ý để che mờ chi phí thực tế hằng năm."
+    },
+    {
+        "id": "2",
+        "type": "single-choice",
+        "question": "Despite months of arbitration, both delegations remained ___ on intellectual-property jurisdiction.",
+        "options": [
+            "intransigent",
+            "magnanimous",
+            "sanguine",
+            "amenable"
+        ],
+        "answer": [
+            "intransigent"
+        ],
+        "explanation": "'Intransigent' describes an uncompromising refusal to shift one's stance or agree.",
+        "translation": "Bất chấp nhiều tháng trọng tài phân xử, cả hai phái đoàn vẫn giữ lập trường cứng rắn không nhượng bộ về quyền tài phán sở hữu trí tuệ."
+    },
+    {
+        "id": "3",
+        "type": "single-choice",
+        "question": "Viral design trends are notoriously ___; what dominates storefronts in spring is often forgotten by autumn.",
+        "options": [
+            "ephemeral",
+            "perennial",
+            "immutable",
+            "entrenched"
+        ],
+        "answer": [
+            "ephemeral"
+        ],
+        "explanation": "'Ephemeral' means lasting for only a very short time, contrasting with 'perennial' and 'immutable'.",
+        "translation": "Các xu hướng thiết kế lan truyền nổi tiếng là chóng tàn; thứ phủ kín cửa hàng vào mùa xuân thường bị quên lãng vào mùa thu."
+    },
+    {
+        "id": "4",
+        "type": "single-choice",
+        "question": "The minister's ___ response left journalists unsure whether she endorsed or opposed the amendment.",
+        "options": [
+            "equivocal",
+            "unequivocal",
+            "categorical",
+            "trenchant"
+        ],
+        "answer": [
+            "equivocal"
+        ],
+        "explanation": "'Equivocal' means deliberately open to more than one interpretation; ambiguous or non-committal.",
+        "translation": "Câu trả lời nước đôi của bộ trưởng khiến các nhà báo không rõ bà ủng hộ hay phản đối bản sửa đổi."
+    },
+    {
+        "id": "5",
+        "type": "single-choice",
+        "question": "Critics praised the historical novel for its remarkable ___, noting that even minor naval slang felt authentic.",
+        "options": [
+            "verisimilitude",
+            "platitude",
+            "vicissitude",
+            "solitude"
+        ],
+        "answer": [
+            "verisimilitude"
+        ],
+        "explanation": "'Verisimilitude' is the appearance of being true or lifelike in fiction or art.",
+        "translation": "Giới phê bình ca ngợi cuốn tiểu thuyết lịch sử vì tính chân thực đáng kinh ngạc, đến cả tiếng lóng hải quân nhỏ nhặt cũng mang cảm giác xác thực."
+    },
+    {
+        "id": "6",
+        "type": "single-choice",
+        "question": "Low-level misinformation can have a ___ effect on public trust, eroding institutions gradually rather than overnight.",
+        "options": [
+            "pernicious",
+            "salubrious",
+            "propitious",
+            "auspicious"
+        ],
+        "answer": [
+            "pernicious"
+        ],
+        "explanation": "'Pernicious' describes something harmful in a subtle, gradual, or insidious way.",
+        "translation": "Thông tin sai lệch ở mức độ nhẹ có thể gây tác hại ngấm ngầm lên niềm tin công chúng, bào mòn các thể chế dần dần thay vì trong một đêm."
+    },
+    {
+        "id": "7",
+        "type": "single-choice",
+        "question": "Known for his ___ style, the judge dismissed the forty-page motion in two crisp sentences.",
+        "options": [
+            "laconic",
+            "garrulous",
+            "loquacious",
+            "prolix"
+        ],
+        "answer": [
+            "laconic"
+        ],
+        "explanation": "'Laconic' means using very few words; terse and concise. All three distractors mean excessively wordy or talkative.",
+        "translation": "Nổi tiếng với phong cách kiệm lời súc tích, vị thẩm phán bác bỏ kiến nghị dài bốn mươi trang chỉ bằng hai câu sắc gọn."
+    },
+    {
+        "id": "8",
+        "type": "single-choice",
+        "question": "In victory, the challenger was remarkably ___, crediting her opponent's decades of civic service.",
+        "options": [
+            "magnanimous",
+            "vindictive",
+            "petulant",
+            "acrimonious"
+        ],
+        "answer": [
+            "magnanimous"
+        ],
+        "explanation": "'Magnanimous' means generous and gracious, especially toward a defeated rival.",
+        "translation": "Khi chiến thắng, ứng viên thách thức tỏ ra vô cùng hào hiệp, ghi nhận hàng thập kỷ cống hiến công vụ của đối thủ."
+    },
+    {
+        "id": "9",
+        "type": "single-choice",
+        "question": "Many analysts dismissed the plan to desalinate inland basins by solar mirrors as noble yet ___.",
+        "options": [
+            "quixotic",
+            "pragmatic",
+            "expedient",
+            "hardheaded"
+        ],
+        "answer": [
+            "quixotic"
+        ],
+        "explanation": "'Quixotic' describes something exceedingly idealistic yet unrealistic and impractical.",
+        "translation": "Nhiều chuyên gia phân tích xem kế hoạch khử mặn lưu vực nội địa bằng gương mặt trời là cao đẹp nhưng viển vông."
+    },
+    {
+        "id": "10",
+        "type": "single-choice",
+        "question": "Placing a wristwatch on a Roman senator's wrist was a glaring ___ in an otherwise meticulous film.",
+        "options": [
+            "anachronism",
+            "euphemism",
+            "aphorism",
+            "neologism"
+        ],
+        "answer": [
+            "anachronism"
+        ],
+        "explanation": "An 'anachronism' is something placed in the wrong historical period.",
+        "translation": "Chi tiết chiếc đồng hồ đeo tay trên cổ tay một nguyên lão La Mã là lỗi sai niên đại lộ liễu trong bộ phim vốn rất tỉ mỉ."
+    },
+    {
+        "id": "11",
+        "type": "single-choice",
+        "question": "Despite tight margins, the founders remained surprisingly ___ about securing Series B funding.",
+        "options": [
+            "sanguine",
+            "despondent",
+            "morose",
+            "apocalyptic"
+        ],
+        "answer": [
+            "sanguine"
+        ],
+        "explanation": "'Sanguine' means optimistically cheerful and confident, especially amid difficult circumstances.",
+        "translation": "Dù biên lợi nhuận hẹp, các nhà sáng lập vẫn tỏ ra lạc quan đáng ngạc nhiên về việc gọi vốn vòng Series B."
+    },
+    {
+        "id": "12",
+        "type": "single-choice",
+        "question": "The curator was ___ about archival humidity, calibrating every hygrometer herself each morning.",
+        "options": [
+            "fastidious",
+            "negligent",
+            "slipshod",
+            "cavalier"
+        ],
+        "answer": [
+            "fastidious"
+        ],
+        "explanation": "'Fastidious' means extremely attentive to accuracy, cleanliness, and fine detail.",
+        "translation": "Người phụ trách bảo tàng vô cùng kỹ tính về độ ẩm kho lưu trữ, tự tay hiệu chuẩn mọi ẩm kế mỗi sáng."
+    },
+    {
+        "id": "13",
+        "type": "single-choice",
+        "question": "Because the CEO's priorities were so ___, product teams struggled to plan more than two weeks ahead.",
+        "options": [
+            "capricious",
+            "steadfast",
+            "methodical",
+            "unwavering"
+        ],
+        "answer": [
+            "capricious"
+        ],
+        "explanation": "'Capricious' means given to sudden, unaccountable changes of mood or direction.",
+        "translation": "Vì các ưu tiên của tổng giám đốc quá thất thường, các nhóm sản phẩm chật vật để lên kế hoạch quá hai tuần."
+    },
+    {
+        "id": "14",
+        "type": "single-choice",
+        "question": "Smartphones have become so ___ that designing services solely for desktop browsers is now obsolete.",
+        "options": [
+            "ubiquitous",
+            "clandestine",
+            "sporadic",
+            "esoteric"
+        ],
+        "answer": [
+            "ubiquitous"
+        ],
+        "explanation": "'Ubiquitous' means present, appearing, or found everywhere.",
+        "translation": "Điện thoại thông minh đã phổ biến khắp nơi đến mức việc thiết kế dịch vụ chỉ cho trình duyệt máy tính bàn nay đã lỗi thời."
+    },
+    {
+        "id": "15",
+        "type": "single-choice",
+        "question": "The committee struggled to enforce new safety codes on a handful of ___ regional contractors.",
+        "options": [
+            "recalcitrant",
+            "compliant",
+            "docile",
+            "tractable"
+        ],
+        "answer": [
+            "recalcitrant"
+        ],
+        "explanation": "'Recalcitrant' describes an obstinately uncooperative attitude toward authority or discipline.",
+        "translation": "Ủy ban gặp khó khăn khi áp đặt quy chuẩn an toàn mới lên một số nhà thầu khu vực ngoan cố bất hợp tác."
+    },
+    {
+        "id": "16",
+        "type": "single-choice",
+        "question": "Her essay offered a ___ critique of algorithmic bias, exposing flaws that prior reviews had glossed over.",
+        "options": [
+            "trenchant",
+            "vapid",
+            "insipid",
+            "trite"
+        ],
+        "answer": [
+            "trenchant"
+        ],
+        "explanation": "'Trenchant' means vigorous, incisive, and sharply effective in expression or analysis.",
+        "translation": "Bài tiểu luận của cô đưa ra lời phê bình sắc sảo về thiên kiến thuật toán, phơi bày những lỗ hổng mà các đánh giá trước bỏ qua."
+    },
+    {
+        "id": "17",
+        "type": "multiple-choice",
+        "question": "Select ALL adjectives that describe speech or writing that is excessively wordy or inflated.",
+        "options": [
+            "prolix",
+            "grandiloquent",
+            "pithy",
+            "verbose"
+        ],
+        "answer": [
+            "prolix",
+            "grandiloquent",
+            "verbose"
+        ],
+        "explanation": "'Prolix', 'grandiloquent', and 'verbose' all denote overly wordy or pompous language; 'pithy' means brief and forcefully expressive.",
+        "translation": "Chọn TẤT CẢ các tính từ mô tả lời nói hoặc văn viết dài dòng, khoa trương quá mức."
+    },
+    {
+        "id": "18",
+        "type": "multiple-choice",
+        "question": "Which pairs of words are TRUE antonyms in formal English?",
+        "options": [
+            "ameliorate ↔ exacerbate",
+            "ephemeral ↔ enduring",
+            "spurious ↔ counterfeit",
+            "taciturn ↔ loquacious"
+        ],
+        "answer": [
+            "ameliorate ↔ exacerbate",
+            "ephemeral ↔ enduring",
+            "taciturn ↔ loquacious"
+        ],
+        "explanation": "'Spurious' and 'counterfeit' are near-synonyms (both mean false/fake). The other three pairs are genuine C2 antonyms.",
+        "translation": "Những cặp từ nào là cặp từ TRÁI NGHĨA thực sự trong tiếng Anh trang trọng?"
+    },
+    {
+        "id": "19",
+        "type": "multiple-choice",
+        "question": "Choose ALL sentences that use a C2 noun or verb with accurate register and collocation.",
+        "options": [
+            "The inquiry sought to assuage public anxiety over grid reliability.",
+            "His remarks were widely seen as a tacit endorsement of the treaty.",
+            "The new software completely rescinded the battery charger on the table.",
+            "The keynote speaker distilled forty years of diplomacy into five maxims."
+        ],
+        "answer": [
+            "The inquiry sought to assuage public anxiety over grid reliability.",
+            "His remarks were widely seen as a tacit endorsement of the treaty.",
+            "The keynote speaker distilled forty years of diplomacy into five maxims."
+        ],
+        "explanation": "'Rescind' applies to laws, orders, or contracts—not physical objects like a charger. 'Assuage anxiety', 'tacit endorsement', and 'distill ... into maxims' are exact collocations.",
+        "translation": "Chọn TẤT CẢ các câu dùng danh từ hoặc động từ cấp độ C2 đúng ngữ cảnh và kết hợp từ."
+    },
+    {
+        "id": "20",
+        "type": "multiple-choice",
+        "question": "Select ALL rhetorical devices correctly matched with their definition.",
+        "options": [
+            "Litotes — understatement using a negative ('not unremarkable')",
+            "Euphemism — substituting a mild expression for a harsh one",
+            "Hyperbole — deliberate exaggeration for emphasis",
+            "Oxymoron — repeating the same consonant sound at the start of adjacent words"
+        ],
+        "answer": [
+            "Litotes — understatement using a negative ('not unremarkable')",
+            "Euphemism — substituting a mild expression for a harsh one",
+            "Hyperbole — deliberate exaggeration for emphasis"
+        ],
+        "explanation": "Repeating initial consonant sounds is 'alliteration'; an 'oxymoron' pairs contradictory terms ('deafening silence').",
+        "translation": "Chọn TẤT CẢ các biện pháp tu từ được ghép đúng với định nghĩa của nó."
+    },
+    {
+        "id": "21",
+        "type": "multiple-choice",
+        "question": "Which adjectives indicate that a claim, link, or theory is weak, dubious, or poorly supported?",
+        "options": [
+            "tenuous",
+            "specious",
+            "spurious",
+            "cogent"
+        ],
+        "answer": [
+            "tenuous",
+            "specious",
+            "spurious"
+        ],
+        "explanation": "'Tenuous' (flimsy), 'specious' (plausible-sounding yet false), and 'spurious' (bogus) criticize weak claims; 'cogent' means clear, logical, and convincing.",
+        "translation": "Những tính từ nào cho thấy một nhận định, liên kết hoặc lý thuyết yếu ớt, đáng ngờ hay thiếu cơ sở?"
+    },
+    {
+        "id": "22",
+        "type": "true-false",
+        "question": "In formal English, 'enervate' means to energize or invigorate someone.",
+        "answer": [
+            "false"
+        ],
+        "explanation": "Despite looking like 'energize', 'enervate' actually means to drain someone of physical or mental vitality.",
+        "translation": "Trong tiếng Anh trang trọng, 'enervate' có nghĩa là tiếp thêm năng lượng hoặc làm ai đó phấn chấn."
+    },
+    {
+        "id": "23",
+        "type": "true-false",
+        "question": "Calling a compromise a 'Pyrrhic victory' implies it was won at such devastating cost that it amounts to defeat.",
+        "answer": [
+            "true"
+        ],
+        "explanation": "Named after King Pyrrhus of Epirus, a Pyrrhic victory inflicts losses so severe that the victor is effectively ruined.",
+        "translation": "Gọi một thỏa hiệp là 'Pyrrhic victory' ngụ ý chiến thắng đó phải trả giá nặng nề đến mức chẳng khác nào thất bại."
+    },
+    {
+        "id": "24",
+        "type": "true-false",
+        "question": "The adjective 'bemused' is an exact synonym for 'amused' (finding something funny).",
+        "answer": [
+            "false"
+        ],
+        "explanation": "'Bemused' means puzzled, bewildered, or lost in thought—not entertained or laughing.",
+        "translation": "Tính từ 'bemused' hoàn toàn đồng nghĩa với 'amused' (cảm thấy buồn cười, thích thú)."
+    },
+    {
+        "id": "25",
+        "type": "true-false",
+        "question": "To 'beg the question' in formal logic means assuming the truth of the very conclusion one is trying to prove (circular reasoning).",
+        "answer": [
+            "true"
+        ],
+        "explanation": "In strict rhetoric and logic, 'begging the question' (petitio principii) refers to circular reasoning, though informally it is often used to mean 'raise the question'.",
+        "translation": "Trong logic hình thức, 'beg the question' có nghĩa là ngầm giả định sẵn kết luận đang cần chứng minh (lập luận vòng tròn)."
+    },
+    {
+        "id": "26",
+        "type": "fill-in-the-blank",
+        "question": "The investigative report laid <blank> decades of unrecorded dumping along the estuary.",
+        "answer": [
+            "bare"
+        ],
+        "explanation": "'Lay bare' is a high-register idiom meaning to expose or reveal something previously concealed.",
+        "translation": "Bản báo cáo điều tra đã phơi bày hàng thập kỷ xả thải không ghi nhận dọc cửa sông."
+    },
+    {
+        "id": "27",
+        "type": "fill-in-the-blank",
+        "question": "Her resignation cast a long <blank> over the coalition's prospects ahead of autumn elections.",
+        "answer": [
+            "shadow"
+        ],
+        "explanation": "'Cast a shadow over' is a formal figurative expression meaning to spoil or bring gloom/doubt upon something.",
+        "translation": "Việc bà từ chức đã phủ bóng đen kéo dài lên triển vọng của liên minh trước cuộc bầu cử mùa thu."
+    },
+    {
+        "id": "28",
+        "type": "fill-in-the-blank",
+        "question": "The rival hypotheses are not mutually <blank>; both mechanisms may operate simultaneously.",
+        "answer": [
+            "exclusive"
+        ],
+        "explanation": "'Mutually exclusive' describes two conditions or theories that cannot both be true at the same time.",
+        "translation": "Hai giả thuyết đối lập này không loại trừ lẫn nhau; cả hai cơ chế có thể cùng vận hành đồng thời."
+    },
+    {
+        "id": "29",
+        "type": "fill-in-the-blank",
+        "question": "With the flagship patent expiring in June, the board found itself between a rock and a hard <blank>.",
+        "answer": [
+            "place"
+        ],
+        "explanation": "'Between a rock and a hard place' is a fixed idiom describing a dilemma with two equally difficult alternatives.",
+        "translation": "Khi bằng sáng chế chủ lực hết hạn vào tháng Sáu, hội đồng quản trị rơi vào thế tiến thoái lưỡng nan."
+    },
+    {
+        "id": "30",
+        "type": "fill-in-the-blank",
+        "question": "The newly discovered letters throw fresh <blank> on the composer's abrupt departure from Vienna.",
+        "answer": [
+            "light"
+        ],
+        "explanation": "'Throw/shed light on' is a formal collocation meaning to clarify or help explain a previously obscure event.",
+        "translation": "Những bức thư mới được phát hiện đã làm sáng tỏ thêm lý do nhà soạn nhạc đột ngột rời khỏi Vienna."
+    }
+]

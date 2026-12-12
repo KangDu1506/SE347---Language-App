@@ -12,6 +12,7 @@
 @section Scripts {
     <partial name="_SupabaseClient" />
     <script src="~/js/Shared/api.js" asp-append-version="true" defer></script>
+    <script src="~/js/Shared/trialtest-session.js" asp-append-version="true" defer></script>
     <script src="~/js/auth-guard.js" asp-append-version="true" defer></script>
     <script src="~/js/trialtest-detail.js" asp-append-version="true" defer></script>
 }
@@ -23,18 +24,19 @@
         <span aria-current="page">Thông tin bài thi</span>
     </nav>
 
-    <div class="trial-state" data-detail-loading role="status">Đang tải thông tin bài thi...</div>
-    <section class="trial-state trial-state--error" data-detail-error hidden>
+    <div class="sticker trial-state" data-detail-loading role="status">Đang tải thông tin bài thi...</div>
+    <section class="sticker trial-state trial-state--error" data-detail-error role="alert" hidden>
+        <svg class="foxy trial-state__fox" aria-hidden="true"><use href="/images/mascot/foxy.svg#foxy-sad" /></svg>
         <strong data-detail-error-title>Chưa tải được thông tin bài thi.</strong>
-        <span data-detail-error-message>Vui lòng thử lại.</span>
+        <span class="trial-state__detail" data-detail-error-message>Vui lòng thử lại.</span>
         <div class="trial-detail-error-actions">
-            <button type="button" data-detail-retry>Thử lại</button>
-            <a href="/PracticeTest">Về danh sách đề</a>
+            <button class="btn btn--ink" type="button" data-detail-retry>Thử lại</button>
+            <a class="btn btn--secondary" href="/PracticeTest">Về danh sách đề</a>
         </div>
     </section>
 
     <div class="trial-detail-content" data-detail-content hidden>
-        <header class="trial-detail-hero">
+        <header class="sticker trial-detail-hero">
             <div class="trial-detail-heading">
                 <div class="trial-card__top" data-detail-tags></div>
                 <h1 data-detail-title></h1>
@@ -45,7 +47,7 @@
             <div class="trial-detail-actions" data-detail-actions></div>
         </header>
 
-        <section class="trial-detail-facts" aria-label="Thông tin đề thi">
+        <section class="sticker trial-detail-facts" aria-label="Thông tin đề thi">
             <div><span>Số câu</span><strong data-detail-question-count></strong></div>
             <div><span>Thời gian</span><strong data-detail-time-limit></strong></div>
             <div><span>Điểm đạt</span><strong data-detail-pass-score></strong></div>
@@ -53,10 +55,10 @@
         </section>
 
         <div class="trial-detail-columns">
-            <section class="trial-detail-section trial-detail-policy">
+            <section class="sticker trial-detail-section trial-detail-policy">
                 <div class="trial-detail-section__heading">
                     <div>
-                        <p class="trial-eyebrow">QUY CHẾ</p>
+                        <p class="tag trial-eyebrow">QUY CHẾ</p>
                         <h2>Cách đề thi hoạt động</h2>
                     </div>
                 </div>
@@ -64,10 +66,10 @@
                 <div class="trial-resume-notice" data-in-progress-notice hidden></div>
             </section>
 
-            <section class="trial-detail-section trial-detail-ranking">
+            <section class="sticker trial-detail-section trial-detail-ranking">
                 <div class="trial-detail-section__heading">
                     <div>
-                        <p class="trial-eyebrow">THÀNH TÍCH</p>
+                        <p class="tag trial-eyebrow">THÀNH TÍCH</p>
                         <h2>Bảng xếp hạng</h2>
                     </div>
                     <a class="trial-inline-link" data-ranking-link href="#">Xem bảng xếp hạng →</a>
@@ -77,10 +79,10 @@
             </section>
         </div>
 
-        <section class="trial-detail-section trial-detail-history">
+        <section class="sticker trial-detail-section trial-detail-history">
             <div class="trial-detail-section__heading">
                 <div>
-                    <p class="trial-eyebrow">CÁ NHÂN</p>
+                    <p class="tag trial-eyebrow">CÁ NHÂN</p>
                     <h2>Lịch sử làm bài</h2>
                 </div>
                 <span data-attempt-count></span>

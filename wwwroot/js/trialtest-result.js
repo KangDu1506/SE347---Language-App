@@ -178,10 +178,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
             if (data.status === 'abandoned') {
+                window.TrialTestSession?.clear(quiz, data.attemptId ?? attemptId);
                 setMessage('Lượt làm bài đã bị hủy', 'Lượt này không được chấm điểm.',
                     [link('btn btn--ink', 'Về trang đề thi', quizPath(quiz)), link('btn', 'Về danh sách', '/PracticeTest')]);
                 return;
             }
+            window.TrialTestSession?.clear(quiz, data.attemptId ?? attemptId);
             render(data);
         } catch (error) {
             renderError(error);

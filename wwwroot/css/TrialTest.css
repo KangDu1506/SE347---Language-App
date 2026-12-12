@@ -1,6 +1,6 @@
 /* Trang Thi thử (Pages/TrialTest/*) - phong cách sticker (Neo-brutalism). Token: assets/_colorpalettes/themes.css */
 
-*, *::before, *::after { box-sizing: border-box; }
+.trial-page, .trial-page *, .trial-page *::before, .trial-page *::after { box-sizing: border-box; }
 
 html body .trial-page {
     width: min(1140px, calc(100% - 40px));
@@ -40,20 +40,9 @@ html body .trial-page {
 }
 
 .trial-eyebrow {
-    display: inline-flex;
-    align-items: center;
-    margin: 0;
-    padding: 4px 12px;
-    border: var(--border-sticker-thin);
-    border-radius: var(--radius-pill);
     color: var(--paper-text);
     background: var(--surface-purple);
     box-shadow: 2px 2px 0 var(--ink);
-    font-size: var(--fs-xs);
-    font-weight: var(--fw-heavy);
-    letter-spacing: .07em;
-    line-height: 1.3;
-    text-transform: uppercase;
 }
 
 .trial-header h1 {
@@ -82,35 +71,10 @@ html body .trial-page {
     text-wrap: pretty;
 }
 
-/* Nút Tạo bài kiểm tra - không gạch chân ở mọi trạng thái */
-.trial-create,
-.trial-create:link,
-.trial-create:visited,
-.trial-create:hover,
-.trial-create:focus {
-    text-decoration: none;
-}
-
+/* Nút Tạo bài kiểm tra (kế thừa .btn.btn--primary.btn--lg từ Components.css) */
 .trial-create {
-    display: inline-flex;
     flex: 0 0 auto;
-    align-items: center;
-    justify-content: center;
     gap: 10px;
-    min-height: 50px;
-    padding: 0 22px;
-    border: var(--border-sticker);
-    border-radius: 14px;
-    color: var(--paper-text);
-    background: var(--surface-mint);
-    box-shadow: var(--shadow-sticker);
-    font-family: var(--font-display);
-    font-size: var(--fs-md);
-    font-weight: var(--fw-heavy);
-    line-height: 1;
-    white-space: nowrap;
-    cursor: pointer;
-    transition: transform .12s ease, box-shadow .12s ease;
 }
 
 .trial-create__icon {
@@ -122,21 +86,6 @@ html body .trial-page {
     stroke-width: 2.8;
     stroke-linecap: round;
     stroke-linejoin: round;
-}
-
-.trial-create:hover {
-    transform: translate(-2px, -2px);
-    box-shadow: var(--shadow-sticker-lg);
-}
-
-.trial-create:active {
-    transform: translate(3px, 3px);
-    box-shadow: 2px 2px 0 var(--ink);
-}
-
-.trial-create:focus-visible {
-    outline: 3px solid var(--color-secondary);
-    outline-offset: 3px;
 }
 
 /* ---------- Thanh trượt chuyển chế độ Chính thức / Cộng đồng ---------- */
@@ -354,7 +303,6 @@ html body .trial-page {
 }
 
 .trial-field {
-    display: grid;
     min-width: 0;
     gap: 6px;
 }
@@ -362,7 +310,6 @@ html body .trial-page {
 .trial-field__label {
     color: var(--text-secondary);
     font-size: var(--fs-xs);
-    font-weight: var(--fw-heavy);
     letter-spacing: .04em;
     text-transform: uppercase;
 }
@@ -371,20 +318,9 @@ html body .trial-page {
     display: flex;
     align-items: center;
     gap: 10px;
-    min-height: 46px;
-    padding: 0 14px;
-    border: 2px solid var(--ink);
-    border-radius: 12px;
-    background: var(--bg-main);
-    transition: box-shadow .15s ease, border-color .15s ease;
-}
-
-.trial-search__box:hover {
-    box-shadow: var(--shadow-sticker-sm);
 }
 
 .trial-search__box:focus-within {
-    border-color: var(--color-secondary);
     box-shadow: 4px 4px 0 var(--color-secondary);
 }
 
@@ -417,14 +353,9 @@ html body .trial-page {
 }
 
 .trial-filters select {
-    width: 100%;
-    min-height: 42px;
-    padding: 0 34px 0 12px;
-    border: 2px solid var(--border-strong);
-    border-radius: 12px;
-    color: var(--text-primary);
-    background: var(--bg-main);
-    font: var(--fw-bold) var(--fs-sm)/1.2 var(--font-sans);
+    padding-right: 34px;
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-bold);
     cursor: pointer;
     appearance: none;
     -webkit-appearance: none;
@@ -433,84 +364,12 @@ html body .trial-page {
     background-position: calc(100% - 16px) 50%, calc(100% - 11px) 50%;
     background-size: 5px 5px, 5px 5px;
     background-repeat: no-repeat;
-    transition: border-color .15s ease, box-shadow .15s ease;
-}
-
-.trial-filters select:hover {
-    border-color: var(--ink);
-    box-shadow: 2px 2px 0 var(--ink);
-}
-
-.trial-filters select:focus {
-    outline: none;
-    border-color: var(--color-secondary);
-    box-shadow: 3px 3px 0 var(--color-secondary);
 }
 
 .trial-filter-actions {
     display: flex;
     align-items: center;
     gap: 10px;
-}
-
-.trial-filter-btn,
-.trial-state__btn,
-.trial-state button,
-.trial-pagination button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    min-height: 46px;
-    padding: 0 18px;
-    border: 2.5px solid var(--ink);
-    border-radius: 12px;
-    color: var(--text-primary);
-    background: var(--bg-card);
-    box-shadow: var(--shadow-sticker-sm);
-    font: var(--fw-heavy) var(--fs-sm)/1 var(--font-sans);
-    white-space: nowrap;
-    cursor: pointer;
-    transition: transform .12s ease, box-shadow .12s ease, background-color .15s ease;
-}
-
-.trial-filter-btn--primary,
-.trial-state .trial-state__btn {
-    color: var(--paper-text);
-    background: var(--surface-orange);
-}
-
-.trial-filter-btn--secondary {
-    background: var(--bg-main);
-}
-
-.trial-filter-btn--secondary:hover,
-.trial-pagination button:not(:disabled):hover {
-    color: var(--paper-text);
-    background: var(--surface-sand);
-}
-
-.trial-filter-btn:hover,
-.trial-state__btn:hover,
-.trial-state button:hover,
-.trial-pagination button:not(:disabled):hover {
-    transform: translate(-2px, -2px);
-    box-shadow: 5px 5px 0 var(--ink);
-}
-
-.trial-filter-btn:active,
-.trial-state__btn:active,
-.trial-state button:active,
-.trial-pagination button:not(:disabled):active {
-    transform: translate(2px, 2px);
-    box-shadow: 0 0 0 var(--ink);
-}
-
-.trial-filter-btn:focus-visible,
-.trial-state__btn:focus-visible,
-.trial-pagination button:focus-visible {
-    outline: 3px solid var(--color-secondary);
-    outline-offset: 2px;
 }
 
 /* ---------- Kết quả & danh sách đề ---------- */
@@ -860,117 +719,46 @@ html body .trial-page {
     background: var(--status-success-soft);
 }
 
-.trial-card__link,
-.trial-card__link:link,
-.trial-card__link:visited,
-.trial-card__link:hover,
-.trial-card__link:focus {
-    text-decoration: none;
-}
-
 .trial-card__link {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 40px;
-    padding: 0 15px;
-    border: 2px solid var(--ink);
-    border-radius: 11px;
-    color: var(--paper-text);
-    background: var(--surface-orange);
-    box-shadow: var(--shadow-sticker-sm);
-    font-size: var(--fs-sm);
-    font-weight: var(--fw-heavy);
-    white-space: nowrap;
-    transition: transform .12s ease, box-shadow .12s ease;
+    flex-shrink: 0;
 }
 
-.trial-card__link:hover {
-    transform: translate(-1.5px, -1.5px);
-    box-shadow: 4px 4px 0 var(--ink);
-}
-
-.trial-card__link:active {
-    transform: translate(2px, 2px);
-    box-shadow: 0 0 0 var(--ink);
-}
-
-.trial-card__link:focus-visible {
-    outline: 3px solid var(--color-secondary);
-    outline-offset: 2px;
-}
-
-/* ---------- Trạng thái lỗi & rỗng (dạng thẻ sticker nổi bật) ---------- */
+/* ---------- Trạng thái lỗi & rỗng (đồng bộ với .lesson-message / .result-message) ---------- */
 .trial-state {
     display: grid;
     justify-items: center;
-    gap: 10px;
-    width: min(520px, 100%);
-    margin: 8px auto 0;
+    gap: 12px;
+    width: min(560px, 100%);
+    margin: 12px auto 0;
     padding: 32px 26px;
-    color: var(--text-secondary);
-    background: var(--bg-card);
+    color: var(--paper-text);
+    background: var(--surface-sand);
     text-align: center;
 }
 
-.trial-state__icon {
-    display: grid;
-    place-items: center;
-    width: 56px;
-    height: 56px;
-    margin-bottom: 4px;
-    border: 2.5px solid var(--ink);
-    border-radius: 16px;
-    box-shadow: var(--shadow-sticker-sm);
-}
-
-.trial-state__icon svg {
-    width: 28px;
-    height: 28px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2.2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-}
-
-.trial-state__icon--error {
-    color: var(--status-error);
-    background: var(--status-error-soft);
-}
-
-.trial-state__icon--empty {
-    color: var(--paper-text);
-    background: var(--surface-sand);
+.trial-state__fox {
+    width: 108px;
+    height: 108px;
 }
 
 .trial-state strong {
-    color: var(--text-primary);
+    color: var(--paper-text);
     font-family: var(--font-display);
-    font-size: 22px;
+    font-size: 24px;
     font-weight: var(--fw-heavy);
-    line-height: 1.2;
+    line-height: 1.15;
 }
 
 .trial-state__detail {
-    max-width: 38ch;
-    color: var(--text-secondary);
+    max-width: 40ch;
+    color: var(--paper-text-2);
     font-size: var(--fs-sm);
     font-weight: var(--fw-semibold);
     line-height: 1.5;
 }
 
-.trial-state--error .trial-state__detail {
-    padding: 4px 12px;
-    border-radius: var(--radius-pill);
-    color: var(--status-error);
-    background: var(--status-error-soft);
-}
-
 .trial-state__btn {
-    margin-top: 8px;
-    min-height: 44px;
-    padding: 0 20px;
+    margin-top: 4px;
 }
 
 .trial-state__btn svg {
@@ -992,51 +780,48 @@ html body .trial-page {
     padding-top: 12px;
 }
 
-.trial-pagination__label,
-.trial-pagination span {
+.trial-pagination__label {
     padding: 6px 14px;
-    border: var(--border-sticker-thin);
-    border-radius: var(--radius-pill);
-    color: var(--text-primary);
-    background: var(--bg-card);
-    font-size: var(--fs-sm);
-    font-weight: var(--fw-heavy);
+    text-transform: none;
+    letter-spacing: 0;
 }
 
-.trial-pagination button {
-    min-height: 42px;
-}
-
-.trial-pagination button:disabled {
-    border-style: dashed;
-    opacity: .5;
-    box-shadow: none;
-    transform: none;
-    cursor: not-allowed;
-}
-
-/* ---------- Trang chi tiết đề thi (Pages/TrialTest/Detail.cshtml) ---------- */
+/* ---------- Đường dẫn dùng chung (đồng bộ .lesson-crumbs / .flashcard-crumbs / .result-crumbs) ---------- */
 .trial-breadcrumb {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 9px;
-    margin-bottom: 24px;
+    gap: 8px;
+    margin-bottom: 22px;
     color: var(--text-secondary);
-    font-size: .87rem;
-    font-weight: var(--fw-semibold);
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-bold);
 }
 
-.trial-breadcrumb a,
+.trial-breadcrumb a {
+    color: inherit;
+    text-decoration: underline 2px transparent;
+    text-underline-offset: 4px;
+}
+
+.trial-breadcrumb a:hover {
+    color: var(--text-primary);
+    text-decoration-color: currentColor;
+}
+
+.trial-breadcrumb [aria-current] {
+    color: var(--text-primary);
+}
+
 .trial-inline-link {
     color: var(--color-primary);
     font-weight: var(--fw-heavy);
-    text-decoration: none;
+    text-decoration: underline 2px transparent;
+    text-underline-offset: 3px;
 }
 
-.trial-breadcrumb a:hover,
 .trial-inline-link:hover {
-    text-decoration: underline;
+    text-decoration-color: currentColor;
 }
 
 .trial-detail-content { display: grid; gap: 22px; }
@@ -1047,11 +832,8 @@ html body .trial-page {
     justify-content: space-between;
     gap: 32px;
     padding: 28px;
-    border: var(--border-sticker);
-    border-radius: var(--radius-sticker);
     color: var(--paper-text);
     background: var(--surface-sand);
-    box-shadow: var(--shadow-sticker);
 }
 
 .trial-detail-heading { min-width: 0; }
@@ -1059,55 +841,20 @@ html body .trial-page {
 .trial-detail-topic { margin: 0; color: var(--color-secondary-dark); font-weight: 800; }
 .trial-detail-description { max-width: 760px; margin: 15px 0 0; color: var(--paper-text-2); line-height: 1.6; white-space: pre-line; }
 .trial-detail-author { margin: 18px 0 0; color: var(--paper-text); font-size: .9rem; font-weight: 750; }
-.trial-detail-actions { display: flex; min-width: 195px; flex-direction: column; align-items: stretch; gap: 10px; }
+.trial-detail-actions { display: flex; flex-shrink: 0; min-width: 220px; flex-direction: column; align-items: stretch; gap: 10px; }
+.trial-detail-actions__resume { display: flex; align-items: stretch; gap: 10px; }
+.trial-detail-actions__resume > .trial-primary-action,
+.trial-detail-actions__resume > .trial-restart-action { width: auto; min-height: 56px; }
 
 .trial-primary-action,
 .trial-edit-link,
-.trial-detail-error-actions a {
-    text-decoration: none;
-}
-
-.trial-primary-action,
-.trial-edit-link {
-    display: inline-flex;
-    min-height: 46px;
-    align-items: center;
-    justify-content: center;
-    padding: 9px 16px;
-    border: 2.5px solid var(--ink);
-    border-radius: 12px;
-    color: var(--paper-text);
-    background: var(--surface-orange);
-    box-shadow: var(--shadow-sticker-sm);
-    font-weight: var(--fw-heavy);
-    text-align: center;
-    transition: transform .12s ease, box-shadow .12s ease;
-}
-
-.trial-primary-action:hover,
-.trial-edit-link:hover {
-    transform: translate(-1.5px, -1.5px);
-    box-shadow: 4px 4px 0 var(--ink);
-}
-
-.trial-edit-link {
-    color: var(--text-primary);
-    background: var(--bg-card);
-}
-
-.trial-primary-action.is-disabled {
-    color: var(--text-secondary);
-    background: var(--bg-soft);
-    box-shadow: none;
-    cursor: not-allowed;
+.trial-restart-action {
+    width: 100%;
 }
 
 .trial-detail-facts {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    border: var(--border-sticker);
-    border-radius: var(--radius-sticker);
-    background: var(--bg-card);
     box-shadow: var(--shadow-sticker-sm);
     overflow: hidden;
 }
@@ -1121,10 +868,6 @@ html body .trial-page {
 .trial-detail-section {
     min-width: 0;
     padding: 22px;
-    border: var(--border-sticker);
-    border-radius: var(--radius-sticker);
-    background: var(--bg-card);
-    box-shadow: var(--shadow-sticker);
 }
 
 .trial-detail-section__heading { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 17px; }
@@ -1158,31 +901,33 @@ html body .trial-page {
 .trial-history-links a { color: var(--color-primary); font-weight: 800; text-decoration: none; }
 .trial-history-links a:hover { text-decoration: underline; }
 .trial-history-empty { margin: 0; padding: 14px 0 22px; color: var(--text-secondary); }
-.trial-detail-error-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 8px; }
-.trial-detail-error-actions a { display: inline-flex; min-height: 44px; align-items: center; padding: 0 16px; border: 2.5px solid var(--ink); border-radius: 12px; color: var(--text-primary); background: var(--bg-card); box-shadow: var(--shadow-sticker-sm); font-weight: 800; }
+.trial-detail-error-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 8px; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
 
-/* ---------- Dark mode: mảng màu sticker là "giấy sáng" (chữ tối --paper-text) ---------- */
+/* ---------- Dark mode: mảng màu sticker là "giấy sáng" (chữ và viền bên trong tối --paper-*) ---------- */
 [data-theme="dark"] :is(
     .trial-eyebrow,
-    .trial-create,
     .trial-mode-switch__tab[aria-selected="true"],
     .trial-control-btn[aria-pressed="true"],
     .trial-view-btn[aria-pressed="true"],
-    .trial-filter-btn--primary,
-    .trial-filter-btn--secondary:hover,
-    .trial-pagination button:not(:disabled):hover,
     .trial-results__count,
     .trial-group__title,
     .trial-tag:not(.trial-tag--category),
     .trial-grid[data-active-sort="genre"] .trial-tag--category,
-    .trial-card__link,
-    .trial-state__icon--empty,
-    .trial-state__btn,
+    .trial-state,
     .trial-detail-hero,
-    .trial-primary-action:not(.is-disabled),
     .trial-review-head,
-    .trial-review-notice
+    .trial-review-notice,
+    .trial-take-message,
+    .trial-take-timer,
+    .trial-take-banner,
+    .trial-take-q__no,
+    .trial-take-option:hover,
+    .trial-take-option:has(input:checked),
+    .trial-take-palette__btn.is-answered,
+    .trial-take-palette__btn.is-current,
+    .trial-take-flag-btn.is-flagged,
+    .trial-take-dialog__note
 ) {
     --text-primary: var(--paper-text);
     --text-secondary: var(--paper-text-2);
@@ -1192,16 +937,36 @@ html body .trial-page {
     color: var(--paper-text);
 }
 
-[data-theme="dark"] .trial-detail-hero .trial-edit-link {
-    color: var(--paper-text);
-    background: var(--paper-card);
-    border-color: var(--paper-text);
-    box-shadow: 3px 3px 0 var(--paper-text);
+[data-theme="dark"] :is(
+    .trial-state,
+    .trial-detail-hero,
+    .trial-review-head,
+    .trial-review-notice,
+    .trial-take-message,
+    .trial-take-timer,
+    .trial-take-banner,
+    .trial-take-option:hover,
+    .trial-take-option:has(input:checked),
+    .trial-take-dialog__note
+) > * {
+    --ink: var(--paper-text);
+    --border-sticker: var(--line) solid var(--paper-text);
+    --border-sticker-thin: var(--line-thin) solid var(--paper-text);
+    --shadow-sticker-sm: 3px 3px 0 var(--paper-text);
+    --shadow-sticker: 6px 6px 0 var(--paper-text);
+    --shadow-sticker-lg: 8px 8px 0 var(--paper-text);
 }
 
-[data-theme="dark"] .trial-detail-hero .trial-primary-action:not(.is-disabled) {
+[data-theme="dark"] :is(.trial-detail-hero, .trial-state, .trial-take-message) .btn--ink {
     border-color: var(--paper-text);
-    box-shadow: 3px 3px 0 var(--paper-text);
+    color: var(--paper-card);
+    background: var(--paper-text);
+    box-shadow: 3px 3px 0 var(--paper-text-2);
+}
+
+[data-theme="dark"] :is(.trial-detail-hero, .trial-state, .trial-take-message) .btn--ink:hover {
+    color: var(--text-on-blue);
+    background: var(--surface-blue);
 }
 
 /* ---------- Responsive ---------- */
@@ -1245,6 +1010,9 @@ html body .trial-page {
     .trial-detail-hero { gap: 20px; padding: 19px; }
     .trial-detail-heading h1 { font-size: 30px; }
     .trial-detail-actions { flex-direction: column; }
+    .trial-detail-actions__resume { flex-direction: column; }
+    .trial-detail-actions__resume > .trial-primary-action,
+    .trial-detail-actions__resume > .trial-restart-action { width: 100%; }
     .trial-detail-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .trial-detail-facts > div:nth-child(3) { border-left: 0; border-top: 2px dashed var(--border-strong); }
     .trial-detail-facts > div:nth-child(4) { border-top: 2px dashed var(--border-strong); }
@@ -1364,32 +1132,62 @@ html body .trial-page.trial-result-page, html body .trial-page.trial-review-page
 /* ---------- Trang làm bài thi thử (Pages/TrialTest/Take.cshtml) ---------- */
 .trial-take-loading {
     display: grid;
-    gap: 14px;
-    justify-items: center;
+    gap: 18px;
 }
 
 .trial-take-skeleton {
-    width: min(620px, 100%);
-    height: 110px;
+    width: 100%;
+    height: 150px;
     border: 3px dashed var(--border-strong);
     border-radius: var(--radius-sticker);
     background: linear-gradient(100deg, var(--bg-soft) 30%, var(--bg-card) 50%, var(--bg-soft) 70%) 0 0 / 300% 100%;
     animation: trial-take-shimmer 1.2s linear infinite;
 }
 
-.trial-take-skeleton--short {
-    width: min(360px, 80%);
-    height: 24px;
+.trial-take-skeleton--card {
+    height: 320px;
 }
 
 @keyframes trial-take-shimmer {
     to { background-position: -150% 0; }
 }
 
-.trial-take-error__foxy {
-    width: 96px;
-    height: 96px;
-    margin-bottom: 4px;
+.trial-take-message {
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+    max-width: 620px;
+    margin: 24px auto;
+    padding: 32px;
+    background: var(--surface-sand);
+    color: var(--paper-text);
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.trial-take-message__fox {
+    width: 110px;
+    height: 110px;
+}
+
+.trial-take-message h1 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(26px, 4vw, 34px);
+    line-height: 1.1;
+}
+
+.trial-take-message p {
+    margin: 0 0 8px;
+    color: var(--paper-text-2);
+    font-weight: var(--fw-semibold);
+}
+
+.trial-take-message__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
 }
 
 .trial-take-workspace {
@@ -1403,10 +1201,6 @@ html body .trial-page.trial-result-page, html body .trial-page.trial-review-page
     align-items: center;
     gap: 16px 24px;
     padding: 20px 24px;
-    border: var(--border-sticker);
-    border-radius: var(--radius-sticker);
-    background: var(--bg-card);
-    box-shadow: var(--shadow-sticker);
 }
 
 .trial-take-hud__info {
@@ -1507,11 +1301,6 @@ html body .trial-page.trial-result-page, html body .trial-page.trial-review-page
     background: var(--status-error);
 }
 
-.trial-take-submit-btn {
-    min-height: 46px;
-    padding: 0 20px;
-}
-
 .trial-take-progress {
     grid-column: 1 / -1;
     display: grid;
@@ -1543,7 +1332,7 @@ html body .trial-page.trial-result-page, html body .trial-page.trial-review-page
 .trial-take-banner {
     margin: 0;
     padding: 13px 18px;
-    border: var(--border-sticker-thin);
+    border-width: var(--line-thin);
     border-radius: 14px;
     background: var(--surface-purple);
     color: var(--paper-text);
@@ -1583,10 +1372,6 @@ html body .trial-page.trial-result-page, html body .trial-page.trial-review-page
     display: grid;
     gap: 18px;
     padding: 26px 28px;
-    border: var(--border-sticker);
-    border-radius: var(--radius-sticker);
-    background: var(--bg-card);
-    box-shadow: var(--shadow-sticker);
 }
 
 .trial-take-q__head {
@@ -1598,16 +1383,8 @@ html body .trial-page.trial-result-page, html body .trial-page.trial-review-page
 }
 
 .trial-take-q__no {
-    display: inline-flex;
-    align-items: center;
-    padding: 4px 12px;
-    border: var(--border-sticker-thin);
-    border-radius: var(--radius-pill);
     background: var(--surface-sand);
     color: var(--paper-text);
-    font-family: var(--font-display);
-    font-size: var(--fs-sm);
-    font-weight: var(--fw-heavy);
 }
 
 .trial-take-q__type {
@@ -1634,7 +1411,7 @@ html body .trial-page.trial-result-page, html body .trial-page.trial-review-page
     max-height: 320px;
     object-fit: contain;
     border: var(--border-sticker-thin);
-    border-radius: 14px;
+    border-radius: 12px;
     background: var(--bg-soft);
 }
 
@@ -1679,18 +1456,19 @@ html body .trial-page.trial-result-page, html body .trial-page.trial-review-page
     grid-template-columns: auto minmax(0, 1fr);
     align-items: center;
     gap: 14px;
-    min-height: 56px;
-    padding: 12px 16px;
+    min-height: 54px;
+    padding: 11px 15px;
     border: var(--border-sticker-thin);
-    border-radius: 14px;
-    background: var(--bg-surface);
+    border-radius: 12px;
+    background: var(--bg-card);
     color: var(--text-primary);
     cursor: pointer;
     transition: transform .12s ease, box-shadow .12s ease, background-color var(--transition-fast), border-color var(--transition-fast);
 }
 
 .trial-take-option:hover {
-    background: var(--bg-soft);
+    background: var(--surface-sand);
+    color: var(--paper-text);
     box-shadow: var(--shadow-sticker-sm);
     transform: translate(-1px, -1px);
 }
@@ -1722,11 +1500,16 @@ html body .trial-page.trial-result-page, html body .trial-page.trial-review-page
     height: 32px;
     border: var(--border-sticker-thin);
     border-radius: 10px;
-    background: var(--bg-card);
+    background: var(--bg-soft);
     color: var(--text-primary);
     font-family: var(--font-display);
     font-size: var(--fs-sm);
     font-weight: var(--fw-heavy);
+}
+
+.trial-take-option:hover .trial-take-option__key {
+    background: var(--paper-card);
+    color: var(--paper-text);
 }
 
 .trial-take-option:has(input:checked) .trial-take-option__key {
@@ -1754,15 +1537,7 @@ html body .trial-page.trial-result-page, html body .trial-page.trial-review-page
 .trial-take-blank {
     display: inline-block;
     width: min(210px, 100%);
-    min-height: 42px;
     margin: 2px 6px;
-    padding: 6px 12px;
-    border: var(--border-sticker-thin);
-    border-radius: 10px;
-    background: var(--bg-surface);
-    color: var(--text-primary);
-    font-family: var(--font-sans);
-    font-size: var(--fs-md);
     font-weight: var(--fw-bold);
     vertical-align: baseline;
 }
@@ -1771,13 +1546,6 @@ html body .trial-page.trial-result-page, html body .trial-page.trial-review-page
     display: block;
     width: min(360px, 100%);
     margin: 0;
-}
-
-.trial-take-blank:focus {
-    outline: none;
-    border-color: var(--ink);
-    background: var(--bg-card);
-    box-shadow: 3px 3px 0 var(--color-secondary);
 }
 
 .trial-take-nav {
@@ -1794,21 +1562,12 @@ html body .trial-page.trial-result-page, html body .trial-page.trial-review-page
     border-color: var(--ink);
 }
 
-.trial-take-nav-submit {
-    min-height: 44px;
-    padding: 0 20px;
-}
-
 .trial-take-sidebar {
     position: sticky;
     top: 104px;
     display: grid;
     gap: 16px;
     padding: 20px;
-    border: var(--border-sticker);
-    border-radius: var(--radius-sticker);
-    background: var(--bg-card);
-    box-shadow: var(--shadow-sticker);
 }
 
 .trial-take-sidebar__head {
@@ -1826,14 +1585,8 @@ html body .trial-page.trial-result-page, html body .trial-page.trial-review-page
 }
 
 .trial-take-sidebar__count {
-    padding: 2px 10px;
-    border: var(--border-sticker-thin);
-    border-radius: var(--radius-pill);
-    background: var(--bg-soft);
-    color: var(--text-primary);
-    font-size: var(--fs-xs);
-    font-weight: var(--fw-heavy);
     font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
 }
 
 .trial-take-palette {
@@ -1920,20 +1673,14 @@ html body .trial-page.trial-result-page, html body .trial-page.trial-review-page
 .trial-take-swatch.is-answered { background: var(--surface-mint); }
 .trial-take-swatch.is-flagged { background: var(--surface-sand); border-radius: 50%; }
 
-.trial-take-sidebar__submit {
-    width: 100%;
-    min-height: 46px;
-}
-
-/* Confirmation dialog */
+/* Confirmation dialog (đồng bộ dialog của Ranking.cshtml) */
 .trial-take-dialog {
     padding: 0;
-    border: var(--border-sticker);
-    border-radius: 20px;
-    background: var(--bg-main);
+    border: 0;
+    background: transparent;
     color: var(--text-primary);
-    box-shadow: var(--shadow-sticker-lg);
     width: min(440px, calc(100vw - 32px));
+    overflow: visible;
 }
 
 .trial-take-dialog::backdrop {
@@ -1946,6 +1693,8 @@ html body .trial-page.trial-result-page, html body .trial-page.trial-review-page
     display: grid;
     gap: 14px;
     padding: 24px;
+    background: var(--bg-main);
+    box-shadow: var(--shadow-sticker-lg);
 }
 
 .trial-take-dialog__card h2 {
@@ -1988,21 +1737,10 @@ html body .trial-page.trial-result-page, html body .trial-page.trial-review-page
     margin-top: 4px;
 }
 
-/* Dark mode paper contrast overrides for Take page */
-[data-theme="dark"] .trial-take-timer,
-[data-theme="dark"] .trial-take-banner,
-[data-theme="dark"] .trial-take-q__no,
-[data-theme="dark"] .trial-take-option:has(input:checked),
-[data-theme="dark"] .trial-take-palette__btn.is-answered,
-[data-theme="dark"] .trial-take-palette__btn.is-current,
-[data-theme="dark"] .trial-take-flag-btn.is-flagged,
-[data-theme="dark"] .trial-take-dialog__note {
-    color: var(--paper-text);
-}
-
-[data-theme="dark"] .trial-take-palette__btn.is-current,
-[data-theme="dark"] .trial-take-option:has(input:checked) {
-    border-color: var(--paper-text);
+.trial-take-dialog__actions--stack {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
 }
 
 @media (max-width: 900px) {

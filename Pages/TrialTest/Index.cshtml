@@ -11,6 +11,7 @@
 @section Scripts {
     <partial name="_SupabaseClient" />
     <script src="~/js/Shared/api.js" asp-append-version="true" defer></script>
+    <script src="~/js/Shared/trialtest-session.js" asp-append-version="true" defer></script>
     <script src="~/js/auth-guard.js" asp-append-version="true" defer></script>
     <script src="~/js/trialtest.js" asp-append-version="true" defer></script>
 }
@@ -19,14 +20,14 @@
     <div class="trial-wrap">
         <header class="trial-header">
             <div class="trial-header__copy">
-                <span class="trial-eyebrow" data-i18n="trial.eyebrow">Thư viện đề thi</span>
+                <span class="tag trial-eyebrow" data-i18n="trial.eyebrow">Thư viện đề thi</span>
                 <h1>
                     <span data-i18n="trial.title_a">Thi</span>
                     <span class="trial-head__accent" data-i18n="trial.title_b">thử</span>
                 </h1>
                 <p class="trial-subtitle" data-i18n="trial.subtitle">Chọn một chủ đề, đặt mục tiêu và bắt đầu luyện tập.</p>
             </div>
-            <a class="trial-create" href="/CreateQuiz">
+            <a class="btn btn--primary btn--lg trial-create" href="/CreateQuiz">
                 <svg class="trial-create__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                     <path d="M12 5v14M5 12h14" />
                 </svg>
@@ -153,9 +154,9 @@
 
         <form class="sticker trial-filters" data-filter-form role="search" hidden>
             <div class="trial-filters__top">
-                <label class="trial-field trial-search">
-                    <span class="trial-field__label" data-i18n="trial.search_label">Tìm đề thi</span>
-                    <span class="trial-search__box">
+                <label class="field trial-field trial-search">
+                    <span class="field__label trial-field__label" data-i18n="trial.search_label">Tìm đề thi</span>
+                    <span class="input trial-search__box">
                         <svg class="trial-search__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                             <circle cx="11" cy="11" r="7" />
                             <path d="m20 20-3.5-3.5" />
@@ -169,8 +170,8 @@
                     </span>
                 </label>
                 <div class="trial-filter-actions">
-                    <button class="trial-filter-btn trial-filter-btn--primary" type="submit" data-i18n="trial.search_btn">Tìm kiếm</button>
-                    <button class="trial-filter-btn trial-filter-btn--secondary"
+                    <button class="btn btn--primary" type="submit" data-i18n="trial.search_btn">Tìm kiếm</button>
+                    <button class="btn btn--secondary"
                             type="reset"
                             data-reset-filters
                             data-i18n="trial.reset_btn"
@@ -181,9 +182,9 @@
                 </div>
             </div>
             <div class="trial-filters__grid">
-                <label class="trial-field">
-                    <span class="trial-field__label" data-i18n="trial.category_label">Chủ đề</span>
-                    <select name="category">
+                <label class="field trial-field">
+                    <span class="field__label trial-field__label" data-i18n="trial.category_label">Chủ đề</span>
+                    <select class="input" name="category">
                         <option value="" data-i18n="trial.category_all">Tất cả chủ đề</option>
                         <option value="vocabulary" data-i18n="trial.category_vocabulary">Từ vựng</option>
                         <option value="grammar" data-i18n="trial.category_grammar">Ngữ pháp</option>
@@ -191,9 +192,9 @@
                         <option value="speaking" data-i18n="trial.category_speaking">Nói</option>
                     </select>
                 </label>
-                <label class="trial-field">
-                    <span class="trial-field__label" data-i18n="trial.level_label">Trình độ</span>
-                    <select name="level">
+                <label class="field trial-field">
+                    <span class="field__label trial-field__label" data-i18n="trial.level_label">Trình độ</span>
+                    <select class="input" name="level">
                         <option value="" data-i18n="trial.level_all">Mọi trình độ</option>
                         <option value="A1">A1</option>
                         <option value="A2">A2</option>
@@ -203,17 +204,17 @@
                         <option value="C2">C2</option>
                     </select>
                 </label>
-                <label class="trial-field">
-                    <span class="trial-field__label" data-i18n="trial.scope_label">Nguồn đề</span>
-                    <select name="scope">
+                <label class="field trial-field">
+                    <span class="field__label trial-field__label" data-i18n="trial.scope_label">Nguồn đề</span>
+                    <select class="input" name="scope">
                         <option value="users" data-i18n="trial.scope_all">Tất cả nguồn</option>
                         <option value="public" data-i18n="trial.scope_public">Cộng đồng</option>
                         <option value="mine" data-i18n="trial.scope_mine">Của tôi</option>
                     </select>
                 </label>
-                <label class="trial-field">
-                    <span class="trial-field__label" data-i18n="trial.status_label">Trạng thái</span>
-                    <select name="status">
+                <label class="field trial-field">
+                    <span class="field__label trial-field__label" data-i18n="trial.status_label">Trạng thái</span>
+                    <select class="input" name="status">
                         <option value="" data-i18n="trial.status_all">Mọi trạng thái</option>
                         <option value="none" data-i18n="trial.status_none">Chưa làm</option>
                         <option value="in_progress" data-i18n="trial.status_in_progress">Đang làm dở</option>
@@ -232,7 +233,7 @@
                  aria-label="Danh sách đề thi">
             <div class="trial-results__heading">
                 <h2 data-results-heading data-i18n="trial.official_heading">Đề thi chính thức</h2>
-                <p class="trial-results__count" data-result-count aria-live="polite"></p>
+                <p class="tag trial-results__count" data-result-count aria-live="polite"></p>
             </div>
 
             <div class="trial-loading" data-loading role="status">
@@ -245,16 +246,11 @@
                 </div>
             </div>
 
-            <div class="sticker trial-state trial-state--error" data-error hidden>
-                <div class="trial-state__icon trial-state__icon--error" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" focusable="false">
-                        <path d="M12 9v4m0 4h.01" />
-                        <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" />
-                    </svg>
-                </div>
+            <div class="sticker trial-state trial-state--error" data-error role="alert" hidden>
+                <svg class="foxy trial-state__fox" aria-hidden="true"><use href="/images/mascot/foxy.svg#foxy-sad" /></svg>
                 <strong data-i18n="trial.error_title">Chưa tải được danh sách.</strong>
                 <span class="trial-state__detail" data-error-message data-i18n="trial.error_fallback">Vui lòng thử lại.</span>
-                <button class="trial-state__btn" type="button" data-retry>
+                <button class="btn btn--ink trial-state__btn" type="button" data-retry>
                     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                         <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8" />
                         <path d="M21 3v5h-5" />
@@ -264,12 +260,7 @@
             </div>
 
             <div class="sticker trial-state trial-state--empty" data-empty hidden>
-                <div class="trial-state__icon trial-state__icon--empty" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" focusable="false">
-                        <circle cx="11" cy="11" r="7" />
-                        <path d="m20 20-3.5-3.5M8 11h6" />
-                    </svg>
-                </div>
+                <svg class="foxy trial-state__fox" aria-hidden="true"><use href="/images/mascot/foxy.svg#foxy" /></svg>
                 <strong data-i18n="trial.empty_title">Không tìm thấy đề phù hợp.</strong>
                 <span class="trial-state__detail" data-i18n="trial.empty_desc">Thử thay đổi từ khóa hoặc bộ lọc để xem thêm đề thi.</span>
             </div>
@@ -277,9 +268,9 @@
             <div class="trial-grid" data-quiz-list aria-live="polite"></div>
 
             <nav class="trial-pagination" data-pagination data-i18n-aria-label="trial.pagination_aria" aria-label="Phân trang danh sách đề" hidden>
-                <button type="button" data-page-prev data-i18n="trial.prev_page" data-i18n-aria-label="trial.prev_page_aria" aria-label="Trang trước">← Trước</button>
-                <span class="trial-pagination__label" data-page-label></span>
-                <button type="button" data-page-next data-i18n="trial.next_page" data-i18n-aria-label="trial.next_page_aria" aria-label="Trang sau">Sau →</button>
+                <button class="btn btn--sm btn--secondary" type="button" data-page-prev data-i18n="trial.prev_page" data-i18n-aria-label="trial.prev_page_aria" aria-label="Trang trước">← Trước</button>
+                <span class="tag trial-pagination__label" data-page-label></span>
+                <button class="btn btn--sm btn--secondary" type="button" data-page-next data-i18n="trial.next_page" data-i18n-aria-label="trial.next_page_aria" aria-label="Trang sau">Sau →</button>
             </nav>
         </section>
     </div>

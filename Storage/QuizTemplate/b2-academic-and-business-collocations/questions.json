@@ -1,0 +1,437 @@
+[
+    {
+        "id": "1",
+        "type": "single-choice",
+        "question": "The central bank introduced stricter lending rules to ___ the risk of an asset bubble.",
+        "options": [
+            "mitigate",
+            "exacerbate",
+            "fabricate",
+            "instigate"
+        ],
+        "answer": [
+            "mitigate"
+        ],
+        "explanation": "'Mitigate' collocates strongly with 'risk' and means to make something less severe or harmful.",
+        "translation": "Ngân hàng trung ương ban hành quy định cho vay chặt hơn để giảm thiểu rủi ro bong bóng tài sản."
+    },
+    {
+        "id": "2",
+        "type": "single-choice",
+        "question": "Prolonged drought will only ___ the food shortage already facing the northern provinces.",
+        "options": [
+            "exacerbate",
+            "alleviate",
+            "corroborate",
+            "substantiate"
+        ],
+        "answer": [
+            "exacerbate"
+        ],
+        "explanation": "'Exacerbate' means to make an existing problem or negative situation worse.",
+        "translation": "Hạn hán kéo dài sẽ chỉ làm trầm trọng thêm tình trạng thiếu lương thực mà các tỉnh phía bắc đang đối mặt."
+    },
+    {
+        "id": "3",
+        "type": "single-choice",
+        "question": "Independent lab measurements ___ the team's earlier hypothesis about battery degradation.",
+        "options": [
+            "corroborated",
+            "deteriorated",
+            "extrapolated",
+            "relegated"
+        ],
+        "answer": [
+            "corroborated"
+        ],
+        "explanation": "'Corroborate' means to confirm or give independent support to a claim, finding, or hypothesis.",
+        "translation": "Các phép đo từ phòng thí nghiệm độc lập đã củng cố giả thuyết trước đó của nhóm về sự suy giảm pin."
+    },
+    {
+        "id": "4",
+        "type": "single-choice",
+        "question": "Before launching in Europe, the firm must ensure full ___ with regional data-protection laws.",
+        "options": [
+            "compliance",
+            "complacency",
+            "complicity",
+            "complement"
+        ],
+        "answer": [
+            "compliance"
+        ],
+        "explanation": "'Compliance with' means adhering to rules or regulations. 'Complacency' means smug satisfaction; 'complicity' means involvement in wrongdoing.",
+        "translation": "Trước khi ra mắt ở châu Âu, công ty phải đảm bảo tuân thủ đầy đủ các luật bảo vệ dữ liệu khu vực."
+    },
+    {
+        "id": "5",
+        "type": "single-choice",
+        "question": "The merger was called off after both sides failed to ___ their differences over governance.",
+        "options": [
+            "reconcile",
+            "compel",
+            "retain",
+            "deduce"
+        ],
+        "answer": [
+            "reconcile"
+        ],
+        "explanation": "'Reconcile differences' is a standard collocation meaning to resolve disagreements so both sides can coexist or agree.",
+        "translation": "Thương vụ sáp nhập bị hủy sau khi hai bên không thể dung hòa bất đồng về quản trị."
+    },
+    {
+        "id": "6",
+        "type": "single-choice",
+        "question": "Regulators plan to ___ every line of the merger filing before issuing a final ruling.",
+        "options": [
+            "scrutinize",
+            "improvise",
+            "subsidize",
+            "stabilize"
+        ],
+        "answer": [
+            "scrutinize"
+        ],
+        "explanation": "'Scrutinize' means to examine something closely and thoroughly.",
+        "translation": "Cơ quan quản lý dự định soi xét kỹ từng dòng trong hồ sơ sáp nhập trước khi đưa ra phán quyết cuối cùng."
+    },
+    {
+        "id": "7",
+        "type": "single-choice",
+        "question": "Having an existing contract does not ___ us from exploring secondary suppliers.",
+        "options": [
+            "preclude",
+            "include",
+            "conclude",
+            "seclude"
+        ],
+        "answer": [
+            "preclude"
+        ],
+        "explanation": "'Preclude someone from doing something' means to prevent or rule out a possibility.",
+        "translation": "Việc đang có hợp đồng hiện hành không ngăn chúng ta tìm hiểu các nhà cung cấp phụ."
+    },
+    {
+        "id": "8",
+        "type": "single-choice",
+        "question": "The study draws a clear ___ between correlation and direct causation.",
+        "options": [
+            "distinction",
+            "extinction",
+            "restriction",
+            "conviction"
+        ],
+        "answer": [
+            "distinction"
+        ],
+        "explanation": "'Draw a distinction between A and B' is a high-frequency academic collocation.",
+        "translation": "Nghiên cứu vạch ra sự phân biệt rõ ràng giữa tương quan và quan hệ nhân quả trực tiếp."
+    },
+    {
+        "id": "9",
+        "type": "single-choice",
+        "question": "Due to rising freight rates, the retailer had to ___ a 6% increase in operating overhead.",
+        "options": [
+            "absorb",
+            "dissolve",
+            "consume",
+            "immerse"
+        ],
+        "answer": [
+            "absorb"
+        ],
+        "explanation": "In business English, 'absorb a cost/increase' means paying for it internally rather than passing it on to customers.",
+        "translation": "Do cước vận tải tăng, nhà bán lẻ phải tự gánh mức tăng 6% chi phí vận hành."
+    },
+    {
+        "id": "10",
+        "type": "single-choice",
+        "question": "The committee reached a ___ decision after three hours of tense deliberation.",
+        "options": [
+            "unanimous",
+            "anonymous",
+            "ambiguous",
+            "analogous"
+        ],
+        "answer": [
+            "unanimous"
+        ],
+        "explanation": "A 'unanimous decision' is one agreed to by every member without dissent.",
+        "translation": "Ủy ban đã đạt được quyết định nhất trí hoàn toàn sau ba giờ thảo luận căng thẳng."
+    },
+    {
+        "id": "11",
+        "type": "single-choice",
+        "question": "We need to ___ out a realistic timeline before promising delivery dates to the client.",
+        "options": [
+            "iron",
+            "boil",
+            "melt",
+            "fold"
+        ],
+        "answer": [
+            "iron"
+        ],
+        "explanation": "'Iron out' means to resolve remaining details, difficulties, or kinks in a plan.",
+        "translation": "Chúng ta cần chốt gọn một tiến độ thực tế trước khi hứa ngày bàn giao với khách hàng."
+    },
+    {
+        "id": "12",
+        "type": "single-choice",
+        "question": "The author's claim lacks ___ evidence and relies almost entirely on personal anecdotes.",
+        "options": [
+            "empirical",
+            "imperial",
+            "ephemeral",
+            "ethical"
+        ],
+        "answer": [
+            "empirical"
+        ],
+        "explanation": "'Empirical evidence' is evidence grounded in systematic observation or experimentation rather than anecdote.",
+        "translation": "Nhận định của tác giả thiếu bằng chứng thực nghiệm và gần như chỉ dựa vào giai thoại cá nhân."
+    },
+    {
+        "id": "13",
+        "type": "single-choice",
+        "question": "A surge in remote work has ___ a fundamental rethinking of commercial office design.",
+        "options": [
+            "prompted",
+            "deprived",
+            "deterred",
+            "complied"
+        ],
+        "answer": [
+            "prompted"
+        ],
+        "explanation": "'Prompt' means to cause or trigger a response, debate, or action.",
+        "translation": "Làn sóng làm việc từ xa đã thúc đẩy việc tư duy lại toàn diện về thiết kế văn phòng thương mại."
+    },
+    {
+        "id": "14",
+        "type": "single-choice",
+        "question": "The CFO's cautious ___ for Q4 dampened investor enthusiasm despite strong Q3 profits.",
+        "options": [
+            "outlook",
+            "outbreak",
+            "outcome",
+            "outset"
+        ],
+        "answer": [
+            "outlook"
+        ],
+        "explanation": "In finance and business, 'outlook' refers to the forecast or prospects for the future.",
+        "translation": "Triển vọng thận trọng cho quý 4 của giám đốc tài chính đã làm dịu sự hứng khởi của nhà đầu tư dù lợi nhuận quý 3 khả quan."
+    },
+    {
+        "id": "15",
+        "type": "single-choice",
+        "question": "Several legacy systems are being ___ out over the next eighteen months.",
+        "options": [
+            "phased",
+            "faded",
+            "paced",
+            "placed"
+        ],
+        "answer": [
+            "phased"
+        ],
+        "explanation": "'Phase out' means to gradually withdraw or discontinue something in stages.",
+        "translation": "Một số hệ thống cũ đang được loại bỏ dần trong vòng mười tám tháng tới."
+    },
+    {
+        "id": "16",
+        "type": "single-choice",
+        "question": "The fellowship is open to applicants ___ of nationality or prior industry background.",
+        "options": [
+            "irrespective",
+            "disrespectful",
+            "respective",
+            "unresponsive"
+        ],
+        "answer": [
+            "irrespective"
+        ],
+        "explanation": "'Irrespective of' is a formal prepositional phrase meaning 'regardless of'.",
+        "translation": "Chương trình học bổng mở rộng cho mọi ứng viên không phân biệt quốc tịch hay nền tảng ngành nghề trước đó."
+    },
+    {
+        "id": "17",
+        "type": "multiple-choice",
+        "question": "Select ALL natural English verb-noun collocations used in academic writing.",
+        "options": [
+            "conduct an experiment",
+            "pose a threat",
+            "make a research",
+            "yield reliable results"
+        ],
+        "answer": [
+            "conduct an experiment",
+            "pose a threat",
+            "yield reliable results"
+        ],
+        "explanation": "'Research' is uncountable and collocates with 'conduct/carry out/do', never 'make a research'.",
+        "translation": "Chọn TẤT CẢ các cụm động từ – danh từ tự nhiên trong văn viết học thuật."
+    },
+    {
+        "id": "18",
+        "type": "multiple-choice",
+        "question": "Which adjectives accurately describe a project that is practical and financially workable?",
+        "options": [
+            "viable",
+            "feasible",
+            "lucrative",
+            "tenuous"
+        ],
+        "answer": [
+            "viable",
+            "feasible"
+        ],
+        "explanation": "'Viable' and 'feasible' mean practically workable. 'Lucrative' means profitable (not necessarily practical), and 'tenuous' means weak or shaky.",
+        "translation": "Những tính từ nào mô tả chính xác một dự án khả thi và có thể triển khai về mặt thực tế?"
+    },
+    {
+        "id": "19",
+        "type": "multiple-choice",
+        "question": "Choose ALL formal phrasal verbs that match the meaning 'postpone or cancel' vs. 'investigate' — specifically select ONLY those meaning 'investigate or examine'.",
+        "options": [
+            "look into",
+            "delve into",
+            "put off",
+            "follow up on"
+        ],
+        "answer": [
+            "look into",
+            "delve into",
+            "follow up on"
+        ],
+        "explanation": "'Look into', 'delve into', and 'follow up on' all involve investigating or examining; 'put off' means to postpone.",
+        "translation": "Chọn TẤT CẢ các cụm động từ mang nghĩa điều tra hoặc xem xét kỹ."
+    },
+    {
+        "id": "20",
+        "type": "multiple-choice",
+        "question": "Which words can naturally precede the noun 'consensus'?",
+        "options": [
+            "broad",
+            "growing",
+            "widespread",
+            "tall"
+        ],
+        "answer": [
+            "broad",
+            "growing",
+            "widespread"
+        ],
+        "explanation": "'Broad consensus', 'growing consensus', and 'widespread consensus' are standard collocations; 'tall consensus' is unnatural.",
+        "translation": "Những tính từ nào có thể đứng trước danh từ 'consensus' một cách tự nhiên?"
+    },
+    {
+        "id": "21",
+        "type": "multiple-choice",
+        "question": "Select ALL sentences that use commonly confused words ('affect/effect', 'principle/principal', 'complement/compliment') CORRECTLY.",
+        "options": [
+            "The new tariff took effect at midnight.",
+            "Her statistical skills complement his design expertise.",
+            "Our principle objective is reducing latency.",
+            "Budget cuts will directly affect staffing levels."
+        ],
+        "answer": [
+            "The new tariff took effect at midnight.",
+            "Her statistical skills complement his design expertise.",
+            "Budget cuts will directly affect staffing levels."
+        ],
+        "explanation": "'Principal' (not 'principle') means main or primary. The other three sentences use 'effect', 'complement', and 'affect' accurately.",
+        "translation": "Chọn TẤT CẢ các câu dùng ĐÚNG các cặp từ dễ gây nhầm lẫn."
+    },
+    {
+        "id": "22",
+        "type": "true-false",
+        "question": "In academic English, 'disinterested' means 'bored or lacking interest' rather than 'impartial'.",
+        "answer": [
+            "false"
+        ],
+        "explanation": "In formal usage, 'disinterested' means impartial and unbiased, while 'uninterested' means lacking interest.",
+        "translation": "Trong tiếng Anh học thuật, 'disinterested' có nghĩa là chán nản, không hứng thú thay vì công tâm."
+    },
+    {
+        "id": "23",
+        "type": "true-false",
+        "question": "The expression 'at the outset' means 'at the very beginning of a process or project'.",
+        "answer": [
+            "true"
+        ],
+        "explanation": "'From the outset' and 'at the outset' both refer to the start of an undertaking.",
+        "translation": "Cụm từ 'at the outset' có nghĩa là ngay từ giai đoạn bắt đầu của một quá trình hoặc dự án."
+    },
+    {
+        "id": "24",
+        "type": "true-false",
+        "question": "If an argument is 'compelling', it is weak and easily dismissed by critics.",
+        "answer": [
+            "false"
+        ],
+        "explanation": "'Compelling' means strongly persuasive and difficult to ignore.",
+        "translation": "Nếu một lập luận được gọi là 'compelling', nghĩa là nó yếu ớt và dễ bị phản bác."
+    },
+    {
+        "id": "25",
+        "type": "true-false",
+        "question": "To 'benchmark' performance means to measure it against a recognized standard or competitor.",
+        "answer": [
+            "true"
+        ],
+        "explanation": "Benchmarking compares metrics or processes against industry standards or top performers.",
+        "translation": "'Benchmark' hiệu suất nghĩa là đo lường nó dựa trên một chuẩn mực hoặc đối thủ được công nhận."
+    },
+    {
+        "id": "26",
+        "type": "fill-in-the-blank",
+        "question": "In <blank> of the recent supply disruptions, we are revising our annual revenue forecast.",
+        "answer": [
+            "light"
+        ],
+        "explanation": "'In light of' is a formal prepositional phrase meaning 'taking into consideration'.",
+        "translation": "Xét đến những gián đoạn nguồn cung gần đây, chúng tôi đang điều chỉnh dự báo doanh thu cả năm."
+    },
+    {
+        "id": "27",
+        "type": "fill-in-the-blank",
+        "question": "The pilot program fell <blank> of expectations, enrolling fewer than half of the target users.",
+        "answer": [
+            "short"
+        ],
+        "explanation": "'Fall short of expectations' is a fixed idiom meaning to fail to reach a required standard or goal.",
+        "translation": "Chương trình thí điểm không đạt kỳ vọng, chỉ thu hút chưa tới một nửa số người dùng mục tiêu."
+    },
+    {
+        "id": "28",
+        "type": "fill-in-the-blank",
+        "question": "We must take the long-term maintenance costs into <blank> before approving the purchase.",
+        "answer": [
+            "account"
+        ],
+        "explanation": "'Take something into account' (or 'consideration') means to factor it into a decision.",
+        "translation": "Chúng ta phải tính đến chi phí bảo trì dài hạn trước khi phê duyệt khoản mua sắm này."
+    },
+    {
+        "id": "29",
+        "type": "fill-in-the-blank",
+        "question": "The new policy applies across the <blank>, affecting both full-time staff and external contractors.",
+        "answer": [
+            "board"
+        ],
+        "explanation": "'Across the board' means applying equally to every category or member of an organization.",
+        "translation": "Chính sách mới áp dụng đồng loạt, tác động đến cả nhân viên toàn thời gian lẫn nhà thầu bên ngoài."
+    },
+    {
+        "id": "30",
+        "type": "fill-in-the-blank",
+        "question": "Strict auditing standards help safeguard the company <blank> reputational damage.",
+        "answer": [
+            "against"
+        ],
+        "explanation": "The verb 'safeguard' collocates with the preposition 'against' ('safeguard X against Y').",
+        "translation": "Các tiêu chuẩn kiểm toán nghiêm ngặt giúp bảo vệ công ty trước tổn hại uy tín."
+    }
+]

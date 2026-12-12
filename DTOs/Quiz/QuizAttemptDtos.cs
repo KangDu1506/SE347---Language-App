@@ -55,6 +55,9 @@ namespace SE347.DTOs.Quiz
     /// <summary>PUT /api/quiz-attempts/{attemptId}/answers.</summary>
     public record QuizAttemptDraftSavedDto(long AttemptId, int SavedCount, DateTimeOffset? ExpiresAt, int? RemainingSeconds);
 
+    /// <summary>POST /api/quiz-attempts/{attemptId}/abandon.</summary>
+    public record QuizAttemptAbandonedDto(long AttemptId, string Status);
+
     /// <summary>Hạng của user trên BXH riêng của đề (thành tích tốt nhất), cho trang Kết quả.</summary>
     public record QuizAttemptRankingDto(int? Rank, int TotalParticipants, bool IsPublic);
 

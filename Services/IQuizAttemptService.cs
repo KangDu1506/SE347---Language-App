@@ -45,12 +45,19 @@ namespace SE347.Services
         /// <summary>Số giây cho phép nộp trễ so với expires_at (độ trễ mạng / đồng hồ client).</summary>
         public const int SubmitGraceSeconds = 10;
 
-        /// <summary>Tạo lượt mới hoặc trả lượt in_progress đang mở (Resumed = true).</summary>
-        Task<QuizAttemptResult<QuizAttemptSessionDto>> StartAsync(Guid userId, string idOrSlug, CancellationToken cancellationToken = default);
+        /// <summary>Tạo lượt mới hoặc trả lượt in_progress đang mở (Resumed = true). Khi restart = true, hủy lượt in_progress chưa quá hạn trước khi tạo mới.</summary>
+        Task<QuizAttemptResult<QuizAttemptSessionDto>> StartAsync(Guid userId, string idOrSlug, CancellationToken cancellationToken = default) =>
+            StartAsync(userId, idOrSlug, restart: false, cancellationToken);
+
+        /// <summary>Tạo lượt mới hoặc tiếp tục lượt in_progress; đặt restart = true để bỏ lượt đang dở và bắt đầu lại.</summary>
+        Task<QuizAttemptResult<QuizAttemptSessionDto>> StartAsync(Guid userId, string idOrSlug, bool restart, CancellationToken cancellationToken = default);
 
         /// <summary>Lưu nháp (ghi đè theo questionId) khi lượt còn in_progress và chưa quá giờ.</summary>
         Task<QuizAttemptResult<QuizAttemptDraftSavedDto>> SaveDraftAsync(Guid userId, long attemptId, IReadOnlyList<QuizAnswerDto>? answers,
             CancellationToken cancellationToken = default);
+
+        /// <summary>Hủy lượt đang làm (status = abandoned) để chấm dứt lượt hiện tại mà không nộp chấm điểm.</summary>
+        Task<QuizAttemptResult<QuizAttemptAbandonedDto>> AbandonAsync(Guid userId, long attemptId, CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Nộp bài: đáp án gửi kèm (nếu có) ghi đè nháp; chấm, lưu chi tiết từng câu, cộng XP. Nộp lại lượt đã nộp trả kết quả cũ

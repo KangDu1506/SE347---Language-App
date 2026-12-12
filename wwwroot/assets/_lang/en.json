@@ -1206,5 +1206,16 @@
     "trial_take.multi_hint": "Select all correct answers.",
     "trial_take.blank_placeholder": "Type answer...",
     "trial_take.loading_passage": "Loading passage...",
-    "trial_take.network_error": "Couldn't reach the server. Check your connection and try again."
+    "trial_take.network_error": "Couldn't reach the server. Check your connection and try again.",
+    "trial_take.exit_btn": "Exit",
+    "trial_take.exit_title": "Leave this practice test?",
+    "trial_take.exit_summary": "You have answered {done}/{total} questions. How would you like to proceed?",
+    "trial_take.exit_session_note": "If you pause, your attempt and saved draft are only kept during this browser session.",
+    "trial_take.exit_timer_note": "The countdown timer continues running on the server while you are paused.",
+    "trial_take.exit_continue": "Continue test",
+    "trial_take.exit_pause": "Pause & save draft",
+    "trial_take.exit_terminate": "End & discard attempt",
+    "trial_take.exit_terminate_failed": "Couldn't discard this attempt right now. Please try again.",
+    "trial_take.detail_continue": "Continue test",
+    "trial_take.detail_restart": "Restart test"
 }

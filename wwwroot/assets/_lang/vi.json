@@ -1206,5 +1206,16 @@
     "trial_take.multi_hint": "Có thể chọn nhiều đáp án.",
     "trial_take.blank_placeholder": "Nhập đáp án...",
     "trial_take.loading_passage": "Đang tải đoạn đọc...",
-    "trial_take.network_error": "Không thể kết nối máy chủ. Kiểm tra mạng rồi thử lại."
+    "trial_take.network_error": "Không thể kết nối máy chủ. Kiểm tra mạng rồi thử lại.",
+    "trial_take.exit_btn": "Thoát",
+    "trial_take.exit_title": "Thoát khỏi bài thi?",
+    "trial_take.exit_summary": "Bạn đã trả lời {done}/{total} câu hỏi. Bạn muốn xử lý lượt thi này thế nào?",
+    "trial_take.exit_session_note": "Nếu tạm dừng, lượt làm bài và đáp án nháp chỉ được giữ trong phiên trình duyệt này.",
+    "trial_take.exit_timer_note": "Đồng hồ đếm ngược vẫn tiếp tục chạy theo giờ máy chủ trong lúc bạn tạm dừng.",
+    "trial_take.exit_continue": "Tiếp tục làm bài",
+    "trial_take.exit_pause": "Tạm dừng & lưu nháp",
+    "trial_take.exit_terminate": "Kết thúc & hủy lượt thi",
+    "trial_take.exit_terminate_failed": "Không thể hủy lượt thi lúc này. Vui lòng thử lại.",
+    "trial_take.detail_continue": "Tiếp tục làm bài",
+    "trial_take.detail_restart": "Bắt đầu lại"
 }

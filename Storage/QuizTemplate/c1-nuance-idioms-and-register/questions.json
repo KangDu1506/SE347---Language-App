@@ -1,0 +1,438 @@
+[
+    {
+        "id": "1",
+        "type": "single-choice",
+        "question": "In a tense board meeting, which phrasing most diplomatically disagrees with a senior director's forecast?",
+        "options": [
+            "I see where you're coming from, though I wonder if those numbers might be slightly optimistic.",
+            "Your forecast is completely wrong and ignores basic arithmetic.",
+            "That makes zero sense given what we discussed last week.",
+            "You clearly didn't read the sales appendix before coming here."
+        ],
+        "answer": [
+            "I see where you're coming from, though I wonder if those numbers might be slightly optimistic."
+        ],
+        "explanation": "Acknowledging the other speaker ('I see where you're coming from') and softening critique with tentative phrasing ('I wonder if ... might be slightly') exemplifies C1 diplomatic register.",
+        "translation": "Trong cuộc họp hội đồng căng thẳng, cách diễn đạt nào phản đối dự báo của giám đốc cấp cao một cách khéo léo nhất?"
+    },
+    {
+        "id": "2",
+        "type": "single-choice",
+        "question": "The new workflow is far from seamless—to put it ___, it has doubled our approval time.",
+        "options": [
+            "mildly",
+            "loudly",
+            "strictly",
+            "plainly off"
+        ],
+        "answer": [
+            "mildly"
+        ],
+        "explanation": "'To put it mildly' signals intentional understatement before stating a stronger criticism.",
+        "translation": "Quy trình mới còn lâu mới trơn tru — nói giảm nói tránh thì nó đã làm gấp đôi thời gian phê duyệt của chúng tôi."
+    },
+    {
+        "id": "3",
+        "type": "single-choice",
+        "question": "Automated grading saves faculty hours; by the same ___, it risks overlooking creative arguments.",
+        "options": [
+            "token",
+            "coin",
+            "measure",
+            "ticket"
+        ],
+        "answer": [
+            "token"
+        ],
+        "explanation": "'By the same token' introduces a closely parallel or balancing point derived from the same reasoning.",
+        "translation": "Chấm điểm tự động giúp giảng viên tiết kiệm nhiều giờ; nhưng cũng theo lẽ đó, nó có nguy cơ bỏ sót các lập luận sáng tạo."
+    },
+    {
+        "id": "4",
+        "type": "single-choice",
+        "question": "With all due ___, the proposal overlooks the operational burden on rural clinics.",
+        "options": [
+            "respect",
+            "regard",
+            "politeness",
+            "courtesy of"
+        ],
+        "answer": [
+            "respect"
+        ],
+        "explanation": "'With all due respect' is a fixed formal discourse marker used to preface a firm disagreement.",
+        "translation": "Với tất cả sự tôn trọng, đề xuất này đã bỏ qua gánh nặng vận hành đối với các phòng khám nông thôn."
+    },
+    {
+        "id": "5",
+        "type": "single-choice",
+        "question": "When the moderator says 'Let's not jump the gun on the merger timeline', what is she advising?",
+        "options": [
+            "Avoid acting or announcing conclusions prematurely.",
+            "Accelerate negotiations before competitors respond.",
+            "Abandon the merger altogether due to legal risks.",
+            "Skip the Q&A segment to save time."
+        ],
+        "answer": [
+            "Avoid acting or announcing conclusions prematurely."
+        ],
+        "explanation": "To 'jump the gun' means to start or decide something too early, before the proper moment or evidence arrives.",
+        "translation": "Khi người điều phối nói 'Let's not jump the gun on the merger timeline', cô ấy đang khuyên điều gì?"
+    },
+    {
+        "id": "6",
+        "type": "single-choice",
+        "question": "If a spokesperson 'beats around the bush' during a press briefing, she is ___.",
+        "options": [
+            "avoiding answering the core question directly",
+            "providing an exhaustive line-by-line audit",
+            "interrupting journalists aggressively",
+            "conceding fault immediately"
+        ],
+        "answer": [
+            "avoiding answering the core question directly"
+        ],
+        "explanation": "'Beat around the bush' means talking indirectly or evasively instead of addressing the main point.",
+        "translation": "Nếu một phát ngôn viên 'beats around the bush' trong buổi họp báo, cô ấy đang làm gì?"
+    },
+    {
+        "id": "7",
+        "type": "single-choice",
+        "question": "That may be true in metropolitan districts; ___, rural turnout tells a very different story.",
+        "options": [
+            "that said",
+            "by contrast of",
+            "even so that",
+            "despite of that"
+        ],
+        "answer": [
+            "that said"
+        ],
+        "explanation": "'That said' (or 'Having said that') smoothly pivots from a concession to a contrasting point in spoken and semi-formal English.",
+        "translation": "Điều đó có thể đúng ở các quận nội đô; tuy nhiên, tỷ lệ tham gia ở nông thôn lại cho thấy một câu chuyện rất khác."
+    },
+    {
+        "id": "8",
+        "type": "single-choice",
+        "question": "The team worked relentlessly for months, only to find themselves back at ___ one after the regulation changed.",
+        "options": [
+            "square",
+            "stage",
+            "block",
+            "step"
+        ],
+        "answer": [
+            "square"
+        ],
+        "explanation": "'Back at/to square one' is a fixed idiom meaning forced to start all over again from the beginning.",
+        "translation": "Cả nhóm đã làm việc miệt mài nhiều tháng, để rồi thấy mình quay lại vạch xuất phát sau khi quy định thay đổi."
+    },
+    {
+        "id": "9",
+        "type": "single-choice",
+        "question": "Which reply best deflects a hostile question professionally during a public panel?",
+        "options": [
+            "That's a fair concern, and it highlights why independent oversight is built into phase two.",
+            "I refuse to answer biased questions from people who don't understand our industry.",
+            "Next question, please—that's completely irrelevant.",
+            "You're exaggerating the issue just to get a reaction."
+        ],
+        "answer": [
+            "That's a fair concern, and it highlights why independent oversight is built into phase two."
+        ],
+        "explanation": "Validating the question neutrally ('That's a fair concern') and pivoting to substantive safeguards maintains composure and credibility.",
+        "translation": "Câu trả lời nào hóa giải một câu hỏi gay gắt một cách chuyên nghiệp nhất trong buổi tọa đàm công khai?"
+    },
+    {
+        "id": "10",
+        "type": "single-choice",
+        "question": "The keynote wasn't just inspiring—it really ___ home the urgency of coastal adaptation.",
+        "options": [
+            "drove",
+            "pushed",
+            "carried",
+            "sent"
+        ],
+        "answer": [
+            "drove"
+        ],
+        "explanation": "'Drive home a point/message' means to emphasize something so clearly that the audience fully understands it.",
+        "translation": "Bài phát biểu chính không chỉ truyền cảm hứng mà còn thực sự nhấn mạnh tính cấp bách của việc thích ứng ven biển."
+    },
+    {
+        "id": "11",
+        "type": "single-choice",
+        "question": "We shouldn't throw the baby out with the ___ just because one module had a memory leak.",
+        "options": [
+            "bathwater",
+            "laundry",
+            "bucket",
+            "soap"
+        ],
+        "answer": [
+            "bathwater"
+        ],
+        "explanation": "'Throw the baby out with the bathwater' means discarding something valuable while trying to remove an unwanted flaw.",
+        "translation": "Chúng ta không nên vứt bỏ luôn cả những phần giá trị chỉ vì một mô-đun gặp lỗi rò rỉ bộ nhớ."
+    },
+    {
+        "id": "12",
+        "type": "single-choice",
+        "question": "If someone remarks 'I wouldn't hold my breath' about a proposed deadline, what is their attitude?",
+        "options": [
+            "Skeptical that the deadline will actually be met.",
+            "Confident the delivery will arrive ahead of schedule.",
+            "Anxious about physical safety on site.",
+            "Eager to volunteer for overtime."
+        ],
+        "answer": [
+            "Skeptical that the deadline will actually be met."
+        ],
+        "explanation": "'Don't hold your breath' is an idiomatic way to express strong doubt that something expected will happen soon.",
+        "translation": "Nếu ai đó nhận xét 'I wouldn't hold my breath' về một hạn chót được đề xuất, thái độ của họ là gì?"
+    },
+    {
+        "id": "13",
+        "type": "single-choice",
+        "question": "Let's table the branding discussion for now and keep our eye on the ___: shipping v2 on Friday.",
+        "options": [
+            "ball",
+            "goalpost",
+            "target line",
+            "whistle"
+        ],
+        "answer": [
+            "ball"
+        ],
+        "explanation": "'Keep one's eye on the ball' means staying focused on the primary objective without getting distracted.",
+        "translation": "Hãy tạm gác thảo luận thương hiệu sang một bên và tập trung vào mục tiêu cốt lõi: phát hành bản v2 vào thứ Sáu."
+    },
+    {
+        "id": "14",
+        "type": "single-choice",
+        "question": "In a formal negotiation, saying 'We have very little wiggle room on pricing' means ___.",
+        "options": [
+            "there is almost no flexibility to lower or adjust the price",
+            "the contract contains several deliberate loopholes",
+            "the vendor is eager to offer steep seasonal discounts",
+            "pricing has not yet been calculated"
+        ],
+        "answer": [
+            "there is almost no flexibility to lower or adjust the price"
+        ],
+        "explanation": "'Wiggle room' refers to scope or margin for flexibility or negotiation.",
+        "translation": "Trong đàm phán, nói 'We have very little wiggle room on pricing' có nghĩa là gì?"
+    },
+    {
+        "id": "15",
+        "type": "single-choice",
+        "question": "Her critique was razor-sharp, yet she delivered it without ruffling anyone's ___.",
+        "options": [
+            "feathers",
+            "sleeves",
+            "collars",
+            "nerves"
+        ],
+        "answer": [
+            "feathers"
+        ],
+        "explanation": "'Ruffle someone's feathers' means to annoy, upset, or offend someone.",
+        "translation": "Lời nhận xét của cô ấy vô cùng sắc bén, nhưng cô truyền đạt mà không làm phật lòng ai."
+    },
+    {
+        "id": "16",
+        "type": "single-choice",
+        "question": "Which transition best signals that a speaker is returning to the central theme after a brief digression?",
+        "options": [
+            "Coming back to the core issue, ...",
+            "Incidentally, on an unrelated note, ...",
+            "As an afterthought, ...",
+            "While we're off topic, ..."
+        ],
+        "answer": [
+            "Coming back to the core issue, ..."
+        ],
+        "explanation": "'Coming back to...' explicitly guides listeners out of a tangent and back to the main thread.",
+        "translation": "Cụm chuyển ý nào báo hiệu rõ nhất rằng người nói đang quay lại chủ đề chính sau một đoạn lạc đề ngắn?"
+    },
+    {
+        "id": "17",
+        "type": "multiple-choice",
+        "question": "Choose ALL expressions appropriate for politely interrupting or asking to add a point in a formal seminar.",
+        "options": [
+            "If I could just jump in for a moment, ...",
+            "May I add a quick observation to that?",
+            "Hold on, stop talking so I can go.",
+            "Sorry to interject, but there's a relevant figure here."
+        ],
+        "answer": [
+            "If I could just jump in for a moment, ...",
+            "May I add a quick observation to that?",
+            "Sorry to interject, but there's a relevant figure here."
+        ],
+        "explanation": "Polite turn-taking uses conditional softeners ('If I could', 'May I') or brief apologies ('Sorry to interject'); blunt commands break register.",
+        "translation": "Chọn TẤT CẢ các cách diễn đạt phù hợp để ngắt lời lịch sự hoặc xin bổ sung ý trong một buổi hội thảo trang trọng."
+    },
+    {
+        "id": "18",
+        "type": "multiple-choice",
+        "question": "Select ALL idioms that mean 'to face an unpleasant consequence or accept an uncomfortable reality'.",
+        "options": [
+            "bite the bullet",
+            "face the music",
+            "cut corners",
+            "swallow a bitter pill"
+        ],
+        "answer": [
+            "bite the bullet",
+            "face the music",
+            "swallow a bitter pill"
+        ],
+        "explanation": "'Bite the bullet', 'face the music', and 'swallow a bitter pill' all relate to enduring an unpleasant reality or consequence; 'cut corners' means doing something cheaply or carelessly.",
+        "translation": "Chọn TẤT CẢ các thành ngữ mang nghĩa đối mặt với hệ quả khó chịu hoặc chấp nhận thực tế phũ phàng."
+    },
+    {
+        "id": "19",
+        "type": "multiple-choice",
+        "question": "Which expressions are appropriate for formally summarizing key takeaways at the end of a presentation?",
+        "options": [
+            "To draw these threads together, ...",
+            "In essence, our roadmap rests on three pillars.",
+            "Anyway, yeah, that's pretty much whatever I had.",
+            "To recapitulate briefly, ..."
+        ],
+        "answer": [
+            "To draw these threads together, ...",
+            "In essence, our roadmap rests on three pillars.",
+            "To recapitulate briefly, ..."
+        ],
+        "explanation": "'Draw these threads together', 'In essence', and 'To recapitulate' match C1 formal presentation register; 'pretty much whatever' is overly casual.",
+        "translation": "Những cách diễn đạt nào phù hợp để tóm tắt trang trọng các ý chính ở cuối bài thuyết trình?"
+    },
+    {
+        "id": "20",
+        "type": "multiple-choice",
+        "question": "Select ALL sentences that convey irony or understatement rather than literal praise.",
+        "options": [
+            "Leaving the database unbacked-up was hardly a stroke of genius.",
+            "A six-hour outage on launch day is less than ideal, to say the least.",
+            "The keynote speaker delivered clear, evidence-backed policy recommendations.",
+            "Calling a 40% cost overrun a 'minor rounding error' is somewhat generous."
+        ],
+        "answer": [
+            "Leaving the database unbacked-up was hardly a stroke of genius.",
+            "A six-hour outage on launch day is less than ideal, to say the least.",
+            "Calling a 40% cost overrun a 'minor rounding error' is somewhat generous."
+        ],
+        "explanation": "'Hardly a stroke of genius', 'less than ideal, to say the least', and 'somewhat generous' are classic English litotes/understatement used for dry criticism.",
+        "translation": "Chọn TẤT CẢ các câu truyền tải sự mỉa mai hoặc nói giảm nói tránh thay vì lời khen theo nghĩa đen."
+    },
+    {
+        "id": "21",
+        "type": "multiple-choice",
+        "question": "Which phrases soften a direct request to a client without sounding uncertain?",
+        "options": [
+            "Would it be possible to finalize the scope by Thursday?",
+            "I was wondering whether you might share the updated brief.",
+            "Send me the file immediately.",
+            "Could we possibly align on the deliverables before Friday?"
+        ],
+        "answer": [
+            "Would it be possible to finalize the scope by Thursday?",
+            "I was wondering whether you might share the updated brief.",
+            "Could we possibly align on the deliverables before Friday?"
+        ],
+        "explanation": "Polite indirect requests use past continuous/modals ('I was wondering', 'Would it be possible', 'Could we possibly') rather than bare imperatives.",
+        "translation": "Những câu nào làm mềm một yêu cầu gửi tới khách hàng mà vẫn giữ sự chuyên nghiệp?"
+    },
+    {
+        "id": "22",
+        "type": "true-false",
+        "question": "In British and American business English, saying 'Let's table that motion' ALWAYS has the exact same meaning in both varieties.",
+        "answer": [
+            "false"
+        ],
+        "explanation": "In US English, 'table' means postpone or shelve a topic; in UK English, 'table' often means put a proposal forward for immediate discussion.",
+        "translation": "Trong tiếng Anh thương mại Anh và Mỹ, câu 'Let's table that motion' LUÔN mang cùng một nghĩa ở cả hai biến thể."
+    },
+    {
+        "id": "23",
+        "type": "true-false",
+        "question": "Saying 'I'm playing devil's advocate here' signals that the speaker is testing an argument with counterpoints rather than necessarily endorsing the opposition.",
+        "answer": [
+            "true"
+        ],
+        "explanation": "Playing devil's advocate deliberately raises objections to stress-test an idea objectively.",
+        "translation": "Nói 'I'm playing devil's advocate here' báo hiệu người nói đang đặt phản biện để kiểm tra lập luận chứ không nhất thiết ủng hộ phe đối lập."
+    },
+    {
+        "id": "24",
+        "type": "true-false",
+        "question": "If a proposal 'gets the green light', it has been rejected by leadership.",
+        "answer": [
+            "false"
+        ],
+        "explanation": "'Get the green light' means receiving official approval to proceed.",
+        "translation": "Nếu một đề xuất 'gets the green light', nghĩa là nó đã bị ban lãnh đạo bác bỏ."
+    },
+    {
+        "id": "25",
+        "type": "true-false",
+        "question": "The hedging marker 'strictly speaking' signals that the speaker is about to give a technically precise clarification.",
+        "answer": [
+            "true"
+        ],
+        "explanation": "'Strictly speaking' introduces a precise, exact definition or technical distinction.",
+        "translation": "Cụm từ 'strictly speaking' báo hiệu người nói sắp đưa ra một làm rõ chính xác về mặt kỹ thuật."
+    },
+    {
+        "id": "26",
+        "type": "fill-in-the-blank",
+        "question": "To cut a long story <blank>, the supplier withdrew its bid two hours before signing.",
+        "answer": [
+            "short"
+        ],
+        "explanation": "'To cut a long story short' is a fixed spoken discourse marker used to skip directly to the outcome.",
+        "translation": "Nói ngắn gọn là nhà cung cấp đã rút hồ sơ thầu hai giờ trước khi ký."
+    },
+    {
+        "id": "27",
+        "type": "fill-in-the-blank",
+        "question": "For all intents and <blank>, the beta version already mirrors the final production architecture.",
+        "answer": [
+            "purposes"
+        ],
+        "explanation": "'For all intents and purposes' means 'in every practical respect'.",
+        "translation": "Xét trên mọi phương diện thực tế, bản beta đã phản ánh gần như hoàn toàn kiến trúc sản phẩm cuối cùng."
+    },
+    {
+        "id": "28",
+        "type": "fill-in-the-blank",
+        "question": "It goes without <blank> that patient confidentiality remains our highest priority.",
+        "answer": [
+            "saying"
+        ],
+        "explanation": "'It goes without saying that...' introduces a point so obvious and fundamental that it hardly needs stating.",
+        "translation": "Khỏi phải nói rằng bảo mật thông tin bệnh nhân vẫn là ưu tiên cao nhất của chúng tôi."
+    },
+    {
+        "id": "29",
+        "type": "fill-in-the-blank",
+        "question": "When negotiations stalled, the mediator stepped in to break the <blank>.",
+        "answer": [
+            "deadlock"
+        ],
+        "explanation": "'Break the deadlock' (or stalemate) is the standard collocation for ending a negotiation impasse.",
+        "translation": "Khi đàm phán rơi vào bế tắc, người hòa giải đã vào cuộc để phá vỡ thế bế tắc."
+    },
+    {
+        "id": "30",
+        "type": "fill-in-the-blank",
+        "question": "Let's err on the side of <blank> and schedule an extra security audit before public rollout.",
+        "answer": [
+            "caution"
+        ],
+        "explanation": "'Err on the side of caution' means choosing the safer, more conservative course when uncertain.",
+        "translation": "Hãy cẩn trọng tối đa và sắp xếp thêm một đợt kiểm tra bảo mật trước khi ra mắt công khai."
+    }
+]

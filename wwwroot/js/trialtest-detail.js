@@ -8,6 +8,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const content = root.querySelector('[data-detail-content]');
     const sourceLabels = { system: 'Hệ thống', community: 'Cộng đồng', mine: 'Của tôi' };
     const categoryLabels = { vocabulary: 'Từ vựng', grammar: 'Ngữ pháp', listening: 'Nghe', speaking: 'Nói' };
+    const t = (key, fallback) => window.AppI18n?.t?.(key, fallback) || fallback;
 
     function element(tag, className, text) {
         const node = document.createElement(tag);
@@ -65,28 +66,34 @@ document.addEventListener('DOMContentLoaded', () => {
         rankingLink.href = `${quizPath}/Ranking`;
 
         if (quiz.isCreator) {
-            const edit = element('a', 'trial-edit-link', 'Sửa đề');
+            const edit = element('a', 'btn btn--secondary trial-edit-link', 'Sửa đề');
             edit.href = `/CreateQuiz/${encodeURIComponent(quiz.id)}`;
             edit.setAttribute('aria-label', `Sửa đề ${quiz.title}`);
             actions.append(edit);
         }
 
         if (quiz.inProgress) {
-            const resume = element('a', 'trial-primary-action', 'Tiếp tục làm bài');
+            const resumeGroup = element('div', 'trial-detail-actions__resume');
+            const resume = element('a', 'btn btn--ink btn--lg trial-primary-action', t('trial_take.detail_continue', 'Tiếp tục làm bài'));
             const query = new URLSearchParams({ attemptId: String(quiz.inProgress.attemptId) });
             resume.href = `${quizPath}/Take?${query}`;
-            actions.append(resume);
+
+            const restart = element('a', 'btn btn--secondary trial-restart-action', t('trial_take.detail_restart', 'Bắt đầu lại'));
+            restart.href = `${quizPath}/Take?restart=1`;
+
+            resumeGroup.append(resume, restart);
+            actions.append(resumeGroup);
             return;
         }
 
         if (quiz.attemptsMe.length && !quiz.allowRetake) {
-            const unavailable = element('span', 'trial-primary-action is-disabled', 'Đã hoàn thành');
+            const unavailable = element('span', 'btn btn--lg trial-primary-action is-disabled', 'Đã hoàn thành');
             unavailable.setAttribute('aria-disabled', 'true');
             actions.append(unavailable);
             return;
         }
 
-        const start = element('a', 'trial-primary-action', quiz.attemptsMe.length ? 'Làm lại bài' : 'Bắt đầu làm bài');
+        const start = element('a', 'btn btn--ink btn--lg trial-primary-action', quiz.attemptsMe.length ? 'Làm lại bài' : 'Bắt đầu làm bài');
         start.href = `${quizPath}/Take`;
         actions.append(start);
     }
@@ -155,9 +162,9 @@ document.addEventListener('DOMContentLoaded', () => {
     function render(quiz) {
         const tags = root.querySelector('[data-detail-tags]');
         tags.replaceChildren();
-        tags.append(element('span', 'trial-tag trial-tag--source', sourceLabels[quiz.source] || 'Đề thi'));
-        if (quiz.cefrLevel) tags.append(element('span', 'trial-tag', quiz.cefrLevel));
-        if (quiz.visibility !== 'public') tags.append(element('span', 'trial-tag', quiz.isPublished ? quiz.visibility : 'Bản nháp'));
+        tags.append(element('span', 'tag trial-tag trial-tag--source', sourceLabels[quiz.source] || 'Đề thi'));
+        if (quiz.cefrLevel) tags.append(element('span', 'tag trial-tag', quiz.cefrLevel));
+        if (quiz.visibility !== 'public') tags.append(element('span', 'tag trial-tag', quiz.isPublished ? quiz.visibility : 'Bản nháp'));
 
         root.querySelector('[data-detail-title]').textContent = quiz.title;
         const topic = [quiz.topic, categoryLabels[quiz.category] || quiz.category].filter(Boolean).join(' · ');
@@ -189,7 +196,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const remaining = quiz.inProgress.remainingSeconds;
             resumeNotice.textContent = remaining === 0
                 ? 'Lượt làm trước đã hết giờ và đang chờ được chốt. Hãy tiếp tục để xem trạng thái lượt thi.'
-                : `Bạn có một lượt làm dở, bắt đầu lúc ${formatDate(quiz.inProgress.startedAt)}${remaining ? ` · còn khoảng ${formatDuration(remaining)}` : ''}.`;
+                : `Bạn có một lượt làm đang tạm dừng trong phiên này, bắt đầu lúc ${formatDate(quiz.inProgress.startedAt)}${remaining ? ` · còn khoảng ${formatDuration(remaining)}` : ''}.`;
             resumeNotice.hidden = false;
         } else {
             resumeNotice.hidden = true;
@@ -211,6 +218,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
         try {
             const quiz = await AppApi.get(`/api/quizzes/${encodeURIComponent(quizKey)}`);
+            // Chỉ giữ lượt làm bài trong phạm vi phiên hiện tại:
+            // nếu lượt in_progress trên server không thuộc phiên trình duyệt này, tự hủy để bắt đầu sạch.
+            if (quiz.inProgress && !window.TrialTestSession?.hasAttempt(quiz, quiz.inProgress.attemptId)) {
+                try {
+                    await AppApi.post(`/api/quiz-attempts/${encodeURIComponent(quiz.inProgress.attemptId)}/abandon`);
+                } catch {
+                    // Nếu không hủy được vẫn ẩn khỏi UI phiên mới; /Take?restart=true sẽ xử lý khi bắt đầu lại
+                }
+                window.TrialTestSession?.clear(quiz, quiz.inProgress.attemptId);
+                quiz.inProgress = null;
+            }
             render(quiz);
         } catch (error) {
             if (error.status === 401) return;

@@ -1,0 +1,18 @@
+{
+    "$schema": "../../LessonTemplate/schemas/QuizConfig.schema.json",
+    "id": "b2-academic-and-business-collocations",
+    "title": "B2 Academic & Business Collocations",
+    "description": "30-question B2 vocabulary test in 20 minutes focusing on academic precision, workplace collocations, formal phrasal verbs, and confusable words.",
+    "category": "vocabulary",
+    "topic": "Academic & Business",
+    "level": "B2",
+    "questions": "./questions.json",
+    "time-limit-seconds": 1200,
+    "pass-score": 65,
+    "xp-reward": 120,
+    "shuffle-questions": false,
+    "shuffle-answers": true,
+    "show-results-immediately": true,
+    "allow-retake": true,
+    "show-explanations": true
+}

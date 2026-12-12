@@ -484,5 +484,54 @@ namespace SE347.Tests
             Assert.Null(after!.InProgress);
             Assert.Equal(100, Assert.Single(after.AttemptsMe).Score);
         }
+
+        [Fact]
+        public async Task Abandon_MarksAttemptAbandoned_AndClearsInProgress()
+        {
+            var quiz = await AddQuizAsync(q => { q.TimeLimitSeconds = 300; q.AllowRetake = false; });
+            var owner = _factory.CreateClientFor(await _factory.CreateUserAsync());
+            var stranger = _factory.CreateClientFor(await _factory.CreateUserAsync());
+            var first = await StartAsync(owner, quiz);
+
+            Assert.Equal(HttpStatusCode.Forbidden, (await stranger.PostAsync($"/api/quiz-attempts/{first.AttemptId}/abandon", null)).StatusCode);
+
+            var abandonResponse = await owner.PostAsync($"/api/quiz-attempts/{first.AttemptId}/abandon", null);
+            Assert.Equal(HttpStatusCode.OK, abandonResponse.StatusCode);
+            var abandoned = (await abandonResponse.Content.ReadFromJsonAsync<QuizAttemptAbandonedDto>(Json))!;
+            Assert.Equal(first.AttemptId, abandoned.AttemptId);
+            Assert.Equal(UserQuizAttempt.StatusAbandoned, abandoned.Status);
+
+            // Idempotent abandon
+            Assert.Equal(HttpStatusCode.OK, (await owner.PostAsync($"/api/quiz-attempts/{first.AttemptId}/abandon", null)).StatusCode);
+
+            var detail = await owner.GetFromJsonAsync<QuizDetailDto>($"/api/quizzes/{quiz.Slug}", Json);
+            Assert.Null(detail!.InProgress);
+
+            // Abandoned attempt does not count as submitted, so allowRetake = false still permits starting fresh
+            var fresh = await StartAsync(owner, quiz, HttpStatusCode.Created);
+            Assert.NotEqual(first.AttemptId, fresh.AttemptId);
+            Assert.False(fresh.Resumed);
+        }
+
+        [Fact]
+        public async Task StartWithRestart_AbandonsPreviousAttempt_AndStartsFresh()
+        {
+            var quiz = await AddQuizAsync(q => q.TimeLimitSeconds = 600);
+            var client = _factory.CreateClientFor(await _factory.CreateUserAsync());
+            var first = await StartAsync(client, quiz);
+
+            await client.PutAsJsonAsync($"/api/quiz-attempts/{first.AttemptId}/answers",
+                new { answers = new[] { new { questionId = "q1", answer = new[] { "am" } } } });
+
+            var restartResponse = await client.PostAsync($"/api/quizzes/{quiz.Slug}/attempts?restart=true", null);
+            Assert.Equal(HttpStatusCode.Created, restartResponse.StatusCode);
+            var restarted = (await restartResponse.Content.ReadFromJsonAsync<QuizAttemptSessionDto>(Json))!;
+            Assert.NotEqual(first.AttemptId, restarted.AttemptId);
+            Assert.False(restarted.Resumed);
+            Assert.Empty(restarted.Answers);
+
+            var oldAttempt = await client.GetFromJsonAsync<StandaloneAttemptResultDto>($"/api/quiz-attempts/{first.AttemptId}", Json);
+            Assert.Equal(UserQuizAttempt.StatusAbandoned, oldAttempt!.Status);
+        }
     }
 }

@@ -1,0 +1,438 @@
+[
+    {
+        "id": "1",
+        "type": "single-choice",
+        "question": "Seldom ___ such a sharp divergence between macroeconomic forecasts and consumer sentiment.",
+        "options": [
+            "have economists witnessed",
+            "economists have witnessed",
+            "did economists witnessed",
+            "witnessed economists"
+        ],
+        "answer": [
+            "have economists witnessed"
+        ],
+        "explanation": "A negative or restrictive adverbial ('Seldom') placed at the beginning of a sentence triggers subject-auxiliary inversion ('have economists witnessed').",
+        "translation": "Hiếm khi các nhà kinh tế chứng kiến sự phân kỳ sắc nét như vậy giữa dự báo vĩ mô và tâm lý người tiêu dùng."
+    },
+    {
+        "id": "2",
+        "type": "single-choice",
+        "question": "No sooner ___ the treaty been signed than border tariffs were quietly reinstated.",
+        "options": [
+            "had",
+            "has",
+            "was",
+            "did"
+        ],
+        "answer": [
+            "had"
+        ],
+        "explanation": "'No sooner + had + subject + past participle ... than' expresses an event happening immediately after another in the past.",
+        "translation": "Hiệp ước vừa mới được ký kết thì thuế quan biên giới đã âm thầm được áp lại."
+    },
+    {
+        "id": "3",
+        "type": "single-choice",
+        "question": "Only by overhauling the entire procurement pipeline ___ to meet the 2028 carbon pledge.",
+        "options": [
+            "can the consortium hope",
+            "the consortium can hope",
+            "does the consortium hoping",
+            "the consortium hopes"
+        ],
+        "answer": [
+            "can the consortium hope"
+        ],
+        "explanation": "When 'Only by + -ing' fronts a sentence, the main clause must invert its auxiliary and subject ('can the consortium hope').",
+        "translation": "Chỉ bằng cách cải tổ toàn bộ quy trình mua sắm thì liên danh mới có thể hy vọng đạt cam kết carbon năm 2028."
+    },
+    {
+        "id": "4",
+        "type": "single-choice",
+        "question": "___ as she might, the negotiator could not persuade the minority shareholders to abstain.",
+        "options": [
+            "Try",
+            "Trying",
+            "Tried",
+            "To try"
+        ],
+        "answer": [
+            "Try"
+        ],
+        "explanation": "The formal concessive pattern 'Bare verb + as + subject + may/might' ('Try as she might') means 'no matter how hard she tried'.",
+        "translation": "Dù có cố gắng thế nào đi nữa, nhà đàm phán vẫn không thể thuyết phục các cổ đông thiểu số bỏ phiếu trắng."
+    },
+    {
+        "id": "5",
+        "type": "single-choice",
+        "question": "Little ___ that the seemingly minor firmware patch would disable telemetry across four satellites.",
+        "options": [
+            "did the engineers suspect",
+            "the engineers suspected",
+            "suspected the engineers",
+            "were the engineers suspect"
+        ],
+        "answer": [
+            "did the engineers suspect"
+        ],
+        "explanation": "Fronted negative 'Little' requires auxiliary-subject inversion ('did the engineers suspect').",
+        "translation": "Các kỹ sư hầu như không ngờ rằng bản vá phần mềm tưởng chừng nhỏ lại vô hiệu hóa đo xa trên bốn vệ tinh."
+    },
+    {
+        "id": "6",
+        "type": "single-choice",
+        "question": "The archival footage proved remarkably clear, ___ slightly discolored along the upper frame.",
+        "options": [
+            "albeit",
+            "although",
+            "whereas",
+            "despite"
+        ],
+        "answer": [
+            "albeit"
+        ],
+        "explanation": "'Albeit' introduces a concise concessive phrase (adjective, adverb, or prepositional phrase) without requiring a subject or verb.",
+        "translation": "Đoạn phim lưu trữ rõ nét đáng kinh ngạc, dù hơi bạc màu dọc theo mép trên khung hình."
+    },
+    {
+        "id": "7",
+        "type": "single-choice",
+        "question": "Under no circumstances ___ unencrypted patient logs to be stored on personal laptops.",
+        "options": [
+            "are",
+            "do",
+            "have",
+            "shall"
+        ],
+        "answer": [
+            "are"
+        ],
+        "explanation": "'Under no circumstances' triggers inversion; 'be + to-infinitive' ('are ... to be stored') conveys strict formal prohibition.",
+        "translation": "Trong mọi hoàn cảnh, nhật ký bệnh nhân chưa mã hóa tuyệt đối không được lưu trên máy tính cá nhân."
+    },
+    {
+        "id": "8",
+        "type": "single-choice",
+        "question": "Much ___ I admire his theoretical rigor, I remain skeptical about the model's clinical utility.",
+        "options": [
+            "as",
+            "though if",
+            "like",
+            "that"
+        ],
+        "answer": [
+            "as"
+        ],
+        "explanation": "'Much as + subject + verb' is a classic C1 concessive construction meaning 'although I greatly...'.",
+        "translation": "Dù tôi rất ngưỡng mộ sự chặt chẽ về lý thuyết của ông ấy, tôi vẫn hoài nghi về tính hữu dụng lâm sàng của mô hình."
+    },
+    {
+        "id": "9",
+        "type": "single-choice",
+        "question": "The symposium ended early; had it not ___, several delegates would have missed the last flight.",
+        "options": [
+            "done so",
+            "made so",
+            "been so",
+            "did it"
+        ],
+        "answer": [
+            "done so"
+        ],
+        "explanation": "'Do so' substitutes formally for a previously mentioned action verb phrase ('ended early'), here in past perfect ('had it not done so').",
+        "translation": "Hội thảo kết thúc sớm; nếu không như vậy, nhiều đại biểu đã lỡ chuyến bay cuối."
+    },
+    {
+        "id": "10",
+        "type": "single-choice",
+        "question": "Not only ___ the coastal wetlands, but the seawall also disrupted migratory fish corridors.",
+        "options": [
+            "did the seawall erode",
+            "the seawall eroded",
+            "eroded the seawall",
+            "has eroded the seawall"
+        ],
+        "answer": [
+            "did the seawall erode"
+        ],
+        "explanation": "'Not only' at the beginning of the clause requires inversion ('did the seawall erode') followed by 'but ... also'.",
+        "translation": "Bức tường chắn biển không chỉ làm xói mòn vùng đất ngập nước ven biển mà còn làm gián đoạn luồng cá di cư."
+    },
+    {
+        "id": "11",
+        "type": "single-choice",
+        "question": "So complex ___ the regulatory framework that even veteran attorneys requested an extension.",
+        "options": [
+            "was",
+            "did",
+            "it was",
+            "had"
+        ],
+        "answer": [
+            "was"
+        ],
+        "explanation": "Fronting 'So + adjective' in formal writing triggers inversion of 'be' and the subject ('So complex was the regulatory framework').",
+        "translation": "Khung pháp lý phức tạp đến mức ngay cả các luật sư kỳ cựu cũng phải xin gia hạn."
+    },
+    {
+        "id": "12",
+        "type": "single-choice",
+        "question": "___ the technical setbacks, the consortium delivered the prototype within its original ceiling.",
+        "options": [
+            "Notwithstanding",
+            "Provided",
+            "Whereas",
+            "Albeit"
+        ],
+        "answer": [
+            "Notwithstanding"
+        ],
+        "explanation": "'Notwithstanding' is a formal preposition meaning 'in spite of' and takes a noun phrase directly.",
+        "translation": "Bất chấp các trục trặc kỹ thuật, liên danh vẫn bàn giao nguyên mẫu trong mức trần ngân sách ban đầu."
+    },
+    {
+        "id": "13",
+        "type": "single-choice",
+        "question": "Should any discrepancy arise during reconciliation, please alert Treasury—and do so ___ delay.",
+        "options": [
+            "without",
+            "outside",
+            "beyond",
+            "off"
+        ],
+        "answer": [
+            "without"
+        ],
+        "explanation": "'Without delay' is a formal prepositional phrase meaning 'immediately', paired here with formal substitution 'do so'.",
+        "translation": "Nếu có bất kỳ sai lệch nào phát sinh khi đối chiếu, vui lòng báo cho bộ phận Ngân quỹ ngay lập tức."
+    },
+    {
+        "id": "14",
+        "type": "single-choice",
+        "question": "The findings ___ suggest a causal link between sleep fragmentation and impaired memory consolidation.",
+        "options": [
+            "would appear to",
+            "must definitely",
+            "are proving to",
+            "have certainly"
+        ],
+        "answer": [
+            "would appear to"
+        ],
+        "explanation": "'Would appear to' is an idiomatic academic hedging expression that softens a claim appropriately when evidence is suggestive rather than absolute.",
+        "translation": "Các kết quả nghiên cứu dường như gợi ý mối liên hệ nhân quả giữa giấc ngủ bị gián đoạn và suy giảm củng cố trí nhớ."
+    },
+    {
+        "id": "15",
+        "type": "single-choice",
+        "question": "She asked whether the grant would be renewed, and the dean replied that he feared ___.",
+        "options": [
+            "not",
+            "no",
+            "none",
+            "never"
+        ],
+        "answer": [
+            "not"
+        ],
+        "explanation": "With verbs like 'hope', 'fear', and 'believe', clausal substitution for a negative that-clause uses 'not' ('he feared not').",
+        "translation": "Cô ấy hỏi liệu khoản tài trợ có được gia hạn không, và trưởng khoa đáp rằng ông e là không."
+    },
+    {
+        "id": "16",
+        "type": "single-choice",
+        "question": "Rarely, if ___, has a municipal bond issue attracted this level of foreign institutional demand.",
+        "options": [
+            "ever",
+            "never",
+            "always",
+            "hardly"
+        ],
+        "answer": [
+            "ever"
+        ],
+        "explanation": "'Rarely, if ever' (meaning 'almost never, and possibly never at all') is a fixed emphatic adverbial triggering inversion.",
+        "translation": "Hiếm khi, nếu không muốn nói là chưa từng, một đợt phát hành trái phiếu đô thị lại thu hút nhu cầu lớn thế từ các tổ chức nước ngoài."
+    },
+    {
+        "id": "17",
+        "type": "multiple-choice",
+        "question": "Select ALL sentences that use inversion CORRECTLY.",
+        "options": [
+            "Only after the audit closed did the irregularities come to light.",
+            "Hardly had the ferry docked when the storm intensified.",
+            "Not until did the witness testify the jury reached a verdict.",
+            "Such was the public outcry that the ordinance was repealed."
+        ],
+        "answer": [
+            "Only after the audit closed did the irregularities come to light.",
+            "Hardly had the ferry docked when the storm intensified.",
+            "Such was the public outcry that the ordinance was repealed."
+        ],
+        "explanation": "With 'Not until', inversion occurs in the main clause, NOT in the subordinate 'until' clause ('Not until the witness testified did the jury reach...').",
+        "translation": "Chọn TẤT CẢ các câu sử dụng phép đảo ngữ ĐÚNG ngữ pháp."
+    },
+    {
+        "id": "18",
+        "type": "multiple-choice",
+        "question": "Which sentences accurately demonstrate academic hedging rather than overstated certainty?",
+        "options": [
+            "The cohort data tend to indicate a gradual shift in reading habits.",
+            "These results conclusively prove beyond all doubt that the policy fails everywhere.",
+            "It is plausible that regional price disparities account for part of the gap.",
+            "One might tentatively infer that early exposure accelerates phonetic accuracy."
+        ],
+        "answer": [
+            "The cohort data tend to indicate a gradual shift in reading habits.",
+            "It is plausible that regional price disparities account for part of the gap.",
+            "One might tentatively infer that early exposure accelerates phonetic accuracy."
+        ],
+        "explanation": "Hedging uses cautious modal verbs, adverbs, and adjectives ('tend to', 'plausible', 'might tentatively') instead of absolutist phrasing ('conclusively prove beyond all doubt').",
+        "translation": "Những câu nào thể hiện đúng cách rào đón học thuật (hedging) thay vì khẳng định quá mức?"
+    },
+    {
+        "id": "19",
+        "type": "multiple-choice",
+        "question": "Choose ALL sentences that correctly use nominalization to achieve a concise, formal register.",
+        "options": [
+            "The sudden withdrawal of liquidity destabilized regional lenders.",
+            "Their failure to disclose conflicts of interest prompted an inquiry.",
+            "The rapidly declining of the glacier worried geologists.",
+            "Implementation of the revised protocol significantly reduced diagnostic errors."
+        ],
+        "answer": [
+            "The sudden withdrawal of liquidity destabilized regional lenders.",
+            "Their failure to disclose conflicts of interest prompted an inquiry.",
+            "Implementation of the revised protocol significantly reduced diagnostic errors."
+        ],
+        "explanation": "With a determiner ('The') and 'of', a noun ('decline') rather than 'rapidly declining' (adverb + gerund) is required: 'The rapid decline of the glacier'.",
+        "translation": "Chọn TẤT CẢ các câu sử dụng danh từ hóa (nominalization) đúng và trang trọng."
+    },
+    {
+        "id": "20",
+        "type": "multiple-choice",
+        "question": "Select ALL grammatically valid examples of formal ellipsis or substitution.",
+        "options": [
+            "We invited the keynote panelists to revise their abstracts, and most have.",
+            "She promised to submit the appendix today, though she didn't want to.",
+            "If the temperature exceeds 90°C, shut down the reactor; if not, keep monitoring.",
+            "He asked whether I would attend the hearing, and I said I hope."
+        ],
+        "answer": [
+            "We invited the keynote panelists to revise their abstracts, and most have.",
+            "She promised to submit the appendix today, though she didn't want to.",
+            "If the temperature exceeds 90°C, shut down the reactor; if not, keep monitoring."
+        ],
+        "explanation": "After 'hope', pro-form 'so' is required ('I hope so'), not bare 'I hope'. The other three use valid auxiliary ellipsis, 'to'-ellipsis, and 'if not'.",
+        "translation": "Chọn TẤT CẢ các ví dụ đúng ngữ pháp về phép tỉnh lược hoặc thay thế trang trọng."
+    },
+    {
+        "id": "21",
+        "type": "multiple-choice",
+        "question": "Which fronted adverbial expressions trigger mandatory subject-auxiliary inversion in the following clause?",
+        "options": [
+            "At no point",
+            "On no account",
+            "In spite of everything",
+            "Not a single word"
+        ],
+        "answer": [
+            "At no point",
+            "On no account",
+            "Not a single word"
+        ],
+        "explanation": "Negative fronted expressions ('At no point', 'On no account', 'Not a single word') trigger inversion; positive/concessive 'In spite of everything' does not.",
+        "translation": "Những cụm trạng ngữ đảo lên đầu câu nào bắt buộc phải đảo trợ động từ lên trước chủ ngữ?"
+    },
+    {
+        "id": "22",
+        "type": "true-false",
+        "question": "In 'Were the contract to be terminated early, a penalty clause would apply', the sentence refers to a hypothetical future possibility.",
+        "answer": [
+            "true"
+        ],
+        "explanation": "'Were + subject + to-infinitive' is a formal inverted conditional describing an unlikely or hypothetical future scenario.",
+        "translation": "Trong câu 'Were the contract to be terminated early, a penalty clause would apply', câu này đề cập tới một khả năng giả định trong tương lai."
+    },
+    {
+        "id": "23",
+        "type": "true-false",
+        "question": "'Only when the storm subsided the ferry departed' is grammatically standard because 'Only when' only requires inversion in spoken English.",
+        "answer": [
+            "false"
+        ],
+        "explanation": "'Only when + clause' at the start of a sentence requires subject-auxiliary inversion in the main clause: '...did the ferry depart'.",
+        "translation": "Câu 'Only when the storm subsided the ferry departed' là đúng chuẩn vì 'Only when' chỉ đảo ngữ trong văn nói."
+    },
+    {
+        "id": "24",
+        "type": "true-false",
+        "question": "In 'Exhausted though the crew were, they secured the cargo before dawn', placing the adjective before 'though' expresses concession.",
+        "answer": [
+            "true"
+        ],
+        "explanation": "Fronting an adjective/adverb before 'as' or 'though' ('Exhausted though they were') is a C1 concessive construction.",
+        "translation": "Trong câu 'Exhausted though the crew were, they secured the cargo before dawn', việc đưa tính từ lên trước 'though' diễn đạt ý nhượng bộ."
+    },
+    {
+        "id": "25",
+        "type": "true-false",
+        "question": "The phrase 'be that as it may' is used to introduce a concession before steering the argument back to the speaker's main point.",
+        "answer": [
+            "true"
+        ],
+        "explanation": "'Be that as it may' acknowledges a previous point as possibly true while indicating it does not change the conclusion.",
+        "translation": "Cụm từ 'be that as it may' được dùng để thừa nhận ý trước đó trước khi quay lại luận điểm chính của người nói."
+    },
+    {
+        "id": "26",
+        "type": "fill-in-the-blank",
+        "question": "On no <blank> should trainees enter the high-voltage enclosure without a certified supervisor.",
+        "answer": [
+            "account"
+        ],
+        "explanation": "'On no account' is a formal negative expression meaning 'under no circumstances', triggering inversion ('should trainees enter').",
+        "translation": "Trong bất kỳ trường hợp nào, học viên không được bước vào khu vực điện cao áp nếu không có giám sát viên có chứng chỉ."
+    },
+    {
+        "id": "27",
+        "type": "fill-in-the-blank",
+        "question": "Hardly <blank> the merger been announced when rival bids began circulating among institutional investors.",
+        "answer": [
+            "had"
+        ],
+        "explanation": "'Hardly + had + subject + past participle ... when' is the standard inverted past-perfect sequence pattern.",
+        "translation": "Thương vụ sáp nhập vừa mới được công bố thì các đề nghị cạnh tranh đã bắt đầu lan truyền trong giới nhà đầu tư tổ chức."
+    },
+    {
+        "id": "28",
+        "type": "fill-in-the-blank",
+        "question": "Strange <blank> it may seem, reducing the speed limit actually improved average commute times.",
+        "answer": [
+            "as"
+        ],
+        "explanation": "'Adjective + as + subject + may seem' ('Strange as it may seem') is a formal concessive idiom ('though' is also possible in speech, with 'as' the classic form).",
+        "translation": "Nghe có vẻ lạ, nhưng việc giảm giới hạn tốc độ thực tế lại cải thiện thời gian di chuyển trung bình."
+    },
+    {
+        "id": "29",
+        "type": "fill-in-the-blank",
+        "question": "Not a single document <blank> missing when the compliance team audited the vault.",
+        "answer": [
+            "was"
+        ],
+        "explanation": "Here 'Not a single document' is itself the singular grammatical subject, so normal subject-verb order ('was missing') is used with singular agreement.",
+        "translation": "Không một tài liệu nào bị thiếu khi nhóm tuân thủ kiểm tra kho lưu trữ."
+    },
+    {
+        "id": "30",
+        "type": "fill-in-the-blank",
+        "question": "Had it not been <blank> the rapid triage protocol, the clinic would have been overwhelmed.",
+        "answer": [
+            "for"
+        ],
+        "explanation": "'Had it not been for + noun phrase' is the inverted third-conditional equivalent of 'Without...'.",
+        "translation": "Nếu không nhờ quy trình phân loại bệnh nhanh chóng, phòng khám hẳn đã bị quá tải."
+    }
+]

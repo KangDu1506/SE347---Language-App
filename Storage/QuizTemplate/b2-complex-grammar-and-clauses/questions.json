@@ -1,0 +1,436 @@
+[
+    {
+        "id": "1",
+        "type": "single-choice",
+        "question": "If she had accepted the fellowship in Zurich, she ___ as a senior researcher there today.",
+        "options": [
+            "would be working",
+            "will be working",
+            "would have worked",
+            "had worked"
+        ],
+        "answer": [
+            "would be working"
+        ],
+        "explanation": "This is a mixed conditional: a past unreal condition (had accepted) paired with a present ongoing result (would be working today).",
+        "translation": "Nếu cô ấy đã nhận học bổng nghiên cứu ở Zurich thì hôm nay cô ấy đang làm nghiên cứu viên cao cấp ở đó rồi."
+    },
+    {
+        "id": "2",
+        "type": "single-choice",
+        "question": "___ the quarterly report twice, the auditor still noticed a discrepancy in the tax ledger.",
+        "options": [
+            "Having reviewed",
+            "Reviewed",
+            "Being reviewed",
+            "To review"
+        ],
+        "answer": [
+            "Having reviewed"
+        ],
+        "explanation": "A perfect active participle clause ('Having reviewed') shows an action completed by the same subject ('the auditor') before the main verb.",
+        "translation": "Dù đã rà soát báo cáo quý hai lần, kiểm toán viên vẫn phát hiện sự sai lệch trong sổ thuế."
+    },
+    {
+        "id": "3",
+        "type": "single-choice",
+        "question": "The missing manuscript is believed ___ during the fire that damaged the archive in 1924.",
+        "options": [
+            "to have been destroyed",
+            "to be destroyed",
+            "having been destroyed",
+            "that it was destroyed"
+        ],
+        "answer": [
+            "to have been destroyed"
+        ],
+        "explanation": "Passive reporting ('is believed') referring to a passive past event takes the perfect passive infinitive ('to have been destroyed').",
+        "translation": "Bản thảo bị thất lạc được cho là đã bị thiêu rụi trong vụ hỏa hoạn làm hư hại kho lưu trữ năm 1924."
+    },
+    {
+        "id": "4",
+        "type": "single-choice",
+        "question": "It was not the cost of the renovation ___ delayed the museum's reopening, but the structural permits.",
+        "options": [
+            "that",
+            "what",
+            "where",
+            "whom"
+        ],
+        "answer": [
+            "that"
+        ],
+        "explanation": "An it-cleft sentence highlighting a non-human subject uses 'It + be + focus + that'.",
+        "translation": "Không phải chi phí cải tạo đã làm chậm ngày mở cửa lại bảo tàng, mà là các giấy phép kết cấu."
+    },
+    {
+        "id": "5",
+        "type": "single-choice",
+        "question": "You ___ left your passport at security; you showed it at the boarding gate ten minutes later.",
+        "options": [
+            "can't have",
+            "mustn't have",
+            "shouldn't have",
+            "needn't have"
+        ],
+        "answer": [
+            "can't have"
+        ],
+        "explanation": "'Can't have + past participle' expresses strong logical certainty that something was impossible in the past. 'Mustn't have' is not used for deduction.",
+        "translation": "Bạn không thể nào đã để quên hộ chiếu ở cửa an ninh; mười phút sau bạn vẫn xuất trình nó ở cổng lên máy bay mà."
+    },
+    {
+        "id": "6",
+        "type": "single-choice",
+        "question": "It's high time the municipal council ___ the outdated drainage network before monsoon season.",
+        "options": [
+            "upgraded",
+            "upgrades",
+            "will upgrade",
+            "has upgraded"
+        ],
+        "answer": [
+            "upgraded"
+        ],
+        "explanation": "'It's high time + subject + past simple' expresses that something should have been done already.",
+        "translation": "Đã đến lúc hội đồng thành phố nâng cấp hệ thống thoát nước lỗi thời trước mùa mưa bão."
+    },
+    {
+        "id": "7",
+        "type": "single-choice",
+        "question": "The committee interviewed twelve candidates, three of ___ had led international logistics teams.",
+        "options": [
+            "whom",
+            "them",
+            "which",
+            "whose"
+        ],
+        "answer": [
+            "whom"
+        ],
+        "explanation": "In a non-defining relative clause with a quantifier ('three of'), 'whom' is required for people (not 'them', which would create a comma splice).",
+        "translation": "Hội đồng đã phỏng vấn mười hai ứng viên, trong đó có ba người từng dẫn dắt các đội ngũ hậu cần quốc tế."
+    },
+    {
+        "id": "8",
+        "type": "single-choice",
+        "question": "___ you to encounter any anomalies in the sensor data, halt the experiment immediately.",
+        "options": [
+            "Were",
+            "Should",
+            "Had",
+            "Would"
+        ],
+        "answer": [
+            "Were"
+        ],
+        "explanation": "Inverted second conditional uses 'Were + subject + to-infinitive' ('Were you to encounter' = 'If you were to encounter'). 'Should' takes a bare infinitive without 'to'.",
+        "translation": "Nếu bạn phát hiện bất kỳ bất thường nào trong dữ liệu cảm biến, hãy dừng thí nghiệm ngay lập tức."
+    },
+    {
+        "id": "9",
+        "type": "single-choice",
+        "question": "We bought extra power banks, though we ___ because every seat on the train had an outlet.",
+        "options": [
+            "needn't have bothered",
+            "didn't need to bother",
+            "mustn't have bothered",
+            "couldn't have bothered"
+        ],
+        "answer": [
+            "needn't have bothered"
+        ],
+        "explanation": "'Needn't have + past participle' means an action was actually performed, even though it turned out to be unnecessary.",
+        "translation": "Chúng tôi đã mua thêm sạc dự phòng, dù lẽ ra không cần bận tâm vì mỗi ghế trên tàu đều có ổ cắm."
+    },
+    {
+        "id": "10",
+        "type": "single-choice",
+        "question": "What the keynote speaker emphasized most ___ the resilience of decentralized supply chains.",
+        "options": [
+            "was",
+            "were",
+            "are",
+            "being"
+        ],
+        "answer": [
+            "was"
+        ],
+        "explanation": "In a wh-cleft ('What ... emphasized most'), the verb agrees with the singular noun phrase complement ('the resilience').",
+        "translation": "Điều mà diễn giả chính nhấn mạnh nhất là khả năng chống chịu của các chuỗi cung ứng phi tập trung."
+    },
+    {
+        "id": "11",
+        "type": "single-choice",
+        "question": "The board insisted that the revised compliance policy ___ distributed before Friday's audit.",
+        "options": [
+            "be",
+            "is",
+            "was",
+            "will be"
+        ],
+        "answer": [
+            "be"
+        ],
+        "explanation": "Formal mandative verbs like 'insist that' take the present subjunctive (bare infinitive 'be').",
+        "translation": "Hội đồng quản trị yêu cầu chính sách tuân thủ sửa đổi phải được phổ biến trước cuộc kiểm toán hôm thứ Sáu."
+    },
+    {
+        "id": "12",
+        "type": "single-choice",
+        "question": "I'd rather you ___ the draft to the press until Legal signs off on the figures.",
+        "options": [
+            "didn't release",
+            "don't release",
+            "haven't released",
+            "won't release"
+        ],
+        "answer": [
+            "didn't release"
+        ],
+        "explanation": "'Would rather + different subject' takes the past simple ('didn't release') to express a preference about present or future actions.",
+        "translation": "Tôi muốn bạn đừng công bố bản thảo cho báo chí cho đến khi bộ phận Pháp chế duyệt xong số liệu."
+    },
+    {
+        "id": "13",
+        "type": "single-choice",
+        "question": "Built in the late sixteenth century, ___.",
+        "options": [
+            "the fortress still dominates the harbor skyline",
+            "tourists photograph the fortress from the pier",
+            "historians debate the fortress's original purpose",
+            "renovating the fortress required specialized stone"
+        ],
+        "answer": [
+            "the fortress still dominates the harbor skyline"
+        ],
+        "explanation": "To avoid a dangling participle, the subject of the main clause must match the implied subject of 'Built in the late sixteenth century' ('the fortress').",
+        "translation": "Được xây dựng vào cuối thế kỷ 16, pháo đài vẫn nổi bật trên đường chân trời của bến cảng."
+    },
+    {
+        "id": "14",
+        "type": "single-choice",
+        "question": "The documentary, the soundtrack ___ won three international awards, premiered in Toronto.",
+        "options": [
+            "to which",
+            "of which",
+            "for whom",
+            "whose"
+        ],
+        "answer": [
+            "of which"
+        ],
+        "explanation": "Formal possession for things can be expressed as 'the + noun + of which' ('the soundtrack of which').",
+        "translation": "Bộ phim tài liệu mà phần nhạc nền của nó giành ba giải thưởng quốc tế đã công chiếu tại Toronto."
+    },
+    {
+        "id": "15",
+        "type": "single-choice",
+        "question": "By the time the rescue vessel reaches the reef, the crew ___ adrift for nearly thirty hours.",
+        "options": [
+            "will have been",
+            "will be",
+            "have been",
+            "would have been"
+        ],
+        "answer": [
+            "will have been"
+        ],
+        "explanation": "'By the time + present simple' referring to a future milestone paired with a duration ('for nearly thirty hours') requires the future perfect ('will have been').",
+        "translation": "Đến lúc tàu cứu hộ tiếp cận được rạn san hô, thủy thủ đoàn sẽ đã trôi dạt gần ba mươi giờ."
+    },
+    {
+        "id": "16",
+        "type": "single-choice",
+        "question": "He spoke so calmly during the outage ___ nobody realized how critical the server failure was.",
+        "options": [
+            "that",
+            "as",
+            "than",
+            "which"
+        ],
+        "answer": [
+            "that"
+        ],
+        "explanation": "Result clauses follow the pattern 'so + adjective/adverb + that + clause'.",
+        "translation": "Anh ấy nói chuyện bình tĩnh trong lúc sự cố đến mức không ai nhận ra lỗi máy chủ nghiêm trọng ra sao."
+    },
+    {
+        "id": "17",
+        "type": "multiple-choice",
+        "question": "Choose ALL grammatically correct ways to rewrite: 'If they hadn't ignored the warning, they would have avoided the fine.'",
+        "options": [
+            "Had they not ignored the warning, they would have avoided the fine.",
+            "If it hadn't been for ignoring the warning, they avoided the fine.",
+            "But for their ignoring the warning, they would have avoided the fine.",
+            "Were they not ignoring the warning, they would have avoided the fine."
+        ],
+        "answer": [
+            "Had they not ignored the warning, they would have avoided the fine.",
+            "But for their ignoring the warning, they would have avoided the fine."
+        ],
+        "explanation": "Third-conditional inversion ('Had they not...') and 'But for + noun/gerund phrase' preserve the past unreal meaning; the other two mix tenses incorrectly.",
+        "translation": "Chọn TẤT CẢ các cách viết lại đúng ngữ pháp cho câu điều kiện loại 3 nêu trên."
+    },
+    {
+        "id": "18",
+        "type": "multiple-choice",
+        "question": "Which sentences correctly use a passive reporting structure?",
+        "options": [
+            "The startup is rumored to be preparing an IPO next quarter.",
+            "It is estimated that over two million commuters use the tunnel daily.",
+            "The bridge is said that it needs urgent reinforcement.",
+            "Several artifacts are thought to have originated in Mesopotamia."
+        ],
+        "answer": [
+            "The startup is rumored to be preparing an IPO next quarter.",
+            "It is estimated that over two million commuters use the tunnel daily.",
+            "Several artifacts are thought to have originated in Mesopotamia."
+        ],
+        "explanation": "Passive reporting uses either 'It is + past participle + that-clause' or 'Subject + is + past participle + to-infinitive', never 'Subject + is said that...'.",
+        "translation": "Những câu nào sử dụng đúng cấu trúc câu tường thuật bị động?"
+    },
+    {
+        "id": "19",
+        "type": "multiple-choice",
+        "question": "Which sentences correctly express an unreal wish or regret?",
+        "options": [
+            "I wish I hadn't skipped the briefing yesterday.",
+            "If only the venue were closer to the metro line.",
+            "I wish I would know how to calibrate this instrument.",
+            "She wishes her colleagues wouldn't interrupt during demos."
+        ],
+        "answer": [
+            "I wish I hadn't skipped the briefing yesterday.",
+            "If only the venue were closer to the metro line.",
+            "She wishes her colleagues wouldn't interrupt during demos."
+        ],
+        "explanation": "We do not use 'wish + same subject + would' for states ('know'); past simple ('knew') is required there. The other three are standard forms.",
+        "translation": "Những câu nào diễn đạt đúng mong ước hoặc sự tiếc nuối không có thật?"
+    },
+    {
+        "id": "20",
+        "type": "multiple-choice",
+        "question": "Select ALL sentences in which the relative pronoun CANNOT be omitted.",
+        "options": [
+            "The architect who designed the pavilion won the Pritzker Prize.",
+            "The conference that we attended last spring was relocated.",
+            "The treaty, which took six years to draft, was ratified today.",
+            "The analyst whom the director recommended declined the post."
+        ],
+        "answer": [
+            "The architect who designed the pavilion won the Pritzker Prize.",
+            "The treaty, which took six years to draft, was ratified today."
+        ],
+        "explanation": "Relative pronouns cannot be omitted when they are the subject of a defining clause ('who designed') or when they introduce a non-defining clause (between commas).",
+        "translation": "Chọn TẤT CẢ các câu KHÔNG thể lược bỏ đại từ quan hệ."
+    },
+    {
+        "id": "21",
+        "type": "multiple-choice",
+        "question": "Which sentences correctly pair a concessive connector with the structure that follows it?",
+        "options": [
+            "Despite having limited funding, the lab published four papers.",
+            "Although the delay was frustrating, the passengers remained patient.",
+            "In spite of the forecast predicted rain, the match went ahead.",
+            "Even though exhausted, the volunteers stayed until midnight."
+        ],
+        "answer": [
+            "Despite having limited funding, the lab published four papers.",
+            "Although the delay was frustrating, the passengers remained patient.",
+            "Even though exhausted, the volunteers stayed until midnight."
+        ],
+        "explanation": "'In spite of' must be followed by a noun/gerund or 'the fact that', not a bare finite clause ('the forecast predicted').",
+        "translation": "Những câu nào kết hợp đúng liên từ nhượng bộ với cấu trúc theo sau?"
+    },
+    {
+        "id": "22",
+        "type": "true-false",
+        "question": "In the sentence 'He stopped checking his phone to focus on the lecture', 'checking' means he quit the activity of checking his phone.",
+        "answer": [
+            "true"
+        ],
+        "explanation": "'Stop + -ing' means ceasing an ongoing habit or action, whereas 'stop + to-infinitive' means pausing in order to do something else.",
+        "translation": "Trong câu 'He stopped checking his phone to focus on the lecture', 'checking' có nghĩa là anh ấy ngừng việc kiểm tra điện thoại."
+    },
+    {
+        "id": "23",
+        "type": "true-false",
+        "question": "'You mustn't have forgotten your keys' is a standard English way to express logical deduction about the past.",
+        "answer": [
+            "false"
+        ],
+        "explanation": "Negative deduction about the past uses 'can't have' or 'couldn't have', not 'mustn't have'.",
+        "translation": "'You mustn't have forgotten your keys' là cách diễn đạt chuẩn trong tiếng Anh để suy luận logic về quá khứ."
+    },
+    {
+        "id": "24",
+        "type": "true-false",
+        "question": "In 'I had my laptop repaired yesterday', the causative structure normally implies someone else performed the repair.",
+        "answer": [
+            "true"
+        ],
+        "explanation": "'Have/get + object + past participle' typically expresses arranging for a service to be done by another person.",
+        "translation": "Trong câu 'I had my laptop repaired yesterday', cấu trúc nhờ vả thường ngụ ý người khác đã thực hiện việc sửa chữa."
+    },
+    {
+        "id": "25",
+        "type": "true-false",
+        "question": "'Scarcely had the curtain risen than the fire alarm went off' uses the correct correlative conjunction.",
+        "answer": [
+            "false"
+        ],
+        "explanation": "'Scarcely' and 'hardly' pair with 'when', while 'no sooner' pairs with 'than'.",
+        "translation": "Câu 'Scarcely had the curtain risen than the fire alarm went off' dùng đúng cặp liên từ tương quan."
+    },
+    {
+        "id": "26",
+        "type": "fill-in-the-blank",
+        "question": "If only we <blank> booked the ferry tickets earlier, we wouldn't be stranded at the port right now.",
+        "answer": [
+            "had"
+        ],
+        "explanation": "'If only + past perfect' ('had booked') expresses regret about a past action affecting the present.",
+        "translation": "Giá mà chúng ta đã đặt vé phà sớm hơn thì bây giờ đã không bị mắc kẹt ở cảng."
+    },
+    {
+        "id": "27",
+        "type": "fill-in-the-blank",
+        "question": "Provided <blank> all participants sign the waiver, the trial will begin on Monday morning.",
+        "answer": [
+            "that"
+        ],
+        "explanation": "'Provided that' introduces a formal condition equivalent to 'on condition that'.",
+        "translation": "Miễn là tất cả người tham gia ký giấy miễn trừ, thử nghiệm sẽ bắt đầu vào sáng thứ Hai."
+    },
+    {
+        "id": "28",
+        "type": "fill-in-the-blank",
+        "question": "The streetlights are wet, so it <blank> have rained heavily while we were inside the cinema.",
+        "answer": [
+            "must"
+        ],
+        "explanation": "'Must have + past participle' expresses strong positive deduction about a past event based on present evidence.",
+        "translation": "Đường phố ướt sũng, vậy chắc hẳn trời đã mưa rất to trong lúc chúng ta ở trong rạp phim."
+    },
+    {
+        "id": "29",
+        "type": "fill-in-the-blank",
+        "question": "Not <blank> the weather improves significantly will the expedition leave base camp.",
+        "answer": [
+            "until"
+        ],
+        "explanation": "'Not until + clause' at the start of a sentence triggers subject-auxiliary inversion in the main clause ('will the expedition leave').",
+        "translation": "Phải đến khi thời tiết cải thiện đáng kể thì đoàn thám hiểm mới rời trại căn cứ."
+    },
+    {
+        "id": "30",
+        "type": "fill-in-the-blank",
+        "question": "She denied <blank> shared any confidential pricing sheets with the competing vendor.",
+        "answer": [
+            "having"
+        ],
+        "explanation": "'Deny' takes a gerund; 'having + past participle' ('having shared') emphasizes that the denied action occurred earlier.",
+        "translation": "Cô ấy phủ nhận việc từng chia sẻ bất kỳ bảng giá bảo mật nào với nhà cung cấp đối thủ."
+    }
+]

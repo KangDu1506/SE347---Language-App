@@ -31,7 +31,9 @@ document.addEventListener('DOMContentLoaded', () => {
         dirty: false,
         saving: false,
         submitting: false,
-        submitted: false
+        submitted: false,
+        leaving: false,
+        pendingExitUrl: null
     };
 
     const categoryLabels = {
@@ -179,6 +181,12 @@ document.addEventListener('DOMContentLoaded', () => {
         if (fill) {
             const pct = total > 0 ? Math.round((answeredCount / total) * 100) : 0;
             fill.style.width = `${pct}%`;
+        }
+
+        const progressbar = $('[data-take-progressbar]');
+        if (progressbar) {
+            progressbar.setAttribute('aria-valuemax', String(Math.max(1, total)));
+            progressbar.setAttribute('aria-valuenow', String(answeredCount));
         }
     }
 
@@ -380,7 +388,14 @@ document.addEventListener('DOMContentLoaded', () => {
             : t('trial_take.submit', 'Nộp bài');
         root.querySelectorAll('[data-take-open-submit]').forEach(btn => {
             btn.textContent = label;
+            if (busy) btn.setAttribute('aria-busy', 'true');
+            else btn.removeAttribute('aria-busy');
         });
+        const confirmSubmit = $('[data-take-confirm-submit]');
+        if (confirmSubmit) {
+            if (busy) confirmSubmit.setAttribute('aria-busy', 'true');
+            else confirmSubmit.removeAttribute('aria-busy');
+        }
     }
 
     async function submitAttempt({ auto = false } = {}) {
@@ -403,6 +418,8 @@ document.addEventListener('DOMContentLoaded', () => {
             const result = await window.AppApi.post(`/api/quiz-attempts/${encodeURIComponent(attemptId)}/submit`, payload);
             state.submitted = true;
             state.dirty = false;
+            state.leaving = true;
+            window.TrialTestSession?.clear(state.session.quiz, attemptId);
             window.location.assign(resultUrl(result?.attemptId ?? attemptId));
         } catch (error) {
             if (error?.status === 401) return;
@@ -410,6 +427,8 @@ document.addEventListener('DOMContentLoaded', () => {
             if (code === 'attempt_not_in_progress') {
                 state.submitted = true;
                 state.dirty = false;
+                state.leaving = true;
+                window.TrialTestSession?.clear(state.session.quiz, attemptId);
                 window.location.replace(resultUrl(attemptId));
                 return;
             }
@@ -427,7 +446,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function renderQuestionCard(q, index, total, savedMap) {
-        const li = el('li', 'trial-take-q');
+        const li = el('li', 'sticker trial-take-q');
         li.dataset.questionId = q.questionId;
         li.dataset.questionType = q.type;
         li.hidden = index !== 0;
@@ -441,7 +460,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const head = el('div', 'trial-take-q__head');
         head.append(
-            el('span', 'trial-take-q__no', t('trial_take.question_label', 'Câu {order}/{total}', { order: index + 1, total })),
+            el('span', 'tag trial-take-q__no', t('trial_take.question_label', 'Câu {order}/{total}', { order: index + 1, total })),
             el('span', 'trial-take-q__type', typeLabels[q.type] || q.type)
         );
         li.appendChild(head);
@@ -490,7 +509,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (partIdx < parts.length - 1) {
                         const input = document.createElement('input');
                         input.type = 'text';
-                        input.className = 'trial-take-blank';
+                        input.className = 'input trial-take-blank';
                         input.autocomplete = 'off';
                         input.spellcheck = false;
                         input.placeholder = t('trial_take.blank_placeholder', 'Nhập đáp án...');
@@ -512,7 +531,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 for (let b = 0; b < blankTotal; b++) {
                     const input = document.createElement('input');
                     input.type = 'text';
-                    input.className = 'trial-take-blank trial-take-blank--block';
+                    input.className = 'input trial-take-blank trial-take-blank--block';
                     input.autocomplete = 'off';
                     input.spellcheck = false;
                     input.placeholder = t('trial_take.blank_placeholder', 'Nhập đáp án...');
@@ -597,13 +616,13 @@ document.addEventListener('DOMContentLoaded', () => {
         const tags = $('[data-take-tags]');
         if (tags) {
             tags.replaceChildren();
-            if (quiz.cefrLevel) tags.append(el('span', 'trial-tag', quiz.cefrLevel));
+            if (quiz.cefrLevel) tags.append(el('span', 'tag trial-tag', quiz.cefrLevel));
             if (quiz.category) {
                 const label = categoryLabels[quiz.category]?.() || quiz.category;
-                tags.append(el('span', 'trial-tag trial-tag--source', label));
+                tags.append(el('span', 'tag trial-tag trial-tag--source', label));
             }
             if (Number.isFinite(quiz.passScore)) {
-                tags.append(el('span', 'trial-tag', `${quiz.passScore}%`));
+                tags.append(el('span', 'tag trial-tag', `${quiz.passScore}%`));
             }
         }
 
@@ -612,9 +631,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
         try {
             const url = new URL(window.location.href);
+            url.searchParams.delete('restart');
             url.searchParams.set('attemptId', String(session.attemptId));
             window.history.replaceState(null, '', url.toString());
         } catch { /* Ignore history restrictions */ }
+
+        window.TrialTestSession?.register(quiz, session.attemptId, { paused: false });
+        window.TrialTestSession?.register(quizKey, session.attemptId, { paused: false });
 
         const savedMap = new Map();
         for (const item of (session.answers || [])) {
@@ -663,7 +686,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
         showView('loading');
         try {
-            const session = await window.AppApi.post(`/api/quizzes/${encodeURIComponent(quizKey)}/attempts`);
+            const search = new URLSearchParams(window.location.search);
+            const wantsRestart = search.get('restart') === '1';
+            const existingInSession = window.TrialTestSession?.get(quizKey);
+            // Chỉ giữ lượt làm bài trong phạm vi phiên trình duyệt hiện tại:
+            // nếu người dùng chọn Bắt đầu lại hoặc mở ở phiên mới (không có trong sessionStorage), tạo lượt mới.
+            const shouldRestart = wantsRestart || !existingInSession;
+            const endpoint = `/api/quizzes/${encodeURIComponent(quizKey)}/attempts${shouldRestart ? '?restart=true' : ''}`;
+            const session = await window.AppApi.post(endpoint);
             renderSession(session);
         } catch (error) {
             if (error?.status === 401) return;
@@ -711,6 +741,120 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    function openExitDialog(targetUrl) {
+        if (!state.session || state.submitting || state.submitted || state.leaving) return;
+        const dialog = $('[data-take-exit-dialog]');
+        const fallbackUrl = quizDetailUrl(state.session.quiz);
+        state.pendingExitUrl = targetUrl || fallbackUrl;
+        if (!dialog || typeof dialog.showModal !== 'function') {
+            handleExitAction('pause');
+            return;
+        }
+
+        const questions = state.session.questions || [];
+        const total = questions.length;
+        const done = questions.filter(isQuestionAnswered).length;
+        const summaryEl = $('[data-take-exit-summary]');
+        if (summaryEl) {
+            summaryEl.textContent = t('trial_take.exit_summary', 'Bạn đã trả lời {done}/{total} câu hỏi. Bạn muốn xử lý lượt thi này thế nào?', { done, total });
+        }
+        const timerNote = $('[data-take-exit-timer-note]');
+        if (timerNote) timerNote.hidden = state.deadlineMs === null;
+
+        dialog.showModal();
+    }
+
+    function setExitDialogBusy(busy, activeAction) {
+        const dialog = $('[data-take-exit-dialog]');
+        if (!dialog) return;
+        dialog.querySelectorAll('button').forEach(btn => {
+            btn.disabled = busy;
+            btn.removeAttribute('aria-busy');
+        });
+        if (busy && activeAction) {
+            const target = dialog.querySelector(`[data-take-exit-${activeAction}]`);
+            target?.setAttribute('aria-busy', 'true');
+        }
+    }
+
+    async function handleExitAction(action) {
+        const dialog = $('[data-take-exit-dialog]');
+        if (action === 'continue') {
+            state.pendingExitUrl = null;
+            dialog?.close();
+            return;
+        }
+
+        if (!state.session || state.leaving) return;
+        const destination = state.pendingExitUrl || quizDetailUrl(state.session.quiz);
+        const attemptId = state.session.attemptId;
+        const quiz = state.session.quiz;
+
+        if (state.saveTimerId) {
+            window.clearTimeout(state.saveTimerId);
+            state.saveTimerId = 0;
+        }
+
+        setExitDialogBusy(true, action);
+
+        if (action === 'pause') {
+            try {
+                await window.AppApi.put(`/api/quiz-attempts/${encodeURIComponent(attemptId)}/answers`, {
+                    answers: collectAnswers()
+                });
+            } catch (error) {
+                if (error?.status === 401) return;
+                const code = error?.body?.code;
+                if (code === 'attempt_expired') {
+                    setExitDialogBusy(false);
+                    dialog?.close();
+                    setBanner(t('trial_take.expired_notice', 'Đã hết thời gian làm bài. Hệ thống đang tự động nộp kết quả...'), 'warning');
+                    submitAttempt({ auto: true });
+                    return;
+                }
+                if (code === 'attempt_not_in_progress') {
+                    state.leaving = true;
+                    state.submitted = true;
+                    window.TrialTestSession?.clear(quiz, attemptId);
+                    window.TrialTestSession?.clear(quizKey, attemptId);
+                    window.location.replace(resultUrl(attemptId));
+                    return;
+                }
+            }
+
+            window.TrialTestSession?.markPaused(quiz, attemptId);
+            window.TrialTestSession?.markPaused(quizKey, attemptId);
+            state.leaving = true;
+            state.dirty = false;
+            stopTimer();
+            dialog?.close();
+            window.location.assign(destination);
+            return;
+        }
+
+        if (action === 'terminate') {
+            try {
+                await window.AppApi.post(`/api/quiz-attempts/${encodeURIComponent(attemptId)}/abandon`);
+            } catch (error) {
+                if (error?.status === 401) return;
+                const code = error?.body?.code;
+                if (code !== 'attempt_not_in_progress') {
+                    setExitDialogBusy(false);
+                    window.AppToast?.error(error?.message || t('trial_take.exit_terminate_failed', 'Không thể hủy lượt thi lúc này. Vui lòng thử lại.'));
+                    return;
+                }
+            }
+
+            window.TrialTestSession?.clear(quiz, attemptId);
+            window.TrialTestSession?.clear(quizKey, attemptId);
+            state.leaving = true;
+            state.dirty = false;
+            stopTimer();
+            dialog?.close();
+            window.location.assign(destination);
+        }
+    }
+
     $('[data-take-prev]')?.addEventListener('click', () => setActiveQuestion(state.activeIndex - 1, { focus: true }));
     $('[data-take-next]')?.addEventListener('click', () => setActiveQuestion(state.activeIndex + 1, { focus: true }));
     $('[data-take-flag]')?.addEventListener('click', () => {
@@ -734,9 +878,40 @@ document.addEventListener('DOMContentLoaded', () => {
         if (event.target === confirmDialog) confirmDialog.close();
     });
 
+    const exitDialog = $('[data-take-exit-dialog]');
+    $('[data-take-open-exit]')?.addEventListener('click', () => openExitDialog(quizDetailUrl(state.session?.quiz)));
+    $('[data-take-exit-continue]')?.addEventListener('click', () => handleExitAction('continue'));
+    $('[data-take-exit-pause]')?.addEventListener('click', () => handleExitAction('pause'));
+    $('[data-take-exit-terminate]')?.addEventListener('click', () => handleExitAction('terminate'));
+    exitDialog?.addEventListener('click', event => {
+        if (event.target === exitDialog && !state.leaving) handleExitAction('continue');
+    });
+
+    // Chặn các liên kết chuyển trang trong ứng dụng (header, breadcrumb, logo...) khi đang làm bài để hiện hộp thoại 3 lựa chọn
+    document.addEventListener('click', event => {
+        if (!state.session || state.submitting || state.submitted || state.leaving) return;
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        const anchor = event.target instanceof Element ? event.target.closest('a[href]') : null;
+        if (!anchor) return;
+        if (anchor.hasAttribute('download') || (anchor.target && anchor.target !== '_self')) return;
+        const rawHref = anchor.getAttribute('href') || '';
+        if (!rawHref || rawHref.startsWith('#') || rawHref.startsWith('mailto:') || rawHref.startsWith('tel:') || rawHref.startsWith('javascript:')) return;
+
+        let targetUrl;
+        try {
+            targetUrl = new URL(anchor.href, window.location.href);
+        } catch {
+            return;
+        }
+        if (targetUrl.pathname === window.location.pathname && targetUrl.search === window.location.search) return;
+
+        event.preventDefault();
+        openExitDialog(targetUrl.href);
+    }, true);
+
     document.addEventListener('keydown', event => {
         if (!state.session || state.submitting || state.submitted) return;
-        if (confirmDialog?.open) return;
+        if (confirmDialog?.open || exitDialog?.open) return;
         const tag = document.activeElement?.tagName;
         if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
         if (event.key === 'ArrowLeft') {
@@ -749,7 +924,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     window.addEventListener('beforeunload', event => {
-        if (state.dirty && !state.submitted && !state.submitting) {
+        if (state.session && !state.submitted && !state.submitting && !state.leaving) {
             event.preventDefault();
             event.returnValue = '';
         }

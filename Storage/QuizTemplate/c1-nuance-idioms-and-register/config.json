@@ -1,0 +1,18 @@
+{
+    "$schema": "../../LessonTemplate/schemas/QuizConfig.schema.json",
+    "id": "c1-nuance-idioms-and-register",
+    "title": "C1 Discourse, Register & Idiomatic Nuance",
+    "description": "30-question C1 speaking & pragmatics test in 20 minutes covering diplomatic softening, register control, debate markers, and idiomatic precision.",
+    "category": "speaking",
+    "topic": "Register & Pragmatics",
+    "level": "C1",
+    "questions": "./questions.json",
+    "time-limit-seconds": 1200,
+    "pass-score": 70,
+    "xp-reward": 150,
+    "shuffle-questions": false,
+    "shuffle-answers": true,
+    "show-results-immediately": true,
+    "allow-retake": true,
+    "show-explanations": true
+}

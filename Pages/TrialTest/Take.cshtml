@@ -12,6 +12,7 @@
 @section Scripts {
     <partial name="_SupabaseClient" />
     <script src="~/js/Shared/api.js" asp-append-version="true" defer></script>
+    <script src="~/js/Shared/trialtest-session.js" asp-append-version="true" defer></script>
     <script src="~/js/auth-guard.js" asp-append-version="true" defer></script>
     <script src="~/js/trialtest-take.js" asp-append-version="true" defer></script>
 }
@@ -25,21 +26,21 @@
         <span aria-current="page" data-i18n="trial_take.breadcrumb_take">Làm bài</span>
     </nav>
 
-    <section class="trial-state trial-take-loading" data-take-view="loading" role="status" aria-busy="true" aria-live="polite">
-        <strong data-i18n="trial_take.loading">Đang chuẩn bị đề thi...</strong>
-        <div class="trial-take-skeleton" aria-hidden="true"></div>
-        <div class="trial-take-skeleton trial-take-skeleton--short" aria-hidden="true"></div>
+    <section class="trial-take-loading" data-take-view="loading" role="status" aria-busy="true" aria-live="polite">
+        <p class="visually-hidden" data-i18n="trial_take.loading">Đang chuẩn bị đề thi...</p>
+        <div class="trial-take-skeleton trial-take-skeleton--hud" aria-hidden="true"></div>
+        <div class="trial-take-skeleton trial-take-skeleton--card" aria-hidden="true"></div>
     </section>
 
-    <section class="trial-state trial-state--error trial-take-error" data-take-view="error" role="alert" hidden>
-        <svg class="foxy trial-take-error__foxy" aria-hidden="true"><use data-take-error-foxy href="/images/mascot/foxy.svg#foxy-sad" /></svg>
-        <strong data-take-error-title data-i18n="trial_take.error_title">Chưa bắt đầu được bài thi.</strong>
-        <span data-take-error-message data-i18n="trial_take.error_default">Vui lòng thử lại sau.</span>
-        <div class="trial-detail-error-actions" data-take-error-actions></div>
+    <section class="sticker trial-take-message" data-take-view="error" role="alert" hidden>
+        <svg class="foxy trial-take-message__fox" aria-hidden="true"><use data-take-error-foxy href="/images/mascot/foxy.svg#foxy-sad" /></svg>
+        <h1 data-take-error-title data-i18n="trial_take.error_title">Chưa bắt đầu được bài thi.</h1>
+        <p data-take-error-message data-i18n="trial_take.error_default">Vui lòng thử lại sau.</p>
+        <div class="trial-take-message__actions" data-take-error-actions></div>
     </section>
 
     <div class="trial-take-workspace" data-take-view="ready" hidden>
-        <header class="trial-take-hud">
+        <header class="sticker trial-take-hud">
             <div class="trial-take-hud__info">
                 <div class="trial-card__top" data-take-tags></div>
                 <h1 data-take-title></h1>
@@ -56,35 +57,43 @@
                     <span data-take-save-text data-i18n="trial_take.draft_saved">Đã lưu nháp</span>
                 </div>
 
-                <button type="button" class="trial-primary-action trial-take-submit-btn" data-take-open-submit data-i18n="trial_take.submit">Nộp bài</button>
+                <button type="button" class="btn btn--secondary" data-take-open-exit data-i18n="trial_take.exit_btn">Thoát</button>
+                <button type="button" class="btn btn--primary" data-take-open-submit data-i18n="trial_take.submit">Nộp bài</button>
             </div>
 
             <div class="trial-take-progress">
                 <span class="trial-take-progress__text" data-take-progress-text></span>
-                <div class="trial-take-progress__track" aria-hidden="true">
+                <div class="trial-take-progress__track"
+                     role="progressbar"
+                     data-take-progressbar
+                     aria-label="Tiến độ câu hỏi"
+                     data-i18n-aria-label="lesson.game_progress_aria"
+                     aria-valuemin="0"
+                     aria-valuemax="1"
+                     aria-valuenow="0">
                     <span class="trial-take-progress__fill" data-take-progress-fill></span>
                 </div>
             </div>
         </header>
 
-        <p class="trial-take-banner" data-take-banner role="status" hidden></p>
+        <p class="sticker trial-take-banner" data-take-banner role="status" hidden></p>
 
         <div class="trial-take-layout">
             <section class="trial-take-stage" aria-live="polite">
                 <ol class="trial-take-questions" data-take-questions></ol>
 
                 <div class="trial-take-nav">
-                    <button type="button" class="btn" data-take-prev data-i18n="trial_take.prev">← Câu trước</button>
-                    <button type="button" class="btn trial-take-flag-btn" data-take-flag aria-pressed="false" data-i18n="trial_take.flag_add">Đánh dấu xem lại</button>
+                    <button type="button" class="btn btn--secondary" data-take-prev data-i18n="trial_take.prev">← Câu trước</button>
+                    <button type="button" class="btn btn--secondary trial-take-flag-btn" data-take-flag aria-pressed="false" data-i18n="trial_take.flag_add">Đánh dấu xem lại</button>
                     <button type="button" class="btn btn--ink" data-take-next data-i18n="trial_take.next">Câu tiếp →</button>
-                    <button type="button" class="trial-primary-action trial-take-nav-submit" data-take-open-submit data-take-nav-submit hidden data-i18n="trial_take.submit">Nộp bài</button>
+                    <button type="button" class="btn btn--primary" data-take-open-submit data-take-nav-submit hidden data-i18n="trial_take.submit">Nộp bài</button>
                 </div>
             </section>
 
-            <aside class="trial-take-sidebar" aria-label="Danh sách câu hỏi" data-i18n-aria-label="trial_take.palette_title">
+            <aside class="sticker trial-take-sidebar" aria-label="Danh sách câu hỏi" data-i18n-aria-label="trial_take.palette_title">
                 <div class="trial-take-sidebar__head">
                     <h2 data-i18n="trial_take.palette_title">Danh sách câu hỏi</h2>
-                    <span class="trial-take-sidebar__count" data-take-sidebar-count></span>
+                    <span class="tag trial-take-sidebar__count" data-take-sidebar-count></span>
                 </div>
 
                 <div class="trial-take-palette" data-take-palette role="list"></div>
@@ -96,20 +105,34 @@
                     <li><span class="trial-take-swatch"></span><span data-i18n="trial_take.legend_unanswered">Chưa làm</span></li>
                 </ul>
 
-                <button type="button" class="trial-primary-action trial-take-sidebar__submit" data-take-open-submit data-i18n="trial_take.submit">Nộp bài</button>
+                <button type="button" class="btn btn--primary btn--block" data-take-open-submit data-i18n="trial_take.submit">Nộp bài</button>
             </aside>
         </div>
     </div>
 
     <dialog class="trial-take-dialog" data-take-confirm-dialog aria-labelledby="trial-take-confirm-title">
-        <div class="trial-take-dialog__card">
+        <div class="sticker trial-take-dialog__card">
             <h2 id="trial-take-confirm-title" data-i18n="trial_take.confirm_title">Xác nhận nộp bài?</h2>
             <p class="trial-take-dialog__summary" data-take-confirm-summary></p>
             <p class="trial-take-dialog__note" data-take-confirm-note hidden></p>
             <p class="trial-take-dialog__note trial-take-dialog__note--flag" data-take-confirm-flagged hidden></p>
             <div class="trial-take-dialog__actions">
-                <button type="button" class="btn" data-take-confirm-cancel data-i18n="trial_take.confirm_cancel">Quay lại làm tiếp</button>
+                <button type="button" class="btn btn--secondary" data-take-confirm-cancel data-i18n="trial_take.confirm_cancel">Quay lại làm tiếp</button>
                 <button type="button" class="btn btn--ink" data-take-confirm-submit data-i18n="trial_take.confirm_submit">Nộp bài ngay</button>
+            </div>
+        </div>
+    </dialog>
+
+    <dialog class="trial-take-dialog" data-take-exit-dialog aria-labelledby="trial-take-exit-title">
+        <div class="sticker trial-take-dialog__card">
+            <h2 id="trial-take-exit-title" data-i18n="trial_take.exit_title">Thoát khỏi bài thi?</h2>
+            <p class="trial-take-dialog__summary" data-take-exit-summary></p>
+            <p class="trial-take-dialog__note is-warning" data-take-exit-session-note data-i18n="trial_take.exit_session_note">Nếu tạm dừng, lượt làm bài và đáp án nháp chỉ được giữ trong phiên trình duyệt này.</p>
+            <p class="trial-take-dialog__note trial-take-dialog__note--flag" data-take-exit-timer-note hidden data-i18n="trial_take.exit_timer_note">Đồng hồ đếm ngược vẫn tiếp tục chạy theo giờ máy chủ trong lúc bạn tạm dừng.</p>
+            <div class="trial-take-dialog__actions trial-take-dialog__actions--stack">
+                <button type="button" class="btn btn--ink btn--block" data-take-exit-continue data-i18n="trial_take.exit_continue">Tiếp tục làm bài</button>
+                <button type="button" class="btn btn--secondary btn--block" data-take-exit-pause data-i18n="trial_take.exit_pause">Tạm dừng &amp; lưu nháp</button>
+                <button type="button" class="btn btn--danger btn--block" data-take-exit-terminate data-i18n="trial_take.exit_terminate">Kết thúc &amp; hủy lượt thi</button>
             </div>
         </div>
     </dialog>
