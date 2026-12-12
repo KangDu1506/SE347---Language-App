@@ -39,8 +39,15 @@ body.has-drawer-open { overflow: hidden; }
     position: sticky;
     top: 0;
     z-index: 100;
-    border-bottom: var(--border-sticker);
-    background: var(--bg-main);
+    border-bottom: 0;
+    background: linear-gradient(
+        to bottom,
+        var(--bg-main) 0%,
+        var(--bg-main) 54%,
+        color-mix(in srgb, var(--bg-main) 78%, transparent) 75%,
+        color-mix(in srgb, var(--bg-main) 32%, transparent) 90%,
+        transparent 100%
+    );
     font-family: var(--font-sans);
     font-size: var(--fs-md);
     line-height: var(--lh-body);
@@ -218,35 +225,27 @@ body.has-drawer-open { overflow: hidden; }
     text-align: left;
 }
 
-/* Desktop: thanh đầu trang cố định chiều cao; thanh điều hướng dọc (pill dock) ghim mép trái viewport */
+/* Desktop: đầu trang thoáng hơn với nền mờ dần từ trên xuống, thanh điều hướng pill căn giữa tuyệt đối */
 @media (min-width: 761px) {
     :root {
-        --site-header-height: 76px;
-        --site-nav-dock-left: 14px;
-        --site-nav-dock-width: 102px;
-        --site-nav-dock-clearance: 130px;
+        --site-header-height: 98px;
     }
 
-    body.has-site-header {
-        box-sizing: border-box;
-        padding-left: var(--site-nav-dock-clearance);
-    }
+    .site-header { pointer-events: none; }
 
-    body.has-site-header > .site-header {
-        margin-left: calc(-1 * var(--site-nav-dock-clearance));
-    }
-
-    body.has-site-header > .site-footer {
-        margin-left: calc(-1 * var(--site-nav-dock-clearance));
-        padding-left: var(--site-nav-dock-clearance);
-    }
+    .site-header__inner > a,
+    .site-header__inner > button,
+    .site-nav,
+    .site-header__logout,
+    .preferences-menu { pointer-events: auto; }
 
     .site-header__inner {
+        position: relative;
         gap: var(--space-4);
-        width: 100%;
+        width: min(1280px, calc(100% - 40px));
         height: var(--site-header-height);
         min-height: var(--site-header-height);
-        padding: 10px 20px;
+        padding: 12px 0 22px;
     }
 
     .site-header__menu-btn,
@@ -258,57 +257,48 @@ body.has-drawer-open { overflow: hidden; }
     .site-drawer__footer { display: contents; }
 
     .site-nav {
-        position: fixed;
-        top: calc(50% + 39px);
-        left: var(--site-nav-dock-left);
-        z-index: 120;
-        transform: translateY(-50%);
-        display: grid;
-        grid-template-columns: 84px;
-        grid-auto-flow: row;
-        grid-auto-rows: 68px;
-        align-items: stretch;
-        gap: 6px;
-        width: var(--site-nav-dock-width);
-        margin: 0;
-        padding: 6px;
+        order: 0;
+        display: inline-flex;
+        flex: 0 0 auto;
+        align-items: center;
+        gap: 4px;
+        height: 54px;
+        margin: 0 auto;
+        padding: 4px;
         border: var(--border-sticker);
-        border-radius: 22px;
+        border-radius: var(--radius-pill);
         background: var(--bg-card);
         box-shadow: var(--shadow-sticker-sm);
     }
 
     .site-nav > .site-nav__link {
-        display: flex;
-        flex-direction: column;
+        display: inline-flex;
+        flex-direction: row;
         align-items: center;
         justify-content: center;
-        gap: 4px;
-        width: 100%;
-        height: 100%;
-        min-height: 0;
-        padding: 6px 5px;
+        gap: 7px;
+        height: 40px;
+        min-height: 40px;
+        padding: 0 15px;
         border: 2px solid transparent;
-        border-radius: 16px;
+        border-radius: var(--radius-pill);
         color: var(--text-secondary);
         background: transparent;
         box-shadow: none;
         font-family: var(--font-sans);
-        font-size: 11.5px;
+        font-size: var(--fs-sm);
         font-weight: var(--fw-bold);
-        line-height: 1.15;
+        line-height: 1;
         text-align: center;
-        white-space: normal;
-        overflow-wrap: break-word;
-        word-break: normal;
+        white-space: nowrap;
         transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), box-shadow .12s ease, transform .12s ease;
     }
 
     .site-nav > .site-nav__link .site-nav__icon {
         display: block;
-        width: 21px;
-        height: 21px;
-        stroke-width: 1.9;
+        width: 17px;
+        height: 17px;
+        stroke-width: 2.1;
     }
 
     .site-nav > .site-nav__link:hover {
@@ -339,7 +329,7 @@ body.has-drawer-open { overflow: hidden; }
     }
 
     .site-nav > .site-nav__link.is-active .site-nav__icon {
-        stroke-width: 2.25;
+        stroke-width: 2.3;
     }
 
     .site-nav__link[href="/Account/Profile"] { order: 1; margin-left: auto; }
@@ -347,13 +337,27 @@ body.has-drawer-open { overflow: hidden; }
     .site-header .preferences-menu { order: 3; }
 }
 
-@media (min-width: 761px) and (max-height: 440px) {
+@media (min-width: 1200px) {
     .site-nav {
-        top: calc(var(--site-header-height) + var(--line) + 10px);
-        transform: none;
-        max-height: calc(100vh - var(--site-header-height) - var(--line) - 20px);
-        overflow-y: auto;
+        position: absolute;
+        left: 50%;
+        top: calc(50% - 5px);
+        transform: translate(-50%, -50%);
+        margin: 0;
     }
+}
+
+@media (min-width: 761px) and (max-width: 1199px) {
+    .site-header__inner { gap: var(--space-3); }
+    .site-nav > .site-nav__link { padding: 0 12px; gap: 6px; }
+    .site-nav__link[href="/Account/Profile"] { margin-left: 0; }
+    .site-nav__link--profile .header-profile__name { max-width: 110px; }
+}
+
+@media (min-width: 761px) and (max-width: 959px) {
+    .site-nav > .site-nav__link { padding: 0 10px; gap: 5px; font-size: 13px; }
+    .site-nav__link--profile { width: 42px; padding: 3px; gap: 0; }
+    .site-nav__link--profile .header-profile__name { display: none; }
 }
 
 .site-header__logout {
@@ -417,7 +421,7 @@ body.has-drawer-open { overflow: hidden; }
     .site-header.is-preferences-open,
     .site-header:has([data-preferences-menu][open]) { z-index: 1010; }
 
-    .site-header__inner { gap: var(--space-3); min-height: 64px; width: calc(100% - 32px); }
+    .site-header__inner { gap: var(--space-3); min-height: 74px; width: calc(100% - 32px); padding: 8px 0 14px; }
 
     .site-nav__link--profile {
         flex: 0 1 auto;
