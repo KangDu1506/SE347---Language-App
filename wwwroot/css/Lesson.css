@@ -11,7 +11,8 @@
 .lesson-crumbs a { text-decoration: underline 2px transparent; text-underline-offset: 4px; }
 .lesson-crumbs a:hover { color: var(--text-primary); text-decoration-color: currentColor; }
 .lesson-crumbs [aria-current] { color: var(--text-primary); }
-/* Chưa có tên bài (đang tải / lỗi): ẩn dấu "/" */
+/* Chưa có tên bài (đang tải / lỗi): ẩn dấu "/" và link rỗng */
+.lesson-crumbs a[data-lesson-crumb]:empty { display: none; }
 .lesson-crumbs:has([data-lesson-crumb]:empty) > [aria-hidden] { display: none; }
 
 /* ---------- Đang tải ---------- */
@@ -24,6 +25,7 @@
     animation: lesson-shimmer 1.2s linear infinite;
 }
 .lesson-skel--hero { height: 230px; }
+.lesson-skel--subhead { height: 148px; }
 @keyframes lesson-shimmer { to { background-position: -150% 0; } }
 
 /* ---------- Không tìm thấy / lỗi: canh giữa ---------- */
@@ -48,7 +50,64 @@
 .lesson-hero__level { background: var(--surface-sand); }
 .lesson-hero h1 { margin: 12px 0 8px; font-family: var(--font-display); font-size: clamp(34px, 4.6vw, 54px); line-height: 1; letter-spacing: -.03em; overflow-wrap: anywhere; }
 .lesson-hero__desc { max-width: 560px; margin: 0 0 22px; font-size: var(--fs-lg); font-weight: 500; }
-.lesson-hero .btn--ink, .lesson-outro .btn--ink { box-shadow: 4px 4px 0 var(--bg-main); }
+.lesson-hero__actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.lesson-hero .btn--ink, .lesson-outro .btn--ink, .lesson-subhead .btn--ink { box-shadow: 4px 4px 0 var(--bg-main); }
+
+/* ---------- Phần đầu trang con (/Learn, /Quiz) ---------- */
+.lesson-subhead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 18px 24px;
+    padding: 22px 28px;
+    background: var(--surface-mint);
+}
+.lesson-subhead--quiz { background: var(--surface-pink); }
+.lesson-subhead__body { flex: 1 1 360px; min-width: 0; }
+.lesson-subhead h1 { margin: 10px 0 6px; font-family: var(--font-display); font-size: clamp(26px, 3.6vw, 40px); line-height: 1.05; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.lesson-subhead__desc { margin: 0; max-width: 620px; font-size: var(--fs-md); font-weight: var(--fw-semibold); }
+.lesson-subhead__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+
+/* ---------- Thẻ các phần bài học trên trang tổng quan ---------- */
+.lesson-modules { padding-top: 34px; }
+.lesson-modules__head { margin-bottom: 20px; }
+.lesson-modules__head h2 { margin: 0 0 6px; font-family: var(--font-display); font-size: clamp(26px, 3vw, 32px); line-height: 1.05; }
+.lesson-modules__head p { margin: 0; color: var(--text-secondary); font-weight: var(--fw-semibold); }
+
+.lesson-modules__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.lesson-module { display: flex; flex-direction: column; overflow: hidden; background: var(--bg-card); }
+.lesson-module__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 14px 18px;
+    border-bottom: var(--border-sticker);
+    background: var(--surface-mint);
+}
+.lesson-module--flashcard .lesson-module__top { background: var(--surface-sand); }
+.lesson-module--quiz .lesson-module__top { background: var(--surface-pink); }
+.lesson-module__step {
+    display: grid;
+    width: 38px;
+    height: 38px;
+    place-items: center;
+    border: var(--border-sticker-thin);
+    border-radius: 10px;
+    background: var(--bg-card);
+    box-shadow: var(--shadow-sticker-sm);
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: var(--fw-heavy);
+    transform: rotate(-4deg);
+}
+.lesson-module__meta { background: var(--bg-card); color: var(--paper-text); }
+.lesson-module__meta.is-completed { background: var(--surface-mint); }
+.lesson-module h3 { margin: 18px 20px 8px; font-family: var(--font-display); font-size: 22px; line-height: 1.15; }
+.lesson-module p { margin: 0 20px 18px; flex: 1 0 auto; color: var(--text-secondary); font-size: var(--fs-sm); font-weight: var(--fw-semibold); line-height: 1.5; }
+.lesson-module__actions { display: flex; flex-wrap: wrap; gap: 10px; padding: 0 20px 20px; }
+.lesson-modules__complete { margin-top: 22px; }
 
 .lesson-hero__side { display: grid; justify-items: center; }
 .lesson-hero__fox { position: relative; z-index: 1; width: 120px; height: 120px; margin-bottom: -14px; }
@@ -177,12 +236,15 @@
 .lesson-outro__text { flex: 1; min-width: 0; }
 .lesson-outro h2 { margin: 0 0 4px; font-family: var(--font-display); font-size: 26px; line-height: 1.05; }
 .lesson-outro p { margin: 0; font-weight: var(--fw-semibold); }
+.lesson-outro__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 
 /* ---------- Nút đánh dấu đã học từng mục & Khu vực Quiz ---------- */
 .lesson-item__progress { grid-column: 1 / -1; display: flex; justify-content: flex-end; padding-top: 6px; }
 .lesson-item__complete[aria-pressed="true"] { background: var(--surface-mint); color: var(--paper-text); --ink: var(--paper-text); }
+.lesson-learn__complete { margin-top: 26px; }
 
 .lesson-quiz { margin-top: 32px; padding: 28px 30px; background: var(--bg-card); }
+.lesson-quiz--standalone { margin-top: 24px; }
 .lesson-quiz__head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 22px; }
 .lesson-quiz__head h2 { margin: 10px 0 4px; font-family: var(--font-display); font-size: clamp(26px, 3vw, 34px); line-height: 1.05; }
 .lesson-quiz__desc { margin: 0; color: var(--text-secondary); font-weight: var(--fw-semibold); }
@@ -260,13 +322,16 @@
     .lesson-hero__tags { padding-right: 96px; }
     .lesson-hero h1, .lesson-hero__desc { margin: 0; }
     .lesson-hero h1 { padding-right: 70px; }
-    .lesson-hero .btn--lg { order: 2; justify-self: start; }
+    .lesson-hero .btn--lg, .lesson-hero__actions { order: 2; justify-self: start; }
     .lesson-hero__fox { position: absolute; top: -34px; right: 12px; width: 100px; height: 100px; margin: 0; }
+    .lesson-modules__grid { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 720px) {
     .lesson-wrap { width: calc(100% - 32px); padding-top: 20px; }
     .lesson-hero { gap: 18px; padding: 22px 20px; }
+    .lesson-subhead { padding: 18px 20px; }
+    .lesson-subhead__actions { width: 100%; }
     .lesson-hero__stats { gap: 10px; }
     .lesson-stat { width: 84px; height: 84px; }
     .lesson-stat b { font-size: 32px; }
@@ -278,6 +343,7 @@
     .lesson-item__main, .lesson-item__main:has(> .lesson-item__examples:not([hidden])) { grid-template-columns: 1fr; padding: 16px 18px; }
     .lesson-item__image { max-height: 220px; }
     .lesson-outro { flex-direction: column; align-items: stretch; padding: 20px; text-align: center; }
+    .lesson-outro__actions { justify-content: center; }
     .lesson-outro__fox { align-self: center; margin: -50px 0 0; }
     .lesson-pager { grid-template-columns: 1fr; gap: 16px; }
     .lesson-pager__link--next { grid-column: auto; }
@@ -293,6 +359,8 @@
 [data-theme="dark"] :is(
     .lesson-message,
     .lesson-hero,
+    .lesson-subhead,
+    .lesson-module__top,
     .lesson-stat,
     .lesson-item__side,
     .lesson-empty,
@@ -303,6 +371,8 @@
     .lesson-message,
     .lesson-hero,
     .lesson-hero__side,
+    .lesson-subhead,
+    .lesson-module__top,
     .lesson-item__side,
     .lesson-empty,
     .lesson-outro,

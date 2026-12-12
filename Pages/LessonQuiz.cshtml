@@ -1,0 +1,117 @@
+@page "/Lesson/{lessonId}/Quiz"
+@*
+    Bài kiểm tra cuối bài (/Lesson/{lessonId}/Quiz): tách riêng khỏi trang thông tin và nội dung bài học
+    để người học tập trung làm bài và nộp chấm điểm ở server.
+*@
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Bài kiểm tra cuối bài";
+    var lessonId = RouteData.Values["lessonId"]?.ToString() ?? string.Empty;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/Lesson.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <partial name="_SupabaseClient" />
+    <script src="~/js/Shared/api.js" asp-append-version="true" defer></script>
+    <script src="~/js/auth-guard.js" asp-append-version="true" defer></script>
+    <script src="~/js/Shared/quiz-result.js" asp-append-version="true" defer></script>
+    <script src="~/js/Shared/lesson-core.js" asp-append-version="true" defer></script>
+    <script src="~/js/lesson-quiz.js" asp-append-version="true" defer></script>
+}
+
+<main class="lesson-page lesson-page--quiz" data-lesson-id="@lessonId" data-lesson-view="quiz">
+    <div class="lesson-wrap">
+        <nav class="lesson-crumbs" aria-label="Vị trí trang" data-i18n-aria-label="lesson.breadcrumb">
+            <a href="/Study" data-i18n="ui.study">Học tập</a>
+            <span aria-hidden="true">/</span>
+            <a data-back-to-lesson data-lesson-crumb href="/Study"></a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page" data-i18n="lesson.quiz_title">Bài kiểm tra cuối bài</span>
+        </nav>
+
+        <section class="lesson-loading" data-state="loading" aria-busy="true" aria-live="polite">
+            <p class="visually-hidden" data-i18n="lesson.loading">Đang tải bài học…</p>
+            <div class="lesson-skel lesson-skel--subhead"></div>
+            <div class="lesson-skel"></div>
+        </section>
+
+        <section class="sticker lesson-message" data-state="message" role="status" hidden>
+            <svg class="foxy lesson-message__fox" aria-hidden="true"><use href="/images/mascot/foxy.svg#foxy-sad" /></svg>
+            <h1 class="lesson-message__title" data-message-title></h1>
+            <p class="lesson-message__text" data-message-text></p>
+            <div class="lesson-message__actions">
+                <button class="btn btn--ink" type="button" data-action="retry" hidden data-i18n="lesson.retry">Thử lại</button>
+                <a class="btn" href="/Study" data-i18n="lesson.back_to_study">← Về trang Học tập</a>
+            </div>
+        </section>
+
+        <article class="lesson-ready" data-state="ready" hidden aria-labelledby="lesson-quiz-title">
+            <header class="sticker lesson-subhead lesson-subhead--quiz">
+                <div class="lesson-subhead__body">
+                    <div class="lesson-hero__tags">
+                        <span class="tag lesson-hero__level" data-lesson-level></span>
+                        <span class="tag" data-lesson-category></span>
+                        <span class="tag" data-lesson-topic lang="en"></span>
+                        <span class="tag lesson-quiz__status" data-lesson-progress-badge hidden></span>
+                    </div>
+                    <h1 id="lesson-quiz-title" data-i18n="lesson.quiz_title">Bài kiểm tra cuối bài</h1>
+                    <p class="lesson-subhead__desc" lang="en" data-lesson-name></p>
+                </div>
+                <div class="lesson-subhead__actions">
+                    <a class="btn" data-back-to-lesson href="#" data-i18n="lesson.back_to_overview">← Thông tin bài học</a>
+                    <a class="btn" data-action="open-learn" href="#" hidden data-i18n="lesson.open_learn">Học nội dung →</a>
+                    <a class="btn" data-action="review" href="#" hidden data-i18n="lesson.open_flashcard">Luyện Flashcard →</a>
+                </div>
+            </header>
+
+            <section id="lesson-quiz" class="sticker lesson-quiz lesson-quiz--standalone" data-lesson-quiz-section aria-labelledby="lesson-quiz-section-title">
+                <div class="lesson-quiz__head">
+                    <div>
+                        <span class="tag" data-i18n="lesson.quiz_tag">Kiểm tra củng cố</span>
+                        <h2 id="lesson-quiz-section-title" data-i18n="lesson.quiz_title">Bài kiểm tra cuối bài</h2>
+                        <p class="lesson-quiz__desc" data-quiz-subtitle data-i18n="lesson.quiz_subtitle">Hoàn thành từ 60% số câu trở lên để mở khóa bài tiếp theo.</p>
+                    </div>
+                </div>
+
+                <form class="lesson-quiz__form" data-quiz-form hidden>
+                    <div class="lesson-quiz__game-progress" data-game-progress hidden aria-live="polite">
+                        <span data-game-progress-label></span>
+                        <div class="lesson-quiz__game-track" role="progressbar" aria-label="Tiến độ câu hỏi" data-i18n-aria-label="lesson.game_progress_aria" aria-valuemin="1" aria-valuemax="1" aria-valuenow="1" data-game-progressbar>
+                            <span data-game-progress-fill></span>
+                        </div>
+                    </div>
+                    <ol class="lesson-quiz__list" data-quiz-questions></ol>
+                    <div class="lesson-quiz__actions">
+                        <button class="btn" type="button" data-action="previous-question" hidden data-i18n="lesson.prev_question">← Câu trước</button>
+                        <button class="btn btn--ink" type="button" data-action="check-answer" data-i18n="lesson.check_answer">Kiểm tra đáp án</button>
+                        <button class="btn btn--ink" type="button" data-action="next-question" hidden data-i18n="lesson.next_question">Câu tiếp →</button>
+                        <button class="btn btn--ink btn--lg" type="submit" data-action="submit-quiz" data-i18n="lesson.quiz_submit">Nộp bài kiểm tra</button>
+                    </div>
+                </form>
+
+                <div class="lesson-quiz__result" data-quiz-result hidden aria-live="polite">
+                    <div class="lesson-quiz__score-card">
+                        <strong data-quiz-score></strong>
+                        <div>
+                            <h3 data-quiz-result-title></h3>
+                            <p data-quiz-result-meta></p>
+                        </div>
+                    </div>
+                    <ol class="lesson-quiz__feedback" data-quiz-feedback></ol>
+                    <div class="lesson-quiz__actions">
+                        <button class="btn btn--ink" type="button" data-action="retry-quiz" data-i18n="lesson.quiz_retry">Làm lại bài kiểm tra</button>
+                        <a class="btn" href="#" data-quiz-result-link data-i18n="lesson.quiz_view_result" hidden>Xem kết quả chi tiết →</a>
+                    </div>
+                </div>
+
+                <div class="lesson-quiz__complete" data-lesson-complete-wrap hidden>
+                    <p data-lesson-complete-hint data-i18n="lesson.complete_hint">Đánh dấu đã học hết các mục nội dung để hoàn thành bài học này.</p>
+                    <button class="btn btn--ink btn--lg" type="button" data-action="complete-lesson" data-i18n="lesson.complete_btn">Hoàn thành bài học (+20 XP)</button>
+                </div>
+            </section>
+        </article>
+    </div>
+</main>

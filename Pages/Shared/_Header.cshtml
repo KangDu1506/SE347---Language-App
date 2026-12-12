@@ -60,9 +60,14 @@
             <nav class="site-nav" aria-label="Điều hướng chính" data-i18n-aria-label="ui.main_navigation">
                 @foreach (var link in drawerLinks)
                 {
-                    // Trang chi tiết bài học thuộc mục Học tập
+                    // Trang bài học (tổng quan, nội dung, kiểm tra, flashcard, kết quả) thuộc mục Học tập
                     var isActive = string.Equals(currentPage, link.Href, StringComparison.OrdinalIgnoreCase)
-                        || (link.Href == "/Study" && string.Equals(currentPage, "/Lesson", StringComparison.OrdinalIgnoreCase))
+                        || (link.Href == "/Study" && (
+                            string.Equals(currentPage, "/Lesson", StringComparison.OrdinalIgnoreCase)
+                            || string.Equals(currentPage, "/LessonLearn", StringComparison.OrdinalIgnoreCase)
+                            || string.Equals(currentPage, "/LessonQuiz", StringComparison.OrdinalIgnoreCase)
+                            || string.Equals(currentPage, "/Flashcard", StringComparison.OrdinalIgnoreCase)
+                            || string.Equals(currentPage, "/Result", StringComparison.OrdinalIgnoreCase)))
                         || (link.Href == "/PracticeTest" && (
                             string.Equals(currentPage, "/TrialTest", StringComparison.OrdinalIgnoreCase)
                             || currentPage.StartsWith("/TrialTest/", StringComparison.OrdinalIgnoreCase)

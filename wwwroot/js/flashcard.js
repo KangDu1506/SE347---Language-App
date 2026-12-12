@@ -181,7 +181,7 @@ document.addEventListener('DOMContentLoaded', () => {
         page.querySelectorAll('[data-back-to-lesson], [data-empty-back], [data-complete-back-to-lesson]').forEach(link => { link.href = url; });
         const quizLink = $('[data-go-quiz]');
         if (quizLink) {
-            quizLink.href = `${url}#lesson-quiz`;
+            quizLink.href = `${url}/Quiz`;
             quizLink.hidden = !lesson.hasQuiz;
         }
         setText('[data-lesson-name]', lesson.name);

@@ -1,9 +1,8 @@
 @page "{lessonId?}"
 @*
-    Chi tiết bài học (SCRUM-57): /Lesson/{lessonId}, ví dụ /Lesson/simple-greetings-1.
-    Dữ liệu lấy ở client qua GET /api/lessons/{lessonId} (js/lesson.js), trang chỉ render khung:
-    data-state="loading" | "message" (không tìm thấy, lỗi) | "ready".
-    Bố cục 1 cột canh giữa: phần đầu (tên bài + nút ôn tập | số liệu) / các mục / dải ôn tập / bài trước-sau.
+    Tổng quan bài học (/Lesson/{lessonId}): chỉ hiển thị thông tin bài, tiến độ và các thẻ điều hướng
+    tới từng trang riêng: Nội dung (/Lesson/{lessonId}/Learn), Flashcard (/Flashcard/{lessonId}),
+    Kiểm tra (/Lesson/{lessonId}/Quiz) và Kết quả (/Result/{lessonId}).
 *@
 @{
     Layout = "_Layout";
@@ -20,12 +19,12 @@
     <partial name="_SupabaseClient" />
     <script src="~/js/Shared/api.js" asp-append-version="true" defer></script>
     <script src="~/js/auth-guard.js" asp-append-version="true" defer></script>
-    <script src="~/js/Shared/quiz-result.js" asp-append-version="true" defer></script>
+    <script src="~/js/Shared/lesson-core.js" asp-append-version="true" defer></script>
     <script src="~/js/lesson.js" asp-append-version="true" defer></script>
     <partial name="_ChatWidgetScripts" />
 }
 
-<main class="lesson-page" data-lesson-id="@lessonId">
+<main class="lesson-page lesson-page--overview" data-lesson-id="@lessonId" data-lesson-view="overview">
     <div class="lesson-wrap">
         <nav class="lesson-crumbs" aria-label="Vị trí trang" data-i18n-aria-label="lesson.breadcrumb">
             <a href="/Study" data-i18n="ui.study">Học tập</a>
@@ -33,15 +32,12 @@
             <span data-lesson-crumb aria-current="page"></span>
         </nav>
 
-        @* Đang tải: khung xương theo đúng bố cục *@
         <section class="lesson-loading" data-state="loading" aria-busy="true" aria-live="polite">
             <p class="visually-hidden" data-i18n="lesson.loading">Đang tải bài học…</p>
             <div class="lesson-skel lesson-skel--hero"></div>
             <div class="lesson-skel"></div>
-            <div class="lesson-skel"></div>
         </section>
 
-        @* Không tìm thấy / lỗi: lesson.js điền tiêu đề, mô tả, nút *@
         <section class="sticker lesson-message" data-state="message" role="status" hidden>
             <svg class="foxy lesson-message__fox" aria-hidden="true"><use href="/images/mascot/foxy.svg#foxy-sad" /></svg>
             <h1 class="lesson-message__title" data-message-title></h1>
@@ -52,7 +48,6 @@
             </div>
         </section>
 
-        @* Nội dung bài học *@
         <article class="lesson-ready" data-state="ready" hidden aria-labelledby="lesson-title">
             <header class="sticker lesson-hero">
                 <div class="lesson-hero__body">
@@ -60,10 +55,13 @@
                         <span class="tag lesson-hero__level" data-lesson-level></span>
                         <span class="tag" data-lesson-category></span>
                         <span class="tag" data-lesson-topic lang="en"></span>
+                        <span class="tag lesson-quiz__status" data-lesson-progress-badge hidden></span>
                     </div>
                     <h1 id="lesson-title" lang="en" data-lesson-name></h1>
                     <p class="lesson-hero__desc" lang="en" data-lesson-description></p>
-                    <a class="btn btn--ink btn--lg" data-action="review" href="#" data-i18n="lesson.start_review">Bắt đầu ôn tập →</a>
+                    <div class="lesson-hero__actions">
+                        <a class="btn btn--ink btn--lg" data-action="primary-cta" href="#" data-i18n="lesson.start_learn">Bắt đầu học →</a>
+                    </div>
                 </div>
                 <div class="lesson-hero__side">
                     <svg class="foxy lesson-hero__fox" aria-hidden="true"><use href="/images/mascot/foxy.svg#foxy" /></svg>
@@ -75,68 +73,57 @@
                 </div>
             </header>
 
-            <section class="lesson-content" aria-labelledby="lesson-content-title">
-                <h2 id="lesson-content-title" data-i18n="lesson.content_title">Nội dung bài học</h2>
-                <ol class="lesson-items" data-lesson-items></ol>
+            <section class="lesson-modules" aria-labelledby="lesson-modules-title">
+                <div class="lesson-modules__head">
+                    <h2 id="lesson-modules-title" data-i18n="lesson.modules_title">Các phần của bài học</h2>
+                    <p data-i18n="lesson.modules_subtitle">Học theo từng bước riêng biệt: xem nội dung, ôn thẻ nhớ và làm kiểm tra cuối bài.</p>
+                </div>
+
+                <div class="lesson-modules__grid" data-lesson-modules>
+                    <article class="sticker lesson-module lesson-module--learn" data-module="learn">
+                        <div class="lesson-module__top">
+                            <span class="lesson-module__step">01</span>
+                            <span class="tag lesson-module__meta" data-module-learn-meta></span>
+                        </div>
+                        <h3 data-i18n="lesson.content_title">Nội dung bài học</h3>
+                        <p data-i18n="lesson.module_learn_desc">Học từng từ vựng, phát âm, ví dụ minh họa và đánh dấu các mục đã nắm vững.</p>
+                        <div class="lesson-module__actions">
+                            <a class="btn btn--ink" data-action="open-learn" href="#" data-i18n="lesson.open_learn">Học nội dung →</a>
+                        </div>
+                    </article>
+
+                    <article class="sticker lesson-module lesson-module--flashcard" data-module="flashcard">
+                        <div class="lesson-module__top">
+                            <span class="lesson-module__step">02</span>
+                            <span class="tag lesson-module__meta" data-module-flashcard-meta></span>
+                        </div>
+                        <h3 data-i18n="lesson.module_flashcard_title">Ôn tập Flashcard</h3>
+                        <p data-i18n="lesson.review_text">Lật thẻ để nhớ từng mục trong bài, rồi làm câu hỏi kiểm tra.</p>
+                        <div class="lesson-module__actions">
+                            <a class="btn btn--ink" data-action="review" href="#" data-i18n="lesson.open_flashcard">Luyện Flashcard →</a>
+                        </div>
+                    </article>
+
+                    <article class="sticker lesson-module lesson-module--quiz" data-module="quiz">
+                        <div class="lesson-module__top">
+                            <span class="lesson-module__step">03</span>
+                            <span class="tag lesson-module__meta" data-module-quiz-meta></span>
+                        </div>
+                        <h3 data-i18n="lesson.quiz_title">Bài kiểm tra cuối bài</h3>
+                        <p data-i18n="lesson.quiz_subtitle">Hoàn thành từ 60% số câu trở lên để mở khóa bài tiếp theo.</p>
+                        <div class="lesson-module__actions">
+                            <a class="btn btn--ink" data-action="open-quiz" href="#" data-i18n="lesson.open_quiz">Làm bài kiểm tra →</a>
+                            <a class="btn" data-action="view-result" href="#" hidden data-i18n="lesson.quiz_view_result">Xem kết quả chi tiết →</a>
+                        </div>
+                    </article>
+                </div>
+
                 <div class="sticker lesson-empty" data-lesson-empty hidden>
                     <svg class="foxy lesson-empty__fox" aria-hidden="true"><use href="/images/mascot/foxy.svg#foxy-sad" /></svg>
                     <p data-i18n="lesson.empty_content">Bài học này chưa có nội dung. Quay lại sau nhé!</p>
                 </div>
-            </section>
 
-            @* Dải ôn tập cuối bài: học xong nội dung là gặp nút ôn *@
-            <section class="sticker lesson-outro" data-lesson-outro aria-labelledby="lesson-outro-title">
-                <svg class="foxy lesson-outro__fox" aria-hidden="true"><use href="/images/mascot/foxy.svg#foxy-wave" /></svg>
-                <div class="lesson-outro__text">
-                    <h2 id="lesson-outro-title" data-i18n="lesson.outro_title">Học xong rồi? Ôn ngay cho nhớ lâu!</h2>
-                    <p data-i18n="lesson.review_text">Lật thẻ để nhớ từng mục trong bài, rồi làm câu hỏi kiểm tra.</p>
-                </div>
-                <a class="btn btn--ink btn--lg" data-action="review" href="#" data-i18n="lesson.start_review">Bắt đầu ôn tập →</a>
-            </section>
-
-            @* Bài kiểm tra củng cố / Hoàn thành bài học *@
-            <section id="lesson-quiz" class="sticker lesson-quiz" data-lesson-quiz-section hidden aria-labelledby="lesson-quiz-title">
-                <div class="lesson-quiz__head">
-                    <div>
-                        <span class="tag" data-i18n="lesson.quiz_tag">Kiểm tra củng cố</span>
-                        <h2 id="lesson-quiz-title" data-i18n="lesson.quiz_title">Bài kiểm tra cuối bài</h2>
-                        <p class="lesson-quiz__desc" data-quiz-subtitle data-i18n="lesson.quiz_subtitle">Hoàn thành từ 60% số câu trở lên để mở khóa bài tiếp theo.</p>
-                    </div>
-                    <span class="tag lesson-quiz__status" data-lesson-progress-badge hidden></span>
-                </div>
-
-                <form class="lesson-quiz__form" data-quiz-form hidden>
-                    <div class="lesson-quiz__game-progress" data-game-progress hidden aria-live="polite">
-                        <span data-game-progress-label></span>
-                        <div class="lesson-quiz__game-track" role="progressbar" aria-label="Tiến độ câu hỏi" data-i18n-aria-label="lesson.game_progress_aria" aria-valuemin="1" aria-valuemax="1" aria-valuenow="1" data-game-progressbar>
-                            <span data-game-progress-fill></span>
-                        </div>
-                    </div>
-                    <ol class="lesson-quiz__list" data-quiz-questions></ol>
-                    <div class="lesson-quiz__actions">
-                        <button class="btn" type="button" data-action="previous-question" hidden data-i18n="lesson.prev_question">← Câu trước</button>
-                        <button class="btn btn--ink" type="button" data-action="check-answer" data-i18n="lesson.check_answer">Kiểm tra đáp án</button>
-                        <button class="btn btn--ink" type="button" data-action="next-question" hidden data-i18n="lesson.next_question">Câu tiếp →</button>
-                        <button class="btn btn--ink btn--lg" type="submit" data-action="submit-quiz" data-i18n="lesson.quiz_submit">Nộp bài kiểm tra</button>
-                    </div>
-                </form>
-
-                <div class="lesson-quiz__result" data-quiz-result hidden aria-live="polite">
-                    <div class="lesson-quiz__score-card">
-                        <strong data-quiz-score></strong>
-                        <div>
-                            <h3 data-quiz-result-title></h3>
-                            <p data-quiz-result-meta></p>
-                        </div>
-                    </div>
-                    <ol class="lesson-quiz__feedback" data-quiz-feedback></ol>
-                    <div class="lesson-quiz__actions">
-                        <button class="btn btn--ink" type="button" data-action="retry-quiz" data-i18n="lesson.quiz_retry">Làm lại bài kiểm tra</button>
-                        <a class="btn" href="#" data-quiz-result-link data-i18n="lesson.quiz_view_result" hidden>Xem kết quả chi tiết →</a>
-                    </div>
-                </div>
-
-                <div class="lesson-quiz__complete" data-lesson-complete-wrap hidden>
+                <div class="lesson-quiz__complete lesson-modules__complete" data-lesson-complete-wrap hidden>
                     <p data-lesson-complete-hint data-i18n="lesson.complete_hint">Đánh dấu đã học hết các mục nội dung để hoàn thành bài học này.</p>
                     <button class="btn btn--ink btn--lg" type="button" data-action="complete-lesson" data-i18n="lesson.complete_btn">Hoàn thành bài học (+20 XP)</button>
                 </div>
@@ -154,45 +141,5 @@
             </nav>
         </article>
     </div>
-
-    <template id="lesson-item-template">
-        <li class="sticker lesson-item">
-            <div class="lesson-item__side" data-field="side">
-                <span class="visually-hidden" data-field="no"></span>
-                <div class="lesson-item__head">
-                    <h3 class="lesson-item__term" lang="en" data-field="content"></h3>
-                    <button class="lesson-item__audio" type="button" data-field="audio" aria-pressed="false" hidden aria-label="Nghe phát âm" data-i18n-aria-label="lesson.play_audio" title="Nghe phát âm" data-i18n-title="lesson.play_audio">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" /><path class="lesson-item__wave" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" /></svg>
-                    </button>
-                </div>
-                <p class="lesson-item__ipa" data-field="ipa" hidden></p>
-                <img class="lesson-item__image" data-field="image" alt="" loading="lazy" hidden />
-            </div>
-            <div class="lesson-item__main">
-                <dl class="lesson-item__defs">
-                    <div class="lesson-item__def lesson-item__def--vi">
-                        <dt data-i18n="lesson.meaning_vi">Nghĩa</dt>
-                        <dd data-field="definition-vi"></dd>
-                    </div>
-                    <div class="lesson-item__def lesson-item__def--en">
-                        <dt data-i18n="lesson.meaning_en">Giải thích (EN)</dt>
-                        <dd lang="en" data-field="definition-en"></dd>
-                    </div>
-                </dl>
-                <div class="lesson-item__examples" data-field="examples-wrap" hidden>
-                    <h4 data-i18n="lesson.examples">Ví dụ</h4>
-                    <ul data-field="examples"></ul>
-                </div>
-                <div class="lesson-item__foot" data-field="foot" hidden>
-                    <p data-field="synonyms-wrap" hidden><span data-i18n="lesson.synonyms">Đồng nghĩa</span> <span class="lesson-item__chips" lang="en" data-field="synonyms"></span></p>
-                    <p data-field="antonyms-wrap" hidden><span data-i18n="lesson.antonyms">Trái nghĩa</span> <span class="lesson-item__chips" lang="en" data-field="antonyms"></span></p>
-                    <a class="lesson-item__oxford" data-field="oxford" target="_blank" rel="noopener noreferrer" hidden><span data-i18n="lesson.oxford">Xem trên Oxford</span> ↗</a>
-                </div>
-                <div class="lesson-item__progress" data-field="progress-wrap">
-                    <button class="btn btn--sm lesson-item__complete" type="button" data-field="complete-btn" aria-pressed="false" data-i18n="lesson.mark_learned">Đánh dấu đã học</button>
-                </div>
-            </div>
-        </li>
-    </template>
 </main>
 <partial name="Shared/_ChatWidget" />

@@ -16,8 +16,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const t = (key, fallback) => window.AppI18n?.t(key, fallback) || fallback;
     const fill = (text, values) => Object.entries(values).reduce((out, [k, v]) => out.replaceAll(`{${k}}`, v), text);
 
-    // Làm lại: bài kiểm tra nằm cuối trang bài học (?retry=1#lesson-quiz); chưa có trang /MiniGame riêng.
-    const playUrl = id => `/Lesson/${encodeURIComponent(id)}?retry=1#lesson-quiz`;
+    // Làm lại: chuyển thẳng tới trang kiểm tra cuối bài (/Lesson/{id}/Quiz?retry=1).
+    const playUrl = id => `/Lesson/${encodeURIComponent(id)}/Quiz?retry=1`;
     const lessonUrl = id => `/Lesson/${encodeURIComponent(id)}`;
     const flashcardUrl = id => `/Flashcard/${encodeURIComponent(id)}`;
 

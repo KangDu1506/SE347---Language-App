@@ -802,9 +802,9 @@ html[lang="en"] .app-preferences__en { display: block; }
     .auth-layout { grid-template-columns: minmax(0, 1fr); }
     .auth-layout__side { padding: var(--space-5); }
 }
-@media (max-width: 1000px) and (min-width: 761px) {
+@media (max-width: 1060px) and (min-width: 761px) {
     .site-header__inner { flex-wrap: wrap; gap: var(--space-3); padding-block: var(--space-3); }
-    .site-nav { order: 4; flex-basis: 100%; }
+    .site-nav { order: 4; flex: 1 1 100%; margin-left: 0; }
 }
 @media (max-width: 430px) {
     .profile-activity-list li { flex-wrap: wrap; }
