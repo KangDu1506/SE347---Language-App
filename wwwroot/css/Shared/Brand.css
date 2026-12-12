@@ -12,6 +12,7 @@
 }
 
 .brand__badge {
+    box-sizing: border-box;
     display: grid;
     width: 46px;
     height: 46px;
