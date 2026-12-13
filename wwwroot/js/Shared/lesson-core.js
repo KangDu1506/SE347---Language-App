@@ -333,6 +333,23 @@
                 if (markOpened) {
                     window.AppApi.post(`/api/progress/lessons/${encodeURIComponent(lesson.lessonId)}/open`).catch(() => {});
                 }
+
+                // Tự đồng bộ trạng thái hoàn thành nếu người học đã học hết mọi mục nội dung từ trước.
+                if (state.progress && state.progress.status !== 'completed' && lesson.contents.length > 0 && isContentComplete()) {
+                    window.AppApi.post(`/api/progress/lessons/${encodeURIComponent(lesson.lessonId)}/complete`)
+                        .then(updated => {
+                            if (!updated) return;
+                            state.progress = updated;
+                            if (Array.isArray(updated.completedContentIds)) {
+                                state.completedContentIds = new Set(updated.completedContentIds);
+                            }
+                            renderProgressBadge();
+                            updateCompleteLessonWrap();
+                            syncPracticeGate();
+                            onProgress?.(updated);
+                        })
+                        .catch(() => {});
+                }
             } catch (error) {
                 if (error.status === 401) return;
                 if (error.status === 404 || error.status === 400) showMessage('not_found');

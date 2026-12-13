@@ -110,6 +110,54 @@ namespace SE347.Tests
         }
 
         [Fact]
+        public async Task CompletingAllLessonContents_WithoutQuizOrFlashcard_UnlocksNextLessonInPath()
+        {
+            var main = MainLessons;
+            var firstDetail = Lessons.GetDetail(main[0].LessonId)!;
+            Assert.True(firstDetail.Contents.Count > 1);
+            Assert.True(firstDetail.Quiz.Count > 0);
+
+            var userId = await _factory.CreateUserAsync();
+            await _factory.SetLessonStatusAsync(userId, main[0].LessonId, UserLessonProgress.StatusInProgress);
+            var client = _factory.CreateClientFor(userId);
+
+            // Chưa học hết nội dung -> bài tiếp theo vẫn khóa
+            await _factory.WithDbAsync(db => db.UserContentProgresses.Add(new UserContentProgress
+            {
+                UserId = userId,
+                LessonId = main[0].LessonId,
+                ContentId = firstDetail.Contents[0].Id,
+                CompletedAt = DateTimeOffset.UtcNow,
+            }));
+            Assert.Equal(HttpStatusCode.Forbidden, (await client.GetAsync($"/api/lessons/{main[1].LessonId}")).StatusCode);
+
+            // Đánh dấu học hết toàn bộ nội dung (không cần làm Flashcard hay Quiz) -> bài 1 tự thành done, bài 2 tự mở khóa
+            await _factory.WithDbAsync(db =>
+            {
+                foreach (var item in firstDetail.Contents.Skip(1))
+                {
+                    db.UserContentProgresses.Add(new UserContentProgress
+                    {
+                        UserId = userId,
+                        LessonId = main[0].LessonId,
+                        ContentId = item.Id,
+                        CompletedAt = DateTimeOffset.UtcNow,
+                    });
+                }
+            });
+
+            Assert.Equal(HttpStatusCode.OK, (await client.GetAsync($"/api/lessons/{main[1].LessonId}")).StatusCode);
+
+            var board = await GetBoardAsync(client);
+            var first = board.Nodes.Single(n => n.LessonId == main[0].LessonId);
+            Assert.Equal(BoardNodeStates.Done, first.State);
+            Assert.Equal(LessonProgressStatuses.Completed, first.ProgressStatus);
+            Assert.Equal(BoardNodeStates.Current, board.Nodes.Single(n => n.LessonId == main[1].LessonId).State);
+            Assert.Equal(1, board.CompletedCount);
+            Assert.Equal(main[1].LessonId, board.CurrentLessonId);
+        }
+
+        [Fact]
         public async Task LessonAlreadyOpened_StaysOpen_EvenIfPreviousLessonNotCompleted()
         {
             // User đã học vượt trước khi có quy tắc khóa tuần tự: không bị khóa lại giữa chừng

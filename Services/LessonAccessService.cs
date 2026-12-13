@@ -50,11 +50,17 @@ namespace SE347.Services
             var progress = await _db.UserLessonProgresses
                 .AsNoTracking()
                 .Where(p => p.UserId == userId && (p.LessonId == lessonId || prerequisites.Contains(p.LessonId)))
-                .Select(p => new { p.LessonId, p.Status })
+                .Select(p => new
+                {
+                    p.LessonId,
+                    p.Status,
+                    CompletedContentIds = p.CompletedContents.Select(c => c.ContentId).ToList(),
+                })
                 .ToListAsync(cancellationToken);
 
             var completed = progress
-                .Where(p => p.Status == UserLessonProgress.StatusCompleted)
+                .Where(p => p.Status == UserLessonProgress.StatusCompleted
+                    || LessonUnlockRule.IsContentCompleted(_lessons, p.LessonId, p.CompletedContentIds))
                 .Select(p => p.LessonId)
                 .ToHashSet(StringComparer.Ordinal);
             var alreadyOpened = progress.Any(p => p.LessonId == lessonId);
@@ -64,10 +70,24 @@ namespace SE347.Services
 
         public async Task<LessonLockState> GetLockStateAsync(Guid userId, CancellationToken cancellationToken = default)
         {
-            var statusByLesson = await _db.UserLessonProgresses
+            var rows = await _db.UserLessonProgresses
                 .AsNoTracking()
                 .Where(p => p.UserId == userId)
-                .ToDictionaryAsync(p => p.LessonId, p => p.Status, StringComparer.Ordinal, cancellationToken);
+                .Select(p => new
+                {
+                    p.LessonId,
+                    p.Status,
+                    CompletedContentIds = p.CompletedContents.Select(c => c.ContentId).ToList(),
+                })
+                .ToListAsync(cancellationToken);
+
+            var statusByLesson = rows.ToDictionary(
+                r => r.LessonId,
+                r => r.Status == UserLessonProgress.StatusCompleted
+                    || LessonUnlockRule.IsContentCompleted(_lessons, r.LessonId, r.CompletedContentIds)
+                    ? UserLessonProgress.StatusCompleted
+                    : r.Status,
+                StringComparer.Ordinal);
 
             var completed = statusByLesson
                 .Where(p => p.Value == UserLessonProgress.StatusCompleted)

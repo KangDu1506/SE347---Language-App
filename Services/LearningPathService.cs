@@ -148,10 +148,26 @@ namespace SE347.Services
             var rows = await _db.UserLessonProgresses
                 .AsNoTracking()
                 .Where(p => p.UserId == userId)
-                .Select(p => new ProgressRow(p.LessonId, p.Status, p.LastStudiedAt))
+                .Select(p => new
+                {
+                    p.LessonId,
+                    p.Status,
+                    p.LastStudiedAt,
+                    CompletedContentIds = p.CompletedContents.Select(c => c.ContentId).ToList(),
+                })
                 .ToListAsync(cancellationToken);
 
-            return new UserProgress(rows);
+            var normalized = rows
+                .Select(r => new ProgressRow(
+                    r.LessonId,
+                    r.Status == UserLessonProgress.StatusCompleted
+                        || LessonUnlockRule.IsContentCompleted(_lessons, r.LessonId, r.CompletedContentIds)
+                        ? UserLessonProgress.StatusCompleted
+                        : r.Status,
+                    r.LastStudiedAt))
+                .ToList();
+
+            return new UserProgress(normalized);
         }
 
         private sealed record ProgressRow(string LessonId, string Status, DateTimeOffset LastStudiedAt);

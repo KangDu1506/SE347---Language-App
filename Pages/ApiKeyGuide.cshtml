@@ -1,0 +1,229 @@
+@page
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Hướng dẫn API Key & Quota";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/ApiKeyGuide.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <script defer>
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('[data-open-api-settings]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    window.AppApiKeys?.openSettings({ expandAccordion: true, focusAdd: true });
+                });
+            });
+        });
+    </script>
+}
+
+<main class="akg-page">
+    <div class="akg-wrap">
+        <nav class="akg-crumbs" aria-label="Vị trí trang" data-i18n-aria-label="lesson.breadcrumb">
+            <a href="/Index" data-i18n="ui.home">Trang chủ</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page" data-i18n="apikey_guide.page_title">Hướng dẫn API Key &amp; Quota</span>
+        </nav>
+
+        <header class="sticker akg-hero">
+            <div class="akg-hero__body">
+                <div class="akg-hero__tags">
+                    <span class="tag akg-hero__tag" data-i18n="apikey_guide.hero_badge">BYOK · Chatbot Foxy</span>
+                    <span class="tag" data-i18n="apikey_guide.hero_privacy">Lưu cục bộ trên trình duyệt</span>
+                </div>
+                <h1 data-i18n="apikey_guide.hero_title">Hướng dẫn lấy API Key &amp; kiểm tra Token / Quota</h1>
+                <p class="akg-hero__desc" data-i18n="apikey_guide.hero_desc">
+                    Wordfox dùng cơ chế Bring Your Own Key (BYOK): bạn tự thêm khóa API của Google Gemini, OpenAI hoặc Anthropic vào Cài đặt. Khóa chỉ lưu trong trình duyệt của bạn và gửi trực tiếp tới nhà cung cấp AI.
+                </p>
+                <div class="akg-hero__actions">
+                    <button type="button" class="btn btn--ink btn--lg" data-open-api-settings data-i18n="apikey_guide.open_settings_btn">Mở Cài đặt API Key →</button>
+                    <a class="btn" href="#gemini">Google Gemini</a>
+                    <a class="btn" href="#openai">OpenAI</a>
+                    <a class="btn" href="#anthropic">Anthropic</a>
+                    <a class="btn" href="#troubleshooting" data-i18n="apikey_guide.nav_troubleshooting">Khắc phục lỗi</a>
+                </div>
+            </div>
+            <div class="akg-hero__side" aria-hidden="true">
+                <svg class="foxy akg-hero__fox"><use href="/images/mascot/foxy.svg#foxy-wave" /></svg>
+            </div>
+        </header>
+
+        <section class="akg-overview" aria-labelledby="akg-overview-title">
+            <h2 id="akg-overview-title" class="visually-hidden" data-i18n="apikey_guide.overview_title">So sánh nhanh nhà cung cấp</h2>
+            <div class="akg-overview__grid">
+                <a class="sticker press akg-summary akg-summary--gemini" href="#gemini">
+                    <div class="akg-summary__top">
+                        <strong>Google Gemini</strong>
+                        <span class="tag akg-badge akg-badge--free" data-i18n="settings.api_guide_badge_free">Có gói miễn phí</span>
+                    </div>
+                    <p data-i18n="apikey_guide.summary_gemini">Dễ bắt đầu nhất — có hạn mức miễn phí hằng ngày qua Google AI Studio, phù hợp để luyện tập ngay.</p>
+                </a>
+                <a class="sticker press akg-summary akg-summary--openai" href="#openai">
+                    <div class="akg-summary__top">
+                        <strong>OpenAI</strong>
+                        <span class="tag akg-badge" data-i18n="settings.api_guide_badge_paid">Nạp credit API</span>
+                    </div>
+                    <p data-i18n="apikey_guide.summary_openai">Hỗ trợ các dòng GPT-5 mini / GPT-4.1 mini. Cần nạp credit trả trước trong OpenAI Platform (riêng với ChatGPT Plus).</p>
+                </a>
+                <a class="sticker press akg-summary akg-summary--anthropic" href="#anthropic">
+                    <div class="akg-summary__top">
+                        <strong>Anthropic</strong>
+                        <span class="tag akg-badge" data-i18n="settings.api_guide_badge_paid">Nạp credit API</span>
+                    </div>
+                    <p data-i18n="apikey_guide.summary_anthropic">Hỗ trợ Claude Haiku / Sonnet tự nhiên khi giải thích ngữ pháp. Cần nạp credit tại Claude Console (riêng với Claude Pro).</p>
+                </a>
+            </div>
+        </section>
+
+        <!-- GOOGLE GEMINI -->
+        <section id="gemini" class="sticker akg-provider akg-provider--gemini" aria-labelledby="akg-gemini-title">
+            <header class="akg-provider__head">
+                <div>
+                    <div class="akg-provider__tags">
+                        <span class="tag akg-badge akg-badge--free" data-i18n="settings.api_guide_badge_free">Có gói miễn phí</span>
+                        <span class="tag akg-prefix">AIza...</span>
+                    </div>
+                    <h2 id="akg-gemini-title">Google Gemini (Google AI Studio)</h2>
+                    <p data-i18n="apikey_guide.gemini_subtitle">Khuyên dùng để bắt đầu nhanh: tạo khóa miễn phí bằng tài khoản Google và kiểm tra hạn mức trực tiếp trên AI Studio.</p>
+                </div>
+            </header>
+            <div class="akg-provider__body">
+                <div class="akg-provider__steps">
+                    <h3 data-i18n="apikey_guide.steps_heading">Các bước lấy API Key</h3>
+                    <ol>
+                        <li data-i18n="apikey_guide.gemini_step1">Truy cập Google AI Studio và đăng nhập bằng tài khoản Google của bạn.</li>
+                        <li data-i18n="apikey_guide.gemini_step2">Ở thanh menu bên trái, chọn Get API key rồi nhấn Create API key.</li>
+                        <li data-i18n="apikey_guide.gemini_step3">Chọn một Google Cloud project có sẵn (hoặc tạo project mới) và sao chép khóa bắt đầu bằng AIza...</li>
+                        <li data-i18n="apikey_guide.gemini_step4">Mở biểu tượng Cài đặt → Khóa API → Thêm trên Wordfox, chọn Google Gemini, dán khóa và nhấn ✓ để xác minh.</li>
+                        <li data-i18n="apikey_guide.gemini_step5">Chọn model nhẹ như gemini-2.5-flash hoặc gemini-2.5-flash-lite để tận dụng hạn mức miễn phí cao hơn.</li>
+                    </ol>
+                </div>
+                <aside class="akg-provider__quota">
+                    <h3 data-i18n="apikey_guide.quota_heading">Kiểm tra Token, Hạn mức &amp; Thanh toán</h3>
+                    <p data-i18n="apikey_guide.gemini_quota_desc">Theo dõi số request/phút (RPM), token/phút (TPM), request/ngày (RPD) và trạng thái gói miễn phí hoặc trả phí:</p>
+                    <div class="akg-provider__links">
+                        <a class="btn btn--ink" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" data-i18n="apikey_guide.link_gemini_keys">Tạo / Quản lý API Key ↗</a>
+                        <a class="btn" href="https://aistudio.google.com/usage" target="_blank" rel="noopener noreferrer" data-i18n="apikey_guide.link_gemini_usage">Xem Usage &amp; Quota (AI Studio) ↗</a>
+                        <a class="btn" href="https://ai.google.dev/gemini-api/docs/rate-limits" target="_blank" rel="noopener noreferrer" data-i18n="apikey_guide.link_gemini_limits">Bảng giới hạn RPM / TPM / RPD ↗</a>
+                        <a class="btn" href="https://console.cloud.google.com/billing" target="_blank" rel="noopener noreferrer" data-i18n="apikey_guide.link_gemini_billing">Google Cloud Billing (tùy chọn) ↗</a>
+                    </div>
+                </aside>
+            </div>
+        </section>
+
+        <!-- OPENAI -->
+        <section id="openai" class="sticker akg-provider akg-provider--openai" aria-labelledby="akg-openai-title">
+            <header class="akg-provider__head">
+                <div>
+                    <div class="akg-provider__tags">
+                        <span class="tag akg-badge" data-i18n="settings.api_guide_badge_paid">Nạp credit API</span>
+                        <span class="tag akg-prefix">sk-...</span>
+                    </div>
+                    <h2 id="akg-openai-title">OpenAI (OpenAI Platform)</h2>
+                    <p data-i18n="apikey_guide.openai_subtitle">Lưu ý: tài khoản API tính phí theo lượng token sử dụng (trả trước credit), tách biệt hoàn toàn với gói ChatGPT Plus/Pro.</p>
+                </div>
+            </header>
+            <div class="akg-provider__body">
+                <div class="akg-provider__steps">
+                    <h3 data-i18n="apikey_guide.steps_heading">Các bước lấy API Key</h3>
+                    <ol>
+                        <li data-i18n="apikey_guide.openai_step1">Đăng nhập vào OpenAI Platform (platform.openai.com).</li>
+                        <li data-i18n="apikey_guide.openai_step2">Vào mục API keys và nhấn Create new secret key.</li>
+                        <li data-i18n="apikey_guide.openai_step3">Đặt tên gợi nhớ (ví dụ: Wordfox), nhấn tạo và sao chép ngay khóa bắt đầu bằng sk-... (chỉ hiển thị một lần).</li>
+                        <li data-i18n="apikey_guide.openai_step4">Vào mục Billing nạp ít nhất $5 credit trả trước để tránh lỗi insufficient_quota.</li>
+                        <li data-i18n="apikey_guide.openai_step5">Dán khóa vào Cài đặt → Khóa API → OpenAI trên Wordfox và chọn model (ví dụ: gpt-5-mini hoặc gpt-4o-mini).</li>
+                    </ol>
+                </div>
+                <aside class="akg-provider__quota">
+                    <h3 data-i18n="apikey_guide.quota_heading">Kiểm tra Token, Hạn mức &amp; Thanh toán</h3>
+                    <p data-i18n="apikey_guide.openai_quota_desc">Xem biểu đồ token đã dùng theo ngày, số dư credit còn lại và đặt hạn mức chi tiêu tối đa mỗi tháng:</p>
+                    <div class="akg-provider__links">
+                        <a class="btn btn--ink" href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer" data-i18n="apikey_guide.link_openai_keys">Tạo / Quản lý API Key ↗</a>
+                        <a class="btn" href="https://platform.openai.com/usage" target="_blank" rel="noopener noreferrer" data-i18n="apikey_guide.link_openai_usage">Kiểm tra Token đã dùng (Usage) ↗</a>
+                        <a class="btn" href="https://platform.openai.com/settings/organization/billing/overview" target="_blank" rel="noopener noreferrer" data-i18n="apikey_guide.link_openai_billing">Kiểm tra Credit &amp; Billing ↗</a>
+                        <a class="btn" href="https://platform.openai.com/settings/organization/limits" target="_blank" rel="noopener noreferrer" data-i18n="apikey_guide.link_openai_limits">Giới hạn tốc độ &amp; Spend Limit ↗</a>
+                    </div>
+                </aside>
+            </div>
+        </section>
+
+        <!-- ANTHROPIC -->
+        <section id="anthropic" class="sticker akg-provider akg-provider--anthropic" aria-labelledby="akg-anthropic-title">
+            <header class="akg-provider__head">
+                <div>
+                    <div class="akg-provider__tags">
+                        <span class="tag akg-badge" data-i18n="settings.api_guide_badge_paid">Nạp credit API</span>
+                        <span class="tag akg-prefix">sk-ant-...</span>
+                    </div>
+                    <h2 id="akg-anthropic-title">Anthropic (Claude Console)</h2>
+                    <p data-i18n="apikey_guide.anthropic_subtitle">Cần tài khoản Claude Console và credit trả trước (tách biệt với gói chat Claude Pro trên claude.ai).</p>
+                </div>
+            </header>
+            <div class="akg-provider__body">
+                <div class="akg-provider__steps">
+                    <h3 data-i18n="apikey_guide.steps_heading">Các bước lấy API Key</h3>
+                    <ol>
+                        <li data-i18n="apikey_guide.anthropic_step1">Truy cập Claude Console (console.anthropic.com) và đăng nhập.</li>
+                        <li data-i18n="apikey_guide.anthropic_step2">Mở Settings → API Keys rồi nhấn Create Key.</li>
+                        <li data-i18n="apikey_guide.anthropic_step3">Đặt tên khóa và sao chép ngay chuỗi bắt đầu bằng sk-ant-...</li>
+                        <li data-i18n="apikey_guide.anthropic_step4">Vào Settings → Plans &amp; Billing để mua credit trả trước cho API.</li>
+                        <li data-i18n="apikey_guide.anthropic_step5">Dán khóa vào Cài đặt → Khóa API → Anthropic trên Wordfox và chọn model (ví dụ: Claude Haiku hoặc Claude Sonnet).</li>
+                    </ol>
+                </div>
+                <aside class="akg-provider__quota">
+                    <h3 data-i18n="apikey_guide.quota_heading">Kiểm tra Token, Hạn mức &amp; Thanh toán</h3>
+                    <p data-i18n="apikey_guide.anthropic_quota_desc">Theo dõi lượng input/output token, số dư credit và giới hạn RPM/TPM theo từng tầng tài khoản:</p>
+                    <div class="akg-provider__links">
+                        <a class="btn btn--ink" href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener noreferrer" data-i18n="apikey_guide.link_anthropic_keys">Tạo / Quản lý API Key ↗</a>
+                        <a class="btn" href="https://console.anthropic.com/settings/usage" target="_blank" rel="noopener noreferrer" data-i18n="apikey_guide.link_anthropic_usage">Kiểm tra Token đã dùng (Usage) ↗</a>
+                        <a class="btn" href="https://console.anthropic.com/settings/billing" target="_blank" rel="noopener noreferrer" data-i18n="apikey_guide.link_anthropic_billing">Kiểm tra Credit &amp; Billing ↗</a>
+                        <a class="btn" href="https://console.anthropic.com/settings/limits" target="_blank" rel="noopener noreferrer" data-i18n="apikey_guide.link_anthropic_limits">Xem Rate Limits &amp; Spend Limit ↗</a>
+                    </div>
+                </aside>
+            </div>
+        </section>
+
+        <!-- TROUBLESHOOTING & SECURITY -->
+        <section id="troubleshooting" class="akg-help" aria-labelledby="akg-help-title">
+            <div class="akg-help__head">
+                <span class="tag" data-i18n="apikey_guide.help_tag">Khắc phục sự cố &amp; An toàn</span>
+                <h2 id="akg-help-title" data-i18n="apikey_guide.help_title">Các lỗi thường gặp &amp; mẹo bảo mật</h2>
+            </div>
+            <div class="akg-help__grid">
+                <article class="sticker akg-tip">
+                    <h3 data-i18n="apikey_guide.err_invalid_title">Lỗi 401 / 403 · Key không hợp lệ</h3>
+                    <p data-i18n="apikey_guide.err_invalid_desc">Kiểm tra bạn đã chọn đúng nhà cung cấp tương ứng với đầu khóa (AIza cho Gemini, sk- cho OpenAI, sk-ant- cho Anthropic), không dính khoảng trắng thừa và khóa chưa bị thu hồi.</p>
+                </article>
+                <article class="sticker akg-tip">
+                    <h3 data-i18n="apikey_guide.err_zero_title">Lỗi limit: 0 · Model chưa có hạn mức</h3>
+                    <p data-i18n="apikey_guide.err_zero_desc">Model đang chọn chưa mở ở gói miễn phí hoặc tier hiện tại. Hãy chọn một model nhẹ hơn (như Flash / Mini / Haiku) trong danh sách model ở Cài đặt.</p>
+                </article>
+                <article class="sticker akg-tip">
+                    <h3 data-i18n="apikey_guide.err_rate_title">Lỗi 429 · Chạm giới hạn tốc độ</h3>
+                    <p data-i18n="apikey_guide.err_rate_desc">Bạn vừa vượt giới hạn số lượt gọi/phút (RPM) hoặc token/phút (TPM). Đợi vài chục giây rồi thử lại, hoặc mở link Usage ở trên để xem quota.</p>
+                </article>
+                <article class="sticker akg-tip">
+                    <h3 data-i18n="apikey_guide.err_billing_title">Hết credit / Billing quota</h3>
+                    <p data-i18n="apikey_guide.err_billing_desc">Tài khoản API đã hết số dư trả trước. Kiểm tra trang Billing của nhà cung cấp và cài đặt giới hạn chi tiêu hằng tháng (Monthly spend limit) để kiểm soát chi phí.</p>
+                </article>
+            </div>
+
+            <div class="sticker akg-security">
+                <div class="akg-security__copy">
+                    <h3 data-i18n="apikey_guide.security_title">Nguyên tắc an toàn khi dùng API Key</h3>
+                    <ul>
+                        <li data-i18n="apikey_guide.security_1">Không chia sẻ khóa API cho người khác hoặc đăng lên GitHub, nhóm chat công khai.</li>
+                        <li data-i18n="apikey_guide.security_2">Luôn đặt mức chi tiêu tối đa (Budget / Spend Limit) trong trang Billing của nhà cung cấp.</li>
+                        <li data-i18n="apikey_guide.security_3">Nếu dùng máy tính công cộng, hãy xóa API key trong Cài đặt trước khi rời đi.</li>
+                    </ul>
+                </div>
+                <div class="akg-security__actions">
+                    <button type="button" class="btn btn--ink btn--lg" data-open-api-settings data-i18n="apikey_guide.open_settings_btn">Mở Cài đặt API Key →</button>
+                </div>
+            </div>
+        </section>
+    </div>
+</main>

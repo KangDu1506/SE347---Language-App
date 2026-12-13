@@ -1283,4 +1283,11 @@ document.addEventListener('DOMContentLoaded', () => {
     loadBoardProgress();
     loadRecommendations();
     loadLibrary();
+
+    window.addEventListener('pageshow', event => {
+        if (!event.persisted) return;
+        loadBoardProgress();
+        loadRecommendations();
+        loadLibrary();
+    });
 });

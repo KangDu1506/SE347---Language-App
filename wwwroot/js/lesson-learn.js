@@ -148,6 +148,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         core.updateCompleteLessonWrap();
         core.syncPracticeGate();
+        syncNextLessonButton();
 
         const outro = $('[data-lesson-outro]');
         if (outro && state.lesson) {
@@ -172,6 +173,55 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    let nextLessonTarget = null;
+
+    async function loadNextLesson(id) {
+        const nextBtn = $('[data-action="next-lesson"]');
+        if (!nextBtn) return;
+        nextLessonTarget = null;
+        try {
+            const paths = await window.AppApi.get('/api/learning-paths');
+            if (Array.isArray(paths)) {
+                for (const path of paths) {
+                    const board = await window.AppApi.get(`/api/learning-paths/${encodeURIComponent(path.id)}/board`);
+                    const nodes = Array.isArray(board?.nodes) ? board.nodes : [];
+                    const current = nodes.find(node => node.lessonId === id);
+                    if (!current) continue;
+
+                    let nextNode = null;
+                    if (!current.isBranch) {
+                        const mainNodes = nodes.filter(node => !node.isBranch).sort((a, b) => a.column - b.column);
+                        const idx = mainNodes.findIndex(node => node.lessonId === id);
+                        nextNode = idx >= 0 && idx < mainNodes.length - 1 ? mainNodes[idx + 1] : null;
+                    } else {
+                        const branchNodes = nodes
+                            .filter(node => node.isBranch && node.branchId === current.branchId)
+                            .sort((a, b) => a.column - b.column);
+                        const idx = branchNodes.findIndex(node => node.lessonId === id);
+                        nextNode = idx >= 0 && idx < branchNodes.length - 1 ? branchNodes[idx + 1] : null;
+                    }
+                    nextLessonTarget = nextNode ? { lessonId: nextNode.lessonId, name: nextNode.name } : null;
+                    syncNextLessonButton();
+                    return;
+                }
+            }
+        } catch {
+            // Bỏ qua nếu không tải được lộ trình
+        }
+        syncNextLessonButton();
+    }
+
+    function syncNextLessonButton() {
+        const nextBtn = $('[data-action="next-lesson"]');
+        if (!nextBtn) return;
+        const unlocked = Boolean(nextLessonTarget && core.isContentComplete());
+        nextBtn.hidden = !unlocked;
+        if (unlocked) {
+            nextBtn.href = core.urls.overviewUrl(nextLessonTarget.lessonId);
+            nextBtn.title = nextLessonTarget.name || '';
+        }
+    }
+
     function renderLearn(lesson) {
         core.renderBaseHeader(lesson, t('lesson.content_title', 'Nội dung bài học'));
 
@@ -182,9 +232,10 @@ document.addEventListener('DOMContentLoaded', () => {
         if (outro) outro.hidden = lesson.contents.length === 0;
 
         const completeWrap = $('[data-lesson-complete-wrap]');
-        if (completeWrap) completeWrap.hidden = lesson.quiz.length > 0 || lesson.contents.length === 0;
+        if (completeWrap) completeWrap.hidden = true;
 
         syncContentButtons();
+        loadNextLesson(lesson.lessonId);
     }
 
     page.addEventListener('click', async event => {
@@ -202,9 +253,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     state.progress = updated;
                     state.completedContentIds = new Set(updated.completedContentIds);
                     syncContentButtons();
+                    syncNextLessonButton();
                     core.renderProgressBadge();
                     if (!wasComplete && core.isContentComplete()) {
-                        window.AppToast?.success(t('lesson.practice_unlocked_toast', 'Đã học xong toàn bộ nội dung! Flashcard và Bài kiểm tra đã được mở khóa.'));
+                        window.AppToast?.success(t('lesson.practice_unlocked_toast', 'Đã hoàn thành toàn bộ nội dung bài học! Flashcard, Bài kiểm tra và bài tiếp theo đã được mở khóa.'));
                     } else {
                         window.AppToast?.success(t('lesson.content_saved', 'Đã ghi nhận mục đã học (+5 XP).'));
                     }

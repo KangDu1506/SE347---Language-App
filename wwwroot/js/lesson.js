@@ -55,7 +55,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (empty) empty.hidden = hasContent || hasQuiz;
 
         const completeWrap = $('[data-lesson-complete-wrap]');
-        if (completeWrap) completeWrap.hidden = hasQuiz || !hasContent;
+        if (completeWrap) completeWrap.hidden = true;
 
         renderModuleMeta();
     }
@@ -130,26 +130,61 @@ document.addEventListener('DOMContentLoaded', () => {
         link.hidden = false;
     }
 
+    function applyPager(prevLesson, nextLesson, isNextLocked) {
+        setPagerLink($('[data-lesson-prev]'), prevLesson);
+        const nextLink = $('[data-lesson-next]');
+        setPagerLink(nextLink, nextLesson);
+        if (nextLesson && nextLink) {
+            if (isNextLocked) {
+                nextLink.setAttribute('aria-disabled', 'true');
+                nextLink.title = t('lesson.next_locked', 'Hoàn thành nội dung bài hiện tại để mở bài tiếp theo.');
+                nextLink.classList.add('is-locked');
+            } else {
+                nextLink.removeAttribute('aria-disabled');
+                nextLink.removeAttribute('title');
+                nextLink.classList.remove('is-locked');
+            }
+        }
+    }
+
     async function loadPager(id) {
         try {
+            const paths = await window.AppApi.get('/api/learning-paths');
+            if (Array.isArray(paths)) {
+                for (const path of paths) {
+                    const board = await window.AppApi.get(`/api/learning-paths/${encodeURIComponent(path.id)}/board`);
+                    const nodes = Array.isArray(board?.nodes) ? board.nodes : [];
+                    const current = nodes.find(node => node.lessonId === id);
+                    if (!current) continue;
+
+                    let prevNode = null;
+                    let nextNode = null;
+                    if (!current.isBranch) {
+                        const mainNodes = nodes.filter(node => !node.isBranch).sort((a, b) => a.column - b.column);
+                        const idx = mainNodes.findIndex(node => node.lessonId === id);
+                        prevNode = idx > 0 ? mainNodes[idx - 1] : null;
+                        nextNode = idx >= 0 && idx < mainNodes.length - 1 ? mainNodes[idx + 1] : null;
+                    } else {
+                        const branchNodes = nodes
+                            .filter(node => node.isBranch && node.branchId === current.branchId)
+                            .sort((a, b) => a.column - b.column);
+                        const idx = branchNodes.findIndex(node => node.lessonId === id);
+                        prevNode = idx > 0
+                            ? branchNodes[idx - 1]
+                            : nodes.find(node => current.prerequisites?.includes(node.lessonId)) || null;
+                        nextNode = idx >= 0 && idx < branchNodes.length - 1 ? branchNodes[idx + 1] : null;
+                    }
+
+                    applyPager(prevNode, nextNode, nextNode?.state === 'locked');
+                    return;
+                }
+            }
+
             const lessons = await window.AppApi.get('/api/lessons');
             const index = lessons.findIndex(lesson => lesson.lessonId === id);
             if (index < 0) return;
-            setPagerLink($('[data-lesson-prev]'), lessons[index - 1]);
-            const nextLink = $('[data-lesson-next]');
             const nextLesson = lessons[index + 1];
-            setPagerLink(nextLink, nextLesson);
-            if (nextLesson && nextLink) {
-                if (nextLesson.isLocked) {
-                    nextLink.setAttribute('aria-disabled', 'true');
-                    nextLink.title = t('lesson.next_locked', 'Hoàn thành bài hiện tại để mở bài tiếp theo.');
-                    nextLink.classList.add('is-locked');
-                } else {
-                    nextLink.removeAttribute('aria-disabled');
-                    nextLink.removeAttribute('title');
-                    nextLink.classList.remove('is-locked');
-                }
-            }
+            applyPager(lessons[index - 1], nextLesson, Boolean(nextLesson?.isLocked));
         } catch {
             // Không có danh sách thì ẩn điều hướng, trang bài vẫn dùng bình thường
         }
@@ -169,8 +204,11 @@ document.addEventListener('DOMContentLoaded', () => {
             renderOverview(lesson);
             loadPager(lesson.lessonId);
         },
-        onProgress: () => {
+        onProgress: progress => {
             renderModuleMeta();
+            if (state.lesson && progress?.status === 'completed') {
+                loadPager(state.lesson.lessonId);
+            }
         }
     });
 

@@ -144,19 +144,21 @@ public sealed class LearningResultServiceTests
     }
 
     [Theory]
-    [InlineData("in_progress", 4, 40)] // 80%: đạt lần đầu, 10 XP mỗi câu đúng
-    [InlineData("in_progress", 3, 30)] // 60%: đúng ngưỡng đạt
-    [InlineData("in_progress", 2, 0)]  // 40%: chưa đạt
-    [InlineData("completed", 5, 0)]    // làm lại bài đã hoàn thành
-    public async Task SubmitQuiz_AwardsXpOnlyOnFirstPassingAttempt(string status, int correctCount, int expectedXp)
+    [InlineData("in_progress", null, 4, 40)] // 80%: đạt lần đầu, 10 XP mỗi câu đúng
+    [InlineData("in_progress", null, 3, 30)] // 60%: đúng ngưỡng đạt
+    [InlineData("in_progress", null, 2, 0)]  // 40%: chưa đạt
+    [InlineData("completed", null, 4, 40)]   // đã hoàn thành nội dung nhưng lần đầu đạt quiz -> vẫn nhận XP quiz
+    [InlineData("completed", 40, 3, 30)]     // từng trượt quiz 40%, lần này đạt 60% -> nhận XP quiz
+    [InlineData("completed", 80, 5, 0)]      // làm lại sau khi đã đạt quiz -> không cộng thêm XP
+    public async Task SubmitQuiz_AwardsXpOnlyOnFirstPassingAttempt(string status, int? bestScore, int correctCount, int expectedXp)
     {
         var progress = new Mock<IProgressService>();
         progress.Setup(p => p.GetLessonProgressAsync(It.IsAny<Guid>(), "l", default))
-            .ReturnsAsync(ProgressResult<LessonProgressDto>.Ok(Progress(status, "1", "2")));
+            .ReturnsAsync(ProgressResult<LessonProgressDto>.Ok(Progress(status, bestScore, "1", "2")));
         progress.Setup(p => p.RecordQuizAttemptAsync(It.IsAny<Guid>(), "l", It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(),
                 It.IsAny<IReadOnlyList<QuizQuestionResultDto>>(), default))
             .ReturnsAsync((Guid _, string _, int correct, int total, int xp, IReadOnlyList<QuizQuestionResultDto> _, CancellationToken _) =>
-                ProgressResult<QuizAttemptResultDto>.Ok(new QuizAttemptResultDto(1, (short)correct, (short)total, 0, xp, false, Progress(status, "1", "2"))));
+                ProgressResult<QuizAttemptResultDto>.Ok(new QuizAttemptResultDto(1, (short)correct, (short)total, 0, xp, false, Progress(status, bestScore, "1", "2"))));
 
         var answers = Enumerable.Range(1, 5)
             .Select(i => new QuizAnswerDto(i.ToString(), [i <= correctCount ? "true" : "false"]))
@@ -231,33 +233,41 @@ public sealed class LearningResultServiceTests
     }
 
     [Fact]
-    public async Task CompleteLesson_RequiresNoQuizAndAllContents()
+    public async Task CompleteLesson_RequiresAllContents_AndAwardsBonusXpOnlyWithoutQuiz()
     {
         var progress = new Mock<IProgressService>();
-        Assert.Equal(ProgressError.QuizRequired,
-            (await new LearningResultService(Lessons(quizCount: 2).Object, progress.Object).CompleteLessonAsync(Guid.NewGuid(), "l")).Error);
 
-        var service = new LearningResultService(Lessons(quizCount: 0).Object, progress.Object);
+        var withQuiz = new LearningResultService(Lessons(quizCount: 2).Object, progress.Object);
+        progress.Setup(p => p.GetLessonProgressAsync(It.IsAny<Guid>(), "l", default))
+            .ReturnsAsync(ProgressResult<LessonProgressDto>.Ok(Progress("in_progress", "1", "2")));
+        progress.Setup(p => p.MarkLessonCompletedAsync(It.IsAny<Guid>(), "l", 0, default))
+            .ReturnsAsync(ProgressResult<LessonProgressDto>.Ok(Progress("completed", "1", "2")));
+        Assert.Equal(ProgressError.None, (await withQuiz.CompleteLessonAsync(Guid.NewGuid(), "l")).Error);
+        progress.Verify(p => p.MarkLessonCompletedAsync(It.IsAny<Guid>(), "l", 0, default), Times.Once);
+
+        var withoutQuiz = new LearningResultService(Lessons(quizCount: 0).Object, progress.Object);
         progress.Setup(p => p.GetLessonProgressAsync(It.IsAny<Guid>(), "l", default))
             .ReturnsAsync(ProgressResult<LessonProgressDto>.Ok(Progress("in_progress", "1")));
-        Assert.Equal(ProgressError.ContentsIncomplete, (await service.CompleteLessonAsync(Guid.NewGuid(), "l")).Error);
+        Assert.Equal(ProgressError.ContentsIncomplete, (await withoutQuiz.CompleteLessonAsync(Guid.NewGuid(), "l")).Error);
 
         progress.Setup(p => p.GetLessonProgressAsync(It.IsAny<Guid>(), "l", default))
             .ReturnsAsync(ProgressResult<LessonProgressDto>.Ok(Progress("in_progress", "1", "2")));
         progress.Setup(p => p.MarkLessonCompletedAsync(It.IsAny<Guid>(), "l", ILearningResultService.XpLessonCompleted, default))
             .ReturnsAsync(ProgressResult<LessonProgressDto>.Ok(Progress("completed", "1", "2")));
-        Assert.Equal(ProgressError.None, (await service.CompleteLessonAsync(Guid.NewGuid(), "l")).Error);
+        Assert.Equal(ProgressError.None, (await withoutQuiz.CompleteLessonAsync(Guid.NewGuid(), "l")).Error);
 
         progress.Setup(p => p.MarkLessonCompletedAsync(It.IsAny<Guid>(), "l", 0, CancellationToken.None))
             .ReturnsAsync(ProgressResult<LessonProgressDto>.Ok(Progress("completed", "1", "2")));
         Assert.Equal(ProgressError.None,
-            (await service.CompleteLessonAsync(Guid.NewGuid(), "l", CancellationToken.None, awardXp: false)).Error);
+            (await withoutQuiz.CompleteLessonAsync(Guid.NewGuid(), "l", CancellationToken.None, awardXp: false)).Error);
     }
 
     [Fact]
     public async Task CompleteContent_CountsWordsOnlyForVocabularyLessons()
     {
         var progress = new Mock<IProgressService>();
+        progress.Setup(p => p.MarkContentCompletedAsync(It.IsAny<Guid>(), "l", "1", It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(ProgressResult<LessonProgressDto>.Ok(Progress("in_progress", "1")));
 
         var vocabulary = new LearningResultService(Lessons(quizCount: 0).Object, progress.Object);
         Assert.Equal(ProgressError.ContentNotFound, (await vocabulary.CompleteContentAsync(Guid.NewGuid(), "l", "9")).Error);
@@ -269,10 +279,35 @@ public sealed class LearningResultServiceTests
         await new LearningResultService(Lessons(quizCount: 0, LessonCategories.Grammar).Object, progress.Object)
             .CompleteContentAsync(Guid.NewGuid(), "l", "1");
         progress.Verify(p => p.MarkContentCompletedAsync(It.IsAny<Guid>(), "l", "1", ILearningResultService.XpPerContent, false, default));
+        progress.Verify(p => p.MarkLessonCompletedAsync(It.IsAny<Guid>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Theory]
+    [InlineData(2, 0)]
+    [InlineData(0, ILearningResultService.XpLessonCompleted)]
+    public async Task CompleteContent_WhenFinalItemFinished_AutoCompletesLesson(int quizCount, int expectedCompletionXp)
+    {
+        var progress = new Mock<IProgressService>();
+        progress.Setup(p => p.MarkContentCompletedAsync(It.IsAny<Guid>(), "l", "2", ILearningResultService.XpPerContent, true, default))
+            .ReturnsAsync(ProgressResult<LessonProgressDto>.Ok(Progress("in_progress", "1", "2")));
+        progress.Setup(p => p.MarkLessonCompletedAsync(It.IsAny<Guid>(), "l", expectedCompletionXp, default))
+            .ReturnsAsync(ProgressResult<LessonProgressDto>.Ok(Progress("completed", "1", "2")));
+
+        var lessons = Lessons(quizCount: quizCount);
+        lessons.Setup(x => x.ContentExists("l", "2")).Returns(true);
+        var result = await new LearningResultService(lessons.Object, progress.Object)
+            .CompleteContentAsync(Guid.NewGuid(), "l", "2");
+
+        Assert.Equal(ProgressError.None, result.Error);
+        Assert.Equal("completed", result.Value!.Status);
+        progress.Verify(p => p.MarkLessonCompletedAsync(It.IsAny<Guid>(), "l", expectedCompletionXp, default), Times.Once);
     }
 
     private static LessonProgressDto Progress(string status, params string[] completedContentIds) =>
-        new("l", status, null, null, null, completedContentIds, 0, null, null, 0);
+        Progress(status, bestQuizScore: null, completedContentIds);
+
+    private static LessonProgressDto Progress(string status, int? bestQuizScore, params string[] completedContentIds) =>
+        new("l", status, null, null, null, completedContentIds, bestQuizScore.HasValue ? 1 : 0, (short?)bestQuizScore, (short?)bestQuizScore, 0);
 
     /// <summary>Bài "l" có 2 mục nội dung ("1", "2") và quizCount câu true-false đáp án "true".</summary>
     private static Mock<ILessonService> Lessons(int quizCount, string category = LessonCategories.Vocabulary)

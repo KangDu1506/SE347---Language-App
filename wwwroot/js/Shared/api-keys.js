@@ -7,6 +7,51 @@
     ];
     const PROVIDER_MAP = Object.fromEntries(PROVIDERS.map((p) => [p.id, p]));
 
+    const PROVIDER_GUIDES = {
+        openai: {
+            keysUrl: "https://platform.openai.com/api-keys",
+            usageUrl: "https://platform.openai.com/usage",
+            billingUrl: "https://platform.openai.com/settings/organization/billing/overview",
+            guideHash: "/ApiKeyGuide#openai",
+            isFreeTier: false,
+            badgeKey: "settings.api_guide_badge_paid",
+            badgeFallback: "Nạp credit API",
+            steps: [
+                { key: "settings.api_guide_openai_step1", fallback: "Mở OpenAI Platform → mục API keys và đăng nhập." },
+                { key: "settings.api_guide_openai_step2", fallback: "Nhấn Create new secret key và sao chép khóa bắt đầu bằng sk-..." },
+                { key: "settings.api_guide_openai_step3", fallback: "Nạp credit ở mục Billing (API tính phí riêng với gói ChatGPT Plus)." }
+            ]
+        },
+        gemini: {
+            keysUrl: "https://aistudio.google.com/apikey",
+            usageUrl: "https://aistudio.google.com/usage",
+            billingUrl: "https://ai.google.dev/gemini-api/docs/rate-limits",
+            guideHash: "/ApiKeyGuide#gemini",
+            isFreeTier: true,
+            badgeKey: "settings.api_guide_badge_free",
+            badgeFallback: "Có gói miễn phí",
+            steps: [
+                { key: "settings.api_guide_gemini_step1", fallback: "Đăng nhập Google AI Studio bằng tài khoản Google của bạn." },
+                { key: "settings.api_guide_gemini_step2", fallback: "Chọn Get API key → Create API key để tạo khóa (bắt đầu bằng AIza...)." },
+                { key: "settings.api_guide_gemini_step3", fallback: "Có thể dùng ngay gói miễn phí (kiểm tra hạn mức theo phút/ngày tại mục Usage)." }
+            ]
+        },
+        anthropic: {
+            keysUrl: "https://console.anthropic.com/settings/keys",
+            usageUrl: "https://console.anthropic.com/settings/usage",
+            billingUrl: "https://console.anthropic.com/settings/billing",
+            guideHash: "/ApiKeyGuide#anthropic",
+            isFreeTier: false,
+            badgeKey: "settings.api_guide_badge_paid",
+            badgeFallback: "Nạp credit API",
+            steps: [
+                { key: "settings.api_guide_anthropic_step1", fallback: "Đăng nhập Claude Console → mở mục API Keys." },
+                { key: "settings.api_guide_anthropic_step2", fallback: "Nhấn Create Key và sao chép khóa bắt đầu bằng sk-ant-..." },
+                { key: "settings.api_guide_anthropic_step3", fallback: "Thêm credit tại Plans & Billing để kích hoạt gọi API (tách biệt với Claude Pro)." }
+            ]
+        }
+    };
+
     const POPULAR_MODEL_PREFIXES = {
         openai: [
             "gpt-5-mini", "gpt-4.1-mini", "gpt-4o-mini",
@@ -430,6 +475,117 @@
         });
     };
 
+    const makeGuideLink = ({ href, labelKey, labelFallback, external = true, variant = "" }) => {
+        const link = document.createElement("a");
+        link.className = variant ? `api-key-card__link api-key-card__link--${variant}` : "api-key-card__link";
+        link.href = href;
+        if (external) {
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+        }
+        link.dataset.i18n = labelKey;
+        link.textContent = t(labelKey, labelFallback);
+        return link;
+    };
+
+    const renderDraftGuide = (guideEl, providerId) => {
+        if (!guideEl) return;
+        const guide = PROVIDER_GUIDES[providerId];
+        if (!guide) {
+            guideEl.hidden = true;
+            guideEl.replaceChildren();
+            return;
+        }
+
+        const providerName = PROVIDER_MAP[providerId]?.name || providerId;
+        guideEl.hidden = false;
+        guideEl.dataset.guideProvider = providerId;
+
+        const head = document.createElement("div");
+        head.className = "api-key-card__guide-head";
+
+        const title = document.createElement("p");
+        title.className = "api-key-card__guide-title";
+        title.textContent = t("settings.api_guide_quick_title", "Cách lấy API key {provider}", { provider: providerName });
+
+        const badge = document.createElement("span");
+        badge.className = guide.isFreeTier
+            ? "api-key-card__guide-badge api-key-card__guide-badge--free"
+            : "api-key-card__guide-badge";
+        badge.dataset.i18n = guide.badgeKey;
+        badge.textContent = t(guide.badgeKey, guide.badgeFallback);
+
+        head.append(title, badge);
+
+        const list = document.createElement("ol");
+        list.className = "api-key-card__guide-steps";
+        guide.steps.forEach((step) => {
+            const li = document.createElement("li");
+            li.dataset.i18n = step.key;
+            li.textContent = t(step.key, step.fallback);
+            list.append(li);
+        });
+
+        const links = document.createElement("div");
+        links.className = "api-key-card__links";
+        links.append(
+            makeGuideLink({
+                href: guide.keysUrl,
+                labelKey: "settings.api_guide_get_key",
+                labelFallback: "Lấy API key ↗",
+                variant: "primary"
+            }),
+            makeGuideLink({
+                href: guide.usageUrl,
+                labelKey: "settings.api_guide_check_quota",
+                labelFallback: "Kiểm tra token & quota ↗"
+            }),
+            makeGuideLink({
+                href: guide.billingUrl,
+                labelKey: providerId === "gemini" ? "settings.api_guide_rate_limits" : "settings.api_guide_billing",
+                labelFallback: providerId === "gemini" ? "Giới hạn gói ↗" : "Billing / Credit ↗"
+            }),
+            makeGuideLink({
+                href: guide.guideHash,
+                labelKey: "settings.api_guide_more",
+                labelFallback: "Chi tiết →",
+                external: false,
+                variant: "more"
+            })
+        );
+
+        guideEl.replaceChildren(head, list, links);
+    };
+
+    const buildSavedLinks = (providerId) => {
+        const guide = PROVIDER_GUIDES[providerId];
+        if (!guide) return null;
+
+        const links = document.createElement("div");
+        links.className = "api-key-card__links api-key-card__links--saved";
+        links.dataset.savedLinksProvider = providerId;
+        links.append(
+            makeGuideLink({
+                href: guide.usageUrl,
+                labelKey: "settings.api_guide_check_quota",
+                labelFallback: "Kiểm tra token & quota ↗"
+            }),
+            makeGuideLink({
+                href: guide.keysUrl,
+                labelKey: "settings.api_guide_manage_keys",
+                labelFallback: "Quản lý key ↗"
+            }),
+            makeGuideLink({
+                href: guide.guideHash,
+                labelKey: "settings.api_guide_more",
+                labelFallback: "Chi tiết →",
+                external: false,
+                variant: "more"
+            })
+        );
+        return links;
+    };
+
     const renderStatusText = (statusEl, meta) => {
         if (!statusEl) return;
         if (!meta?.statusKey) {
@@ -620,6 +776,9 @@
             card.append(modelsStrip);
         }
 
+        const savedLinks = buildSavedLinks(entry.provider);
+        if (savedLinks) card.append(savedLinks);
+
         return card;
     };
 
@@ -657,6 +816,7 @@
             draft.statusState = "";
             draft.statusParams = null;
             renderStatusText(statusEl, draft);
+            renderDraftGuide(guideEl, draft.provider);
             syncDraftProviderSelects();
         });
 
@@ -838,6 +998,11 @@
         renderStatusText(statusEl, draft);
         card.append(statusEl);
 
+        const guideEl = document.createElement("div");
+        guideEl.className = "api-key-card__guide";
+        renderDraftGuide(guideEl, draft.provider);
+        card.append(guideEl);
+
         return card;
     };
 
@@ -972,11 +1137,14 @@
     });
 
     window.addEventListener("app:languagechange", () => {
-        // Refresh formatted status lines (e.g. verifying with {provider}) and dynamic aria labels.
+        // Refresh formatted status lines, short provider guides, and dynamic aria labels.
         getAccordionRoots().forEach((root) => {
             root.querySelectorAll(".api-key-card[data-draft-uid]").forEach((card) => {
                 const draft = drafts.find((d) => d.uid === Number(card.dataset.draftUid));
-                if (draft) renderStatusText(card.querySelector(".api-key-card__status"), draft);
+                if (draft) {
+                    renderStatusText(card.querySelector(".api-key-card__status"), draft);
+                    renderDraftGuide(card.querySelector(".api-key-card__guide"), draft.provider);
+                }
             });
             root.querySelectorAll(".api-key-card[data-provider]").forEach((card) => {
                 const meta = savedUiMeta.get(card.dataset.provider);

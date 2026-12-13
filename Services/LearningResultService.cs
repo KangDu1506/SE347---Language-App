@@ -19,22 +19,44 @@ namespace SE347.Services
             _progress = progress;
         }
 
-        public Task<ProgressResult<LessonProgressDto>> CompleteContentAsync(Guid userId, string lessonId, string contentId, CancellationToken cancellationToken = default, bool awardXp = true)
+        public async Task<ProgressResult<LessonProgressDto>> CompleteContentAsync(Guid userId, string lessonId, string contentId, CancellationToken cancellationToken = default, bool awardXp = true)
         {
             var lesson = _lessons.GetDetail(lessonId);
             if (lesson is null)
             {
-                return Task.FromResult(ProgressResult<LessonProgressDto>.Fail(ProgressError.LessonNotFound));
+                return ProgressResult<LessonProgressDto>.Fail(ProgressError.LessonNotFound);
             }
 
             if (!_lessons.ContentExists(lessonId, contentId))
             {
-                return Task.FromResult(ProgressResult<LessonProgressDto>.Fail(ProgressError.ContentNotFound));
+                return ProgressResult<LessonProgressDto>.Fail(ProgressError.ContentNotFound);
             }
 
             var countsAsWord = string.Equals(lesson.Category, LessonCategories.Vocabulary, StringComparison.OrdinalIgnoreCase);
             var xp = awardXp ? ILearningResultService.XpPerContent : 0;
-            return _progress.MarkContentCompletedAsync(userId, lessonId, contentId, xp, countsAsWord, cancellationToken);
+            var result = await _progress.MarkContentCompletedAsync(userId, lessonId, contentId, xp, countsAsWord, cancellationToken);
+            if (result.Error != ProgressError.None || result.Value is null)
+            {
+                return result;
+            }
+
+            // Học xong toàn bộ mục nội dung thì tự động hoàn thành bài để mở khóa bước tiếp theo trong lộ trình
+            // mà không bắt buộc làm Flashcard hay bài kiểm tra cuối bài.
+            if (result.Value.Status != UserLessonProgress.StatusCompleted && lesson.Contents.Count > 0)
+            {
+                var completed = result.Value.CompletedContentIds.ToHashSet(StringComparer.Ordinal);
+                if (lesson.Contents.All(c => completed.Contains(c.Id)))
+                {
+                    var completionXp = awardXp && lesson.Quiz.Count == 0 ? ILearningResultService.XpLessonCompleted : 0;
+                    var completedLesson = await _progress.MarkLessonCompletedAsync(userId, lessonId, completionXp, cancellationToken);
+                    if (completedLesson.Error == ProgressError.None)
+                    {
+                        return completedLesson;
+                    }
+                }
+            }
+
+            return result;
         }
 
         public Task<ProgressResult<QuizSubmissionResultDto>> SubmitQuizAsync(Guid userId, string lessonId, IReadOnlyList<QuizAnswerDto>? answers, CancellationToken cancellationToken = default) =>
@@ -76,11 +98,12 @@ namespace SE347.Services
                 }
             }
 
-            // XP chỉ cộng ở lần đầu đạt điểm qua bài, làm lại bài đã hoàn thành không cộng thêm.
+            // XP chỉ cộng ở lần đầu đạt điểm qua bài quiz (best_quiz_score < 60), làm lại không cộng thêm.
             // RecordQuizAttemptAsync kiểm lại dưới khóa hàng nên hai lần nộp song song không cùng được cộng.
             var correctCount = results.Count(r => r.IsCorrect);
             var passes = IProgressService.QuizScore(correctCount, questions.Count) >= IProgressService.QuizPassScore;
-            var xp = passes && current.Value!.Status != UserLessonProgress.StatusCompleted
+            var alreadyPassedQuiz = current.Value!.BestQuizScore is >= IProgressService.QuizPassScore;
+            var xp = passes && !alreadyPassedQuiz
                 ? correctCount * ILearningResultService.XpPerCorrectAnswer
                 : 0;
 
@@ -126,11 +149,6 @@ namespace SE347.Services
                 return ProgressResult<LessonProgressDto>.Fail(ProgressError.LessonNotFound);
             }
 
-            if (lesson.Quiz.Count > 0)
-            {
-                return ProgressResult<LessonProgressDto>.Fail(ProgressError.QuizRequired);
-            }
-
             var current = await _progress.GetLessonProgressAsync(userId, lessonId, cancellationToken);
             if (current.Error != ProgressError.None)
             {
@@ -143,7 +161,7 @@ namespace SE347.Services
                 return ProgressResult<LessonProgressDto>.Fail(ProgressError.ContentsIncomplete);
             }
 
-            var xp = awardXp ? ILearningResultService.XpLessonCompleted : 0;
+            var xp = awardXp && lesson.Quiz.Count == 0 ? ILearningResultService.XpLessonCompleted : 0;
             return await _progress.MarkLessonCompletedAsync(userId, lessonId, xp, cancellationToken);
         }
 

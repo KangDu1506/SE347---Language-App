@@ -14,5 +14,18 @@ namespace SE347.Services
         /// <param name="alreadyOpened">User đã có tiến độ (đang học hoặc đã xong) với chính bài này.</param>
         public static bool IsUnlocked(IReadOnlyCollection<string> prerequisites, IReadOnlySet<string> completedLessonIds, bool alreadyOpened) =>
             alreadyOpened || prerequisites.All(completedLessonIds.Contains);
+
+        /// <summary>Bài có nội dung và user đã đánh dấu học hết mọi mục nội dung của bài.</summary>
+        public static bool IsContentCompleted(ILessonService lessons, string lessonId, IEnumerable<string> completedContentIds)
+        {
+            var detail = lessons.GetDetail(lessonId);
+            if (detail is null || detail.Contents.Count == 0)
+            {
+                return false;
+            }
+
+            var completed = completedContentIds.ToHashSet(StringComparer.Ordinal);
+            return detail.Contents.All(c => completed.Contains(c.Id));
+        }
     }
 }

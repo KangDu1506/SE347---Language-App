@@ -204,10 +204,12 @@ namespace SE347.Services
             return WriteAsync(userId, lessonId, async (today, ct) =>
             {
                 await TouchLessonAsync(userId, lessonId, ct);
-                var wasCompleted = await LockLessonStatusAsync(userId, lessonId, ct) == UserLessonProgress.StatusCompleted;
+                var locked = await LockLessonQuizStateAsync(userId, lessonId, ct);
+                var wasCompleted = locked.Status == UserLessonProgress.StatusCompleted;
+                var alreadyPassedQuiz = locked.BestQuizScore is >= IProgressService.QuizPassScore;
                 var completesNow = !wasCompleted && score >= IProgressService.QuizPassScore;
-                // Đọc trạng thái dưới khóa hàng: lần nộp song song thứ hai thấy completed nên không được cộng XP lần nữa.
-                var awardedXp = completesNow ? xp : 0;
+                // Đọc trạng thái dưới khóa hàng: lần nộp đạt quiz đầu tiên được cộng XP quiz, lần làm lại không cộng thêm.
+                var awardedXp = !alreadyPassedQuiz && score >= IProgressService.QuizPassScore ? xp : 0;
 
                 var attemptId = await _db.Database
                     .SqlQuery<long>($"""
@@ -406,7 +408,24 @@ namespace SE347.Services
                 on conflict (user_id, lesson_id) do update set last_studied_at = now()
                 """, ct);
 
-        /// <summary>Khóa dòng tiến độ tới hết transaction để 2 request không cùng đánh dấu completed.</summary>
+        /// <summary>Khóa dòng tiến độ tới hết transaction để 2 request không cùng đánh dấu completed hoặc cộng XP quiz hai lần.</summary>
+        private async Task<LockedLessonQuizState> LockLessonQuizStateAsync(Guid userId, string lessonId, CancellationToken ct) =>
+            (await _db.Database
+                .SqlQuery<LockedLessonQuizState>($"""
+                    select status as "Status", best_quiz_score as "BestQuizScore"
+                    from public.user_lesson_progress
+                    where user_id = {userId} and lesson_id = {lessonId}
+                    for update
+                    """)
+                .ToListAsync(ct))
+            .Single();
+
+        private sealed class LockedLessonQuizState
+        {
+            public string Status { get; init; } = string.Empty;
+            public short? BestQuizScore { get; init; }
+        }
+
         private async Task<string> LockLessonStatusAsync(Guid userId, string lessonId, CancellationToken ct) =>
             (await _db.Database
                 .SqlQuery<string>($"""

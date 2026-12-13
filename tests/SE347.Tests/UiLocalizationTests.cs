@@ -112,6 +112,19 @@ namespace SE347.Tests
             Assert.Contains("Create a test", trialHtml);
             Assert.Contains("All categories", trialHtml);
 
+            using var guideRequest = new HttpRequestMessage(HttpMethod.Get, "/ApiKeyGuide");
+            guideRequest.Headers.Add("Cookie", "se347.language=en");
+            using var guideResponse = await client.SendAsync(guideRequest);
+
+            Assert.Equal(HttpStatusCode.OK, guideResponse.StatusCode);
+            var guideHtml = WebUtility.HtmlDecode(await guideResponse.Content.ReadAsStringAsync());
+
+            Assert.Contains("<html lang=\"en\">", guideHtml);
+            Assert.Contains("API Key & Quota Guide · Wordfox", guideHtml);
+            Assert.Contains("How to get API Keys & check Tokens / Quota", guideHtml);
+            Assert.Contains("Check Token Usage", guideHtml);
+            Assert.Contains("Full guide →", guideHtml);
+
             using var noRedirectClient = _factory.CreateClient(new Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactoryClientOptions
             {
                 AllowAutoRedirect = false
