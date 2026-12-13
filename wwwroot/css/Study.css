@@ -131,7 +131,7 @@
     grid-template-rows: 108px 108px 108px;
     grid-auto-columns: 216px;
     gap: 36px 88px;
-    padding: 44px 50px 38px;
+    padding: 56px 50px 38px;
     min-width: max-content;
     background-color: #121316;
     background-image:
@@ -199,6 +199,9 @@
 .study-node:hover {
     transform: translateY(-2px);
     box-shadow: 6px 6px 0 #000;
+}
+.study-node:has(> .study-node__token) {
+    z-index: 20;
 }
 
 /* Phân biệt Node chính và Node nhánh */
@@ -369,7 +372,7 @@
     width: 56px;
     height: 56px;
     pointer-events: none;
-    z-index: 5;
+    z-index: 20;
     animation: study-hop 2.4s ease-in-out infinite;
 }
 @keyframes study-hop { 0%, 70%, 100% { transform: translate(0, 0); } 80% { transform: translate(0, -10px); } 90% { transform: translate(0, 0); } }
