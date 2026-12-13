@@ -42,8 +42,9 @@ namespace SE347.Services
 
         public async Task<ProgressResult<QuizSubmissionResultDto>> SubmitQuizAsync(Guid userId, string lessonId, IReadOnlyList<QuizAnswerDto>? answers, int? durationSeconds, CancellationToken cancellationToken)
         {
+            var lesson = _lessons.GetDetail(lessonId);
             var questions = _lessons.GetQuizQuestions(lessonId);
-            if (questions is null)
+            if (lesson is null || questions is null)
             {
                 return ProgressResult<QuizSubmissionResultDto>.Fail(ProgressError.LessonNotFound);
             }
@@ -63,6 +64,16 @@ namespace SE347.Services
             if (current.Error != ProgressError.None)
             {
                 return ProgressResult<QuizSubmissionResultDto>.Fail(current.Error, current.Detail);
+            }
+
+            // Phải hoàn thành hết các mục nội dung của bài trước khi làm / nộp bài kiểm tra.
+            if (current.Value!.Status != UserLessonProgress.StatusCompleted && lesson.Contents.Count > 0)
+            {
+                var completed = current.Value.CompletedContentIds.ToHashSet(StringComparer.Ordinal);
+                if (lesson.Contents.Any(c => !completed.Contains(c.Id)))
+                {
+                    return ProgressResult<QuizSubmissionResultDto>.Fail(ProgressError.ContentsIncomplete);
+                }
             }
 
             // XP chỉ cộng ở lần đầu đạt điểm qua bài, làm lại bài đã hoàn thành không cộng thêm.

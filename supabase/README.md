@@ -89,6 +89,16 @@ Cấu hình một lần trên Dashboard:
 3. **Authentication → Emails → SMTP Settings**: SMTP mặc định của Supabase chỉ gửi tới email của thành viên trong org và bị giới hạn vài email/giờ. Muốn gửi cho người dùng thật phải bật custom SMTP (Gmail App Password, Resend, Brevo...).
 4. **Authentication → Rate Limits**: chỉnh giới hạn gửi email nếu cần test nhiều.
 
+## Mẫu email Supabase (Wordfox)
+
+Ba mẫu HTML theo phong cách sticker của Wordfox nằm sẵn trong `supabase/email-templates/` để dán trực tiếp vào **Authentication → Emails → Templates**:
+
+| Mục trên Supabase Dashboard | File mẫu | Tiêu đề gợi ý (Subject) | Biến sử dụng |
+|---|---|---|---|
+| **Confirm sign up** | `email-templates/confirm-signup.html` | `[Wordfox] Mã xác thực tài khoản: {{ .Token }}` | `{{ .Token }}`, `{{ .Email }}`, `{{ .SiteURL }}` |
+| **Change email address** | `email-templates/change-email.html` | `[Wordfox] Xác nhận thay đổi địa chỉ email` | `{{ .Email }}`, `{{ .NewEmail }}`, `{{ .ConfirmationURL }}`, `{{ .Token }}`, `{{ .SiteURL }}` |
+| **Reset password** | `email-templates/reset-password.html` | `[Wordfox] Mã đặt lại mật khẩu: {{ .Token }}` | `{{ .Token }}`, `{{ .Email }}`, `{{ .SiteURL }}` |
+
 ## Migration hiện có
 
 | File | Nội dung |

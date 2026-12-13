@@ -147,6 +147,29 @@ document.addEventListener('DOMContentLoaded', () => {
                 : t('lesson.mark_learned', 'Đánh dấu đã học');
         });
         core.updateCompleteLessonWrap();
+        core.syncPracticeGate();
+
+        const outro = $('[data-lesson-outro]');
+        if (outro && state.lesson) {
+            const progressInfo = core.getContentProgress();
+            const locked = progressInfo.total > 0 && !progressInfo.complete;
+            outro.classList.toggle('is-locked', locked);
+            const outroTitle = $('[data-outro-title]');
+            const outroText = $('[data-outro-text]');
+            if (locked) {
+                core.setI18n(outroTitle, 'lesson.outro_locked_title', 'Hoàn thành nội dung để mở Flashcard & Kiểm tra');
+                if (outroText) {
+                    outroText.removeAttribute('data-i18n');
+                    outroText.textContent = core.formatTemplate(
+                        t('lesson.outro_locked_text', 'Đánh dấu đã học tất cả các mục phía trên ({done}/{total}) để mở khóa Flashcard và Bài kiểm tra cuối bài.'),
+                        progressInfo
+                    );
+                }
+            } else {
+                core.setI18n(outroTitle, 'lesson.outro_title', 'Học xong rồi? Ôn ngay cho nhớ lâu!');
+                core.setI18n(outroText, 'lesson.review_text', 'Lật thẻ để nhớ từng mục trong bài, rồi làm câu hỏi kiểm tra.');
+            }
+        }
     }
 
     function renderLearn(lesson) {
@@ -169,6 +192,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (completeBtn && state.lesson && completeBtn.dataset.contentId) {
             const contentId = completeBtn.dataset.contentId;
             if (state.completedContentIds.has(contentId)) return;
+            const wasComplete = core.isContentComplete();
             completeBtn.disabled = true;
             try {
                 const updated = await window.AppApi.post(
@@ -179,7 +203,11 @@ document.addEventListener('DOMContentLoaded', () => {
                     state.completedContentIds = new Set(updated.completedContentIds);
                     syncContentButtons();
                     core.renderProgressBadge();
-                    window.AppToast?.success(t('lesson.content_saved', 'Đã ghi nhận mục đã học (+5 XP).'));
+                    if (!wasComplete && core.isContentComplete()) {
+                        window.AppToast?.success(t('lesson.practice_unlocked_toast', 'Đã học xong toàn bộ nội dung! Flashcard và Bài kiểm tra đã được mở khóa.'));
+                    } else {
+                        window.AppToast?.success(t('lesson.content_saved', 'Đã ghi nhận mục đã học (+5 XP).'));
+                    }
                 }
             } catch (error) {
                 if (error.status !== 401) {
@@ -215,6 +243,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const run = () => core.load({
         onLesson: renderLearn,
         onProgress: syncContentButtons
+    });
+
+    window.addEventListener('app:languagechange', () => {
+        if (state.lesson) syncContentButtons();
     });
 
     $('[data-action="retry"]')?.addEventListener('click', run);

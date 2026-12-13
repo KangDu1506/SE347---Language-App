@@ -13,6 +13,7 @@ document.addEventListener('DOMContentLoaded', () => {
         sessionId: null, completion: null, retryRequested: false, navigating: false, completionRequested: false };
     let requestId = 0;
     let ratingScope = null;
+    let blockedMessage = null;
     const ratings = new Map();
     const unsavedRatings = new Set();
     const t = (key, fallback) => window.AppI18n?.t(key, fallback) || fallback;
@@ -86,6 +87,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function setMessage(titleKey, titleFallback, textKey, textFallback, retry = false) {
+        blockedMessage = null;
         const title = $('[data-message-title]');
         const text = $('[data-message-text]');
         title.dataset.i18n = titleKey;
@@ -93,7 +95,30 @@ document.addEventListener('DOMContentLoaded', () => {
         text.dataset.i18n = textKey;
         text.textContent = t(textKey, textFallback);
         $('[data-action="retry"]').hidden = !retry;
+        const goLearn = $('[data-action="go-learn"]');
+        if (goLearn) goLearn.hidden = true;
         show('message');
+    }
+
+    function showContentsBlocked(lesson, done, total) {
+        blockedMessage = { lessonId: lesson.lessonId, done, total };
+        const title = $('[data-message-title]');
+        const text = $('[data-message-text]');
+        title.dataset.i18n = 'lesson.practice_locked_title';
+        title.textContent = t('lesson.practice_locked_title', 'Chưa mở khóa phần luyện tập');
+        text.removeAttribute('data-i18n');
+        text.textContent = t(
+            'lesson.flashcard_locked_text',
+            'Hãy hoàn thành toàn bộ nội dung bài học ({done}/{total} mục) trước khi luyện Flashcard.'
+        ).replace('{done}', done).replace('{total}', total);
+        $('[data-action="retry"]').hidden = true;
+        const goLearn = $('[data-action="go-learn"]');
+        if (goLearn) {
+            goLearn.href = `/Lesson/${encodeURIComponent(lesson.lessonId)}/Learn`;
+            goLearn.hidden = false;
+        }
+        show('message');
+        window.AppI18n?.translate($('[data-view="message"]'));
     }
 
     // UI integration only: consumers own learning rules and server persistence.
@@ -226,8 +251,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 unsavedRatings.clear();
                 ratingScope = scope;
             }
-            const response = previewData ? JSON.parse(previewData.textContent)
-                : await window.AppApi.get(`/api/lessons/${encodeURIComponent(lessonId)}`);
+            const encodedId = encodeURIComponent(lessonId);
+            const lessonTask = previewData ? Promise.resolve(JSON.parse(previewData.textContent))
+                : window.AppApi.get(`/api/lessons/${encodedId}`);
+            const progressTask = previewData ? null
+                : window.AppApi.get(`/api/progress/lessons/${encodedId}`)
+                    .then(value => ({ ok: true, value }))
+                    .catch(error => ({ ok: false, error }));
+
+            const response = await lessonTask;
             if (currentRequest !== requestId) return;
             const lesson = window.FlashcardData?.mapLesson(response, lessonId);
             if (!lesson) {
@@ -236,12 +268,34 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             state.contents = lesson.contents;
             state.hasQuiz = lesson.hasQuiz;
-            hydrateRatings();
             setLessonLinks(lesson);
             if (state.contents.length === 0) {
                 show('empty');
                 return;
             }
+            if (progressTask) {
+                const progressResult = await progressTask;
+                if (currentRequest !== requestId) return;
+                if (!progressResult.ok) {
+                    if (progressResult.error?.status === 401) return;
+                    if (progressResult.error?.status === 0) {
+                        setMessage('lesson.error_title', 'Không tải được bài học', 'lesson.network_text', 'Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.', true);
+                    } else {
+                        setMessage('lesson.error_title', 'Không tải được bài học', 'lesson.error_text', 'Máy chủ đang gặp sự cố. Thử lại sau ít phút.', true);
+                    }
+                    return;
+                }
+                const progress = progressResult.value;
+                const completedIds = new Set(Array.isArray(progress?.completedContentIds) ? progress.completedContentIds : []);
+                const isContentComplete = progress?.status === 'completed'
+                    || state.contents.every(item => completedIds.has(item.id));
+                if (!isContentComplete) {
+                    const done = state.contents.filter(item => completedIds.has(item.id)).length;
+                    showContentsBlocked(lesson, done, state.contents.length);
+                    return;
+                }
+            }
+            hydrateRatings();
             renderCard();
             state.sessionId = createSessionId();
             page.dataset.sessionId = state.sessionId;
@@ -480,10 +534,12 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('app:languagechange', () => {
         if (state.view === 'ready') renderCard();
         else if (state.view === 'complete') renderCompletion();
+        else if (state.view === 'message' && blockedMessage) showContentsBlocked({ lessonId: blockedMessage.lessonId }, blockedMessage.done, blockedMessage.total);
     });
     window.AppI18n?.ready.then(() => {
         if (state.view === 'ready') renderCard();
         else if (state.view === 'complete') renderCompletion();
+        else if (state.view === 'message' && blockedMessage) showContentsBlocked({ lessonId: blockedMessage.lessonId }, blockedMessage.done, blockedMessage.total);
     });
 
     load();

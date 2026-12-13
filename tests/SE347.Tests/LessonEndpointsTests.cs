@@ -299,6 +299,80 @@ namespace SE347.Tests
         }
 
         [Fact]
+        public async Task QuizCheckAndSubmit_BeforeCompletingAllContents_Returns409_AndUnlocksAfterAllContentsDone()
+        {
+            var detail = Lessons.GetAll()
+                .Where(l => Lessons.GetPrerequisites(l.LessonId).Count == 0)
+                .Select(l => Lessons.GetDetail(l.LessonId)!)
+                .First(d => d.Contents.Count > 1 && d.Quiz.Count > 0);
+            var lessonId = detail.LessonId;
+            var firstQuestionId = detail.Quiz[0].Id;
+            var userId = await _factory.CreateUserAsync();
+            var client = _factory.CreateClientFor(userId);
+
+            // Chưa học mục nào -> cả /quiz/check và /quiz đều trả 409 contents_incomplete
+            var blockedCheck = await client.PostAsJsonAsync(
+                $"/api/progress/lessons/{lessonId}/quiz/check",
+                new { questionId = firstQuestionId, answer = new[] { "x" } });
+            var blockedSubmit = await client.PostAsJsonAsync(
+                $"/api/progress/lessons/{lessonId}/quiz",
+                new { answers = new[] { new { questionId = firstQuestionId, answer = new[] { "x" } } } });
+
+            Assert.Equal(HttpStatusCode.Conflict, blockedCheck.StatusCode);
+            Assert.Equal("contents_incomplete", (await blockedCheck.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("code").GetString());
+            Assert.Equal(HttpStatusCode.Conflict, blockedSubmit.StatusCode);
+            Assert.Equal("contents_incomplete", (await blockedSubmit.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("code").GetString());
+
+            // Mới học 1 mục -> vẫn bị chặn 409
+            await _factory.SetLessonStatusAsync(userId, lessonId, UserLessonProgress.StatusInProgress);
+            await _factory.WithDbAsync(db => db.UserContentProgresses.Add(new UserContentProgress
+            {
+                UserId = userId,
+                LessonId = lessonId,
+                ContentId = detail.Contents[0].Id,
+                CompletedAt = DateTimeOffset.UtcNow,
+            }));
+
+            var partialCheck = await client.PostAsJsonAsync(
+                $"/api/progress/lessons/{lessonId}/quiz/check",
+                new { questionId = firstQuestionId, answer = new[] { "x" } });
+            var partialSubmit = await client.PostAsJsonAsync(
+                $"/api/progress/lessons/{lessonId}/quiz",
+                new { answers = new[] { new { questionId = firstQuestionId, answer = new[] { "x" } } } });
+
+            Assert.Equal(HttpStatusCode.Conflict, partialCheck.StatusCode);
+            Assert.Equal(HttpStatusCode.Conflict, partialSubmit.StatusCode);
+
+            // Hoàn thành toàn bộ các mục còn lại -> mở khóa /quiz/check (200 OK)
+            await _factory.WithDbAsync(db =>
+            {
+                foreach (var item in detail.Contents.Skip(1))
+                {
+                    db.UserContentProgresses.Add(new UserContentProgress
+                    {
+                        UserId = userId,
+                        LessonId = lessonId,
+                        ContentId = item.Id,
+                        CompletedAt = DateTimeOffset.UtcNow,
+                    });
+                }
+            });
+
+            var allowedCheck = await client.PostAsJsonAsync(
+                $"/api/progress/lessons/{lessonId}/quiz/check",
+                new { questionId = firstQuestionId, answer = new[] { "x" } });
+            Assert.Equal(HttpStatusCode.OK, allowedCheck.StatusCode);
+
+            // Người học đã hoàn thành bài học từ trước vẫn được mở khóa làm lại quiz
+            var legacyUserId = await _factory.CreateUserAsync();
+            await _factory.SetLessonStatusAsync(legacyUserId, lessonId, UserLessonProgress.StatusCompleted);
+            var legacyCheck = await _factory.CreateClientFor(legacyUserId).PostAsJsonAsync(
+                $"/api/progress/lessons/{lessonId}/quiz/check",
+                new { questionId = firstQuestionId, answer = new[] { "x" } });
+            Assert.Equal(HttpStatusCode.OK, legacyCheck.StatusCode);
+        }
+
+        [Fact]
         public async Task InactiveProfile_ResponseHasInactiveCode()
         {
             var client = _factory.CreateClientFor(await _factory.CreateUserAsync("blocked"));

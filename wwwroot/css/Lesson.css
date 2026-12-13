@@ -106,6 +106,22 @@
 .lesson-module__meta.is-completed { background: var(--surface-mint); }
 .lesson-module h3 { margin: 18px 20px 8px; font-family: var(--font-display); font-size: 22px; line-height: 1.15; }
 .lesson-module p { margin: 0 20px 18px; flex: 1 0 auto; color: var(--text-secondary); font-size: var(--fs-sm); font-weight: var(--fw-semibold); line-height: 1.5; }
+.lesson-module .lesson-module__lock {
+    flex: 0 0 auto;
+    margin: 0 20px 14px;
+    padding: 8px 12px;
+    border: 2px dashed var(--border-strong);
+    border-radius: 10px;
+    background: var(--bg-card);
+    color: var(--text-primary);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-heavy);
+    line-height: 1.4;
+}
+.lesson-module.is-locked { border-style: dashed; background: var(--bg-soft); box-shadow: none; }
+.lesson-module.is-locked .lesson-module__top { background: var(--surface-locked); border-bottom-style: dashed; }
+.lesson-module.is-locked h3,
+.lesson-module.is-locked > p:not(.lesson-module__lock) { opacity: .76; }
 .lesson-module__actions { display: flex; flex-wrap: wrap; gap: 10px; padding: 0 20px 20px; }
 .lesson-modules__complete { margin-top: 22px; }
 
@@ -232,6 +248,7 @@
 
 /* ---------- Dải ôn tập cuối bài ---------- */
 .lesson-outro { display: flex; align-items: center; gap: 22px; margin-top: 36px; padding: 22px 28px; background: var(--surface-sand); }
+.lesson-outro.is-locked { border-style: dashed; background: var(--surface-locked); box-shadow: none; }
 .lesson-outro__fox { flex: 0 0 auto; width: 96px; height: 96px; margin: -34px 0 -10px; transform: rotate(-6deg); }
 .lesson-outro__text { flex: 1; min-width: 0; }
 .lesson-outro h2 { margin: 0 0 4px; font-family: var(--font-display); font-size: 26px; line-height: 1.05; }
@@ -360,11 +377,11 @@
     .lesson-message,
     .lesson-hero,
     .lesson-subhead,
-    .lesson-module__top,
+    .lesson-module:not(.is-locked) .lesson-module__top,
     .lesson-stat,
     .lesson-item__side,
     .lesson-empty,
-    .lesson-outro,
+    .lesson-outro:not(.is-locked),
     .lesson-pager__link--next
 ) { --text-primary: var(--paper-text); --text-secondary: var(--paper-text-2); --bg-card: var(--paper-card); --bg-main: var(--paper-card); --border-strong: var(--paper-line); color: var(--paper-text); }
 [data-theme="dark"] :is(
@@ -372,10 +389,10 @@
     .lesson-hero,
     .lesson-hero__side,
     .lesson-subhead,
-    .lesson-module__top,
+    .lesson-module:not(.is-locked) .lesson-module__top,
     .lesson-item__side,
     .lesson-empty,
-    .lesson-outro,
+    .lesson-outro:not(.is-locked),
     .lesson-pager__link--next
 ) > * { --ink: var(--paper-text); --border-sticker: var(--line) solid var(--paper-text); --border-sticker-thin: var(--line-thin) solid var(--paper-text); --shadow-sticker-sm: 3px 3px 0 var(--paper-text); --shadow-sticker: 6px 6px 0 var(--paper-text); --shadow-sticker-lg: 8px 8px 0 var(--paper-text); }
 [data-theme="dark"] .lesson-item__side::before { border-color: var(--paper-text); box-shadow: 3px 3px 0 var(--paper-text); }

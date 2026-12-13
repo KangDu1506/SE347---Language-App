@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="x-apple-disable-message-reformatting" />
+  <title>Xác thực tài khoản Wordfox</title>
+  <style>
+    @media only screen and (max-width: 600px) {
+      .wf-outer { padding: 16px 10px !important; }
+      .wf-pad { padding: 20px 18px !important; }
+      .wf-title { font-size: 22px !important; }
+      .wf-otp { font-size: 30px !important; letter-spacing: 8px !important; padding: 14px 12px !important; }
+    }
+  </style>
+</head>
+<body style="margin:0;padding:0;background-color:#fff9f0;font-family:'Be Vietnam Pro','Segoe UI',Arial,Helvetica,sans-serif;color:#1a1209;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;">
+  <!-- Inbox preview text -->
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all;">
+    Mã xác thực tài khoản Wordfox của bạn là {{ .Token }}. Nhập mã gồm 6 số này để hoàn tất đăng ký.
+  </div>
+
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#fff9f0;">
+    <tr>
+      <td align="center" class="wf-outer" style="padding:32px 16px;">
+        <!-- Brand header -->
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;margin:0 auto 16px auto;">
+          <tr>
+            <td align="left" style="padding:0 4px;">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td align="center" valign="middle" width="40" height="40" style="width:40px;height:40px;background-color:#ffe873;border:3px solid #1a1209;border-radius:50%;box-shadow:3px 3px 0 #1a1209;font-size:15px;font-weight:800;color:#1a1209;line-height:40px;">
+                    WF
+                  </td>
+                  <td style="padding-left:10px;font-size:24px;font-weight:800;letter-spacing:-0.03em;color:#1a1209;line-height:1;">
+                    word<span style="color:#ff6b2c;">fox</span>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+        </table>
+
+        <!-- Main sticker card -->
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;margin:0 auto;background-color:#ffffff;border:3px solid #1a1209;border-radius:18px;box-shadow:6px 6px 0 #1a1209;overflow:hidden;border-collapse:separate;">
+          <!-- Colored hero band -->
+          <tr>
+            <td class="wf-pad" style="background-color:#ff9a4d;padding:24px 28px;border-bottom:3px solid #1a1209;">
+              <span style="display:inline-block;padding:5px 12px;background-color:#ffffff;border:2px solid #1a1209;border-radius:999px;box-shadow:2px 2px 0 #1a1209;font-size:11px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#1a1209;">
+                Xác thực tài khoản
+              </span>
+              <h1 class="wf-title" style="margin:14px 0 6px 0;font-size:26px;font-weight:800;line-height:1.15;letter-spacing:-0.02em;color:#1a1209;">
+                Chào mừng bạn đến với Wordfox!
+              </h1>
+              <p style="margin:0;font-size:15px;font-weight:600;line-height:1.5;color:#1a1209;">
+                Chỉ còn một bước nữa thôi để bắt đầu hành trình học tiếng Anh cùng Foxy.
+              </p>
+            </td>
+          </tr>
+
+          <!-- Card body -->
+          <tr>
+            <td class="wf-pad" style="padding:28px;">
+              <p style="margin:0 0 18px 0;font-size:15px;line-height:1.6;color:#1a1209;">
+                Xin chào, hãy nhập mã xác thực 6 số dưới đây vào màn hình xác thực trên <strong>Wordfox</strong> để kích hoạt tài khoản cho địa chỉ <strong>{{ .Email }}</strong>:
+              </p>
+
+              <!-- OTP sticker box -->
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 22px 0;">
+                <tr>
+                  <td align="center" style="background-color:#c4f25c;border:3px solid #1a1209;border-radius:14px;box-shadow:4px 4px 0 #1a1209;padding:18px 16px;">
+                    <div style="font-size:11px;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;color:#1a1209;margin-bottom:8px;">
+                      Mã xác thực 6 số của bạn
+                    </div>
+                    <div class="wf-otp" style="font-family:'Courier New',Consolas,monospace;font-size:36px;font-weight:800;letter-spacing:10px;line-height:1.1;color:#1a1209;padding-left:10px;">
+                      {{ .Token }}
+                    </div>
+                  </td>
+                </tr>
+              </table>
+
+              <!-- Helper info -->
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 20px 0;">
+                <tr>
+                  <td style="background-color:#fff1d9;border:2px dashed #d9c5a7;border-radius:12px;padding:14px 16px;font-size:13px;line-height:1.55;color:#6b5a44;">
+                    <strong style="color:#1a1209;">Lưu ý:</strong> Mã xác thực có hiệu lực trong vòng <strong>1 giờ</strong>. Vui lòng tắt bộ gõ tiếng Việt nếu cần khi nhập mã 6 số.
+                  </td>
+                </tr>
+              </table>
+
+              <p style="margin:0;font-size:13px;line-height:1.6;color:#6b5a44;">
+                Nếu bạn không yêu cầu tạo tài khoản tại Wordfox, bạn có thể yên tâm bỏ qua email này — tài khoản sẽ không được kích hoạt nếu không có mã xác thực.
+              </p>
+            </td>
+          </tr>
+
+          <!-- Ink footer band -->
+          <tr>
+            <td style="background-color:#1a1209;padding:18px 28px;border-top:3px solid #1a1209;color:#fffaf2;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td style="font-size:13px;line-height:1.5;color:#fffaf2;">
+                    <strong style="font-size:15px;">word<span style="color:#ff8a1f;">fox</span></strong>
+                    &nbsp;·&nbsp;
+                    <a href="{{ .SiteURL }}" style="color:#ffe873;text-decoration:underline;font-weight:700;">Mở Wordfox</a>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="padding-top:6px;font-size:12px;line-height:1.5;color:#c9c3cc;">
+                    Email này được gửi tự động, vui lòng không trả lời trực tiếp.
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

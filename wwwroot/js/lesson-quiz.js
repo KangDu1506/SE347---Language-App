@@ -200,6 +200,10 @@ document.addEventListener('DOMContentLoaded', () => {
             updateGameStep();
             return true;
         } catch (error) {
+            if (error.status === 409 && error.body?.code === 'contents_incomplete') {
+                core.showContentsBlocked('quiz');
+                return false;
+            }
             if (error.status !== 401) window.AppToast?.error(error.message || t('lesson.quiz_submit_error', 'Không kiểm tra được đáp án.'));
             return false;
         } finally {
@@ -590,6 +594,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 window.AppToast?.success(`+${submission.attempt.xpAwarded} XP!`);
             }
         } catch (error) {
+            if (error.status === 409 && error.body?.code === 'contents_incomplete') {
+                core.showContentsBlocked('quiz');
+                return;
+            }
             if (error.status !== 401) {
                 window.AppToast?.error(error.message || t('lesson.quiz_submit_error', 'Không nộp được bài kiểm tra.'));
             }
@@ -634,7 +642,13 @@ document.addEventListener('DOMContentLoaded', () => {
     core.bindCompleteLesson();
 
     const run = () => core.load({
+        requireProgress: true,
         onLesson: lesson => {
+            core.renderBaseHeader(lesson, t('lesson.quiz_title', 'Bài kiểm tra cuối bài'));
+            if (!core.isContentComplete()) {
+                core.showContentsBlocked('quiz');
+                return false;
+            }
             if (forceQuizRetry) {
                 try {
                     sessionStorage.removeItem(draftKey(lesson.lessonId));
@@ -645,7 +659,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
                 } catch { /* Ignore unavailable history or storage. */ }
             }
-            core.renderBaseHeader(lesson, t('lesson.quiz_title', 'Bài kiểm tra cuối bài'));
             renderQuizQuestions(lesson);
         },
         onProgress: restoreLatestQuizState

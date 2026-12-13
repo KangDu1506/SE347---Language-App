@@ -65,15 +65,17 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!lesson) return;
 
         const progress = state.progress;
-        const totalItems = lesson.contents.length;
-        const learnedCount = state.completedContentIds.size;
+        const progressInfo = core.getContentProgress();
+        const totalItems = progressInfo.total;
+        const learnedCount = progressInfo.done;
+        const practiceLocked = totalItems > 0 && !progressInfo.complete;
 
         const learnMeta = $('[data-module-learn-meta]');
         if (learnMeta && totalItems > 0) {
             learnMeta.textContent = progress
                 ? `${learnedCount}/${totalItems} ${t('lesson.items', 'mục')}`
                 : `${totalItems} ${t('lesson.items', 'mục')}`;
-            learnMeta.classList.toggle('is-completed', learnedCount >= totalItems && totalItems > 0);
+            learnMeta.classList.toggle('is-completed', progressInfo.complete && totalItems > 0);
         }
 
         const flashcardMeta = $('[data-module-flashcard-meta]');
@@ -92,11 +94,28 @@ document.addEventListener('DOMContentLoaded', () => {
             quizMeta.classList.toggle('is-completed', typeof progress?.bestQuizScore === 'number' && progress.bestQuizScore >= 60);
         }
 
+        const lockBadgeText = core.formatTemplate(
+            t('lesson.practice_locked_badge', 'Hoàn thành nội dung bài học ({done}/{total}) để mở khóa'),
+            progressInfo
+        );
+        ['flashcard', 'quiz'].forEach(kind => {
+            const card = $(`[data-module="${kind}"]`);
+            if (!card) return;
+            card.classList.toggle('is-locked', practiceLocked);
+            const hint = card.querySelector('[data-module-lock-hint]');
+            if (hint) {
+                hint.hidden = !practiceLocked;
+                hint.textContent = practiceLocked ? lockBadgeText : '';
+            }
+        });
+
         if (resultLink) {
             const hasAttempts = Boolean(progress && progress.quizAttempts > 0);
             resultLink.hidden = !hasAttempts;
             if (hasAttempts) resultLink.href = urls.resultUrl(lesson.lessonId);
         }
+
+        core.syncPracticeGate();
     }
 
     function setPagerLink(link, lesson) {
@@ -153,6 +172,10 @@ document.addEventListener('DOMContentLoaded', () => {
         onProgress: () => {
             renderModuleMeta();
         }
+    });
+
+    window.addEventListener('app:languagechange', () => {
+        if (state.lesson) renderModuleMeta();
     });
 
     $('[data-action="retry"]')?.addEventListener('click', run);

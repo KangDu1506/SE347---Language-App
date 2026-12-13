@@ -92,7 +92,9 @@ namespace SE347.Endpoints
                 }
 
                 return ToResult(await results.CheckQuizAnswerAsync(lessonId, request));
-            }).AddEndpointFilter(RequireUnlockedLesson);
+            })
+            .AddEndpointFilter(RequireUnlockedLesson)
+            .AddEndpointFilter(RequireCompletedLessonContents);
 
             // POST /api/progress/lessons/{lessonId}/quiz: nộp quiz / mini-game, body { answers: [{ questionId, answer: [...] }], durationSeconds }.
             // Trả điểm, XP, tiến độ bài và kết quả từng câu (kèm đáp án đúng, giải thích).
@@ -139,6 +141,39 @@ namespace SE347.Endpoints
             return await next(context);
         }
 
+        /// <summary>
+        /// Chặn kiểm tra đáp án quiz trước khi người học hoàn thành hết các mục nội dung của bài (409 contents_incomplete).
+        /// </summary>
+        private static async ValueTask<object?> RequireCompletedLessonContents(EndpointFilterInvocationContext context, EndpointFilterDelegate next)
+        {
+            var http = context.HttpContext;
+            if (http.Request.RouteValues["lessonId"] is string lessonId
+                && http.User.GetUserId() is Guid userId)
+            {
+                var lesson = http.RequestServices.GetRequiredService<ILessonService>().GetDetail(lessonId);
+                if (lesson is not null && lesson.Contents.Count > 0)
+                {
+                    var progress = await http.RequestServices.GetRequiredService<IProgressService>()
+                        .GetLessonProgressAsync(userId, lessonId, http.RequestAborted);
+                    if (progress.Error != ProgressError.None)
+                    {
+                        return ToResult(progress);
+                    }
+
+                    if (progress.Value!.Status != Models.UserLessonProgress.StatusCompleted)
+                    {
+                        var completed = progress.Value.CompletedContentIds.ToHashSet(StringComparer.Ordinal);
+                        if (lesson.Contents.Any(c => !completed.Contains(c.Id)))
+                        {
+                            return Results.Conflict(new { error = "Chưa học hết các mục nội dung của bài.", code = "contents_incomplete" });
+                        }
+                    }
+                }
+            }
+
+            return await next(context);
+        }
+
         private static IResult ToResult<T>(ProgressResult<T> result) => result.Error switch
         {
             ProgressError.None => Results.Ok(result.Value),
@@ -148,7 +183,7 @@ namespace SE347.Endpoints
             ProgressError.ProfileNotActive => LessonEndpoints.Forbidden(LessonAccess.ProfileNotActive),
             ProgressError.QuizNotFound => Results.NotFound(new { error = "Bài học không có quiz." }),
             ProgressError.QuizRequired => Results.Conflict(new { error = "Bài học có quiz, hãy nộp quiz để hoàn thành bài." }),
-            ProgressError.ContentsIncomplete => Results.Conflict(new { error = "Chưa học hết các mục nội dung của bài." }),
+            ProgressError.ContentsIncomplete => Results.Conflict(new { error = "Chưa học hết các mục nội dung của bài.", code = "contents_incomplete" }),
             ProgressError.QuizAttemptNotFound => Results.NotFound(new { error = "Bạn chưa nộp quiz của bài này.", code = "quiz_attempt_not_found" }),
             _ => Results.BadRequest(new { error = result.Detail ?? "Dữ liệu không hợp lệ." }),
         };

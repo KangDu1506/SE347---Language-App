@@ -152,11 +152,11 @@ public sealed class LearningResultServiceTests
     {
         var progress = new Mock<IProgressService>();
         progress.Setup(p => p.GetLessonProgressAsync(It.IsAny<Guid>(), "l", default))
-            .ReturnsAsync(ProgressResult<LessonProgressDto>.Ok(Progress(status)));
+            .ReturnsAsync(ProgressResult<LessonProgressDto>.Ok(Progress(status, "1", "2")));
         progress.Setup(p => p.RecordQuizAttemptAsync(It.IsAny<Guid>(), "l", It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(),
                 It.IsAny<IReadOnlyList<QuizQuestionResultDto>>(), default))
             .ReturnsAsync((Guid _, string _, int correct, int total, int xp, IReadOnlyList<QuizQuestionResultDto> _, CancellationToken _) =>
-                ProgressResult<QuizAttemptResultDto>.Ok(new QuizAttemptResultDto(1, (short)correct, (short)total, 0, xp, false, Progress(status))));
+                ProgressResult<QuizAttemptResultDto>.Ok(new QuizAttemptResultDto(1, (short)correct, (short)total, 0, xp, false, Progress(status, "1", "2"))));
 
         var answers = Enumerable.Range(1, 5)
             .Select(i => new QuizAnswerDto(i.ToString(), [i <= correctCount ? "true" : "false"]))
@@ -173,15 +173,31 @@ public sealed class LearningResultServiceTests
     }
 
     [Fact]
+    public async Task SubmitQuiz_RequiresAllContentsCompletedBeforeSubmitting()
+    {
+        var progress = new Mock<IProgressService>();
+        progress.Setup(p => p.GetLessonProgressAsync(It.IsAny<Guid>(), "l", default))
+            .ReturnsAsync(ProgressResult<LessonProgressDto>.Ok(Progress("in_progress", "1")));
+
+        var answers = new List<QuizAnswerDto> { new("1", ["true"]), new("2", ["true"]) };
+        var result = await new LearningResultService(Lessons(quizCount: 2).Object, progress.Object)
+            .SubmitQuizAsync(Guid.NewGuid(), "l", answers);
+
+        Assert.Equal(ProgressError.ContentsIncomplete, result.Error);
+        progress.Verify(p => p.RecordQuizAttemptAsync(It.IsAny<Guid>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int>(),
+            It.IsAny<int>(), It.IsAny<IReadOnlyList<QuizQuestionResultDto>>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
     public async Task SubmitQuiz_WithDurationSeconds_ForwardsDurationToProgressService()
     {
         var progress = new Mock<IProgressService>();
         progress.Setup(p => p.GetLessonProgressAsync(It.IsAny<Guid>(), "l", default))
-            .ReturnsAsync(ProgressResult<LessonProgressDto>.Ok(Progress("in_progress")));
+            .ReturnsAsync(ProgressResult<LessonProgressDto>.Ok(Progress("in_progress", "1", "2")));
         progress.Setup(p => p.RecordQuizAttemptAsync(It.IsAny<Guid>(), "l", It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(),
                 It.IsAny<IReadOnlyList<QuizQuestionResultDto>>(), 95, CancellationToken.None))
             .ReturnsAsync((Guid _, string _, int correct, int total, int xp, IReadOnlyList<QuizQuestionResultDto> _, int? duration, CancellationToken _) =>
-                ProgressResult<QuizAttemptResultDto>.Ok(new QuizAttemptResultDto(1, (short)correct, (short)total, 100, xp, true, Progress("completed"), duration)));
+                ProgressResult<QuizAttemptResultDto>.Ok(new QuizAttemptResultDto(1, (short)correct, (short)total, 100, xp, true, Progress("completed", "1", "2"), duration)));
 
         var answers = new List<QuizAnswerDto> { new("1", ["true"]), new("2", ["true"]) };
         var result = await new LearningResultService(Lessons(quizCount: 2).Object, progress.Object)
