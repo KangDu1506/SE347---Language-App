@@ -9,7 +9,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const MAX_FILE_BYTES = 2 * 1024 * 1024;
     const MAX_FILES_PER_BATCH = 20;
 
-    const templatesGrid = root.querySelector('[data-templates-grid]');
+    const templatesPanel = root.querySelector('[data-templates-panel]');
+    const templateTabs = Array.from(root.querySelectorAll('[data-template-tab]'));
+    const templatePanels = Array.from(root.querySelectorAll('[data-template-panel]'));
     const toggleTemplatesBtn = root.querySelector('[data-toggle-templates]');
     const dropzone = root.querySelector('[data-upload-dropzone]');
     const fileInput = root.querySelector('[data-file-input]');
@@ -131,9 +133,22 @@ document.addEventListener('DOMContentLoaded', () => {
                 ? t('quiz_import.show_templates', 'Hiện 3 mẫu tệp')
                 : t('quiz_import.hide_templates', 'Thu gọn mẫu');
         }
-        if (templatesGrid) {
-            templatesGrid.hidden = templatesCollapsed;
+        if (templatesPanel) {
+            templatesPanel.hidden = templatesCollapsed;
         }
+    }
+
+    function activateTemplateTab(format, moveFocus = false) {
+        if (!templateTabs.some(tab => tab.dataset.templateTab === format)) return;
+        templateTabs.forEach(tab => {
+            const active = tab.dataset.templateTab === format;
+            tab.setAttribute('aria-selected', String(active));
+            tab.tabIndex = active ? 0 : -1;
+            if (active && moveFocus) tab.focus();
+        });
+        templatePanels.forEach(panel => {
+            panel.hidden = panel.dataset.templatePanel !== format;
+        });
     }
 
     function renderErrors() {
@@ -491,6 +506,24 @@ document.addEventListener('DOMContentLoaded', () => {
 
     root.querySelectorAll('[data-copy-template]').forEach(btn => {
         btn.addEventListener('click', () => copyTemplate(btn.dataset.copyTemplate));
+    });
+
+    templateTabs.forEach((tab, index) => {
+        tab.addEventListener('click', () => activateTemplateTab(tab.dataset.templateTab));
+        tab.addEventListener('keydown', (event) => {
+            if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(event.key)) return;
+            event.preventDefault();
+            let nextIndex = index;
+            if (event.key === 'ArrowRight') nextIndex = (index + 1) % templateTabs.length;
+            else if (event.key === 'ArrowLeft') nextIndex = (index - 1 + templateTabs.length) % templateTabs.length;
+            else if (event.key === 'Home') nextIndex = 0;
+            else if (event.key === 'End') nextIndex = templateTabs.length - 1;
+            activateTemplateTab(templateTabs[nextIndex].dataset.templateTab, true);
+        });
+    });
+
+    root.querySelectorAll('[data-switch-tab]').forEach(btn => {
+        btn.addEventListener('click', () => activateTemplateTab(btn.dataset.switchTab, true));
     });
 
     toggleTemplatesBtn?.addEventListener('click', () => {

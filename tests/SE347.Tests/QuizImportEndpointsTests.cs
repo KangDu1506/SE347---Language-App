@@ -297,6 +297,13 @@ namespace SE347.Tests
             Assert.Contains("<html lang=\"en\">", importHtml);
             Assert.Contains("Import tests from files · Wordfox", importHtml);
             Assert.Contains("data-allow-xlsx=\"false\"", importHtml);
+            Assert.Contains("role=\"tablist\"", importHtml);
+            Assert.Contains("data-template-tab=\"json\"", importHtml);
+            Assert.Contains("data-template-tab=\"md\"", importHtml);
+            Assert.Contains("data-template-tab=\"xlsx\"", importHtml);
+            Assert.Contains("data-template-panel=\"json\"", importHtml);
+            Assert.Contains("data-template-panel=\"md\"", importHtml);
+            Assert.Contains("data-template-panel=\"xlsx\"", importHtml);
             Assert.Contains("data-download-template=\"json\"", importHtml);
             Assert.Contains("data-download-template=\"md\"", importHtml);
             Assert.Contains("data-copy-template=\"json\"", importHtml);
