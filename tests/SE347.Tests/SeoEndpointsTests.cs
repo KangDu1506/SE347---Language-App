@@ -31,7 +31,21 @@ namespace SE347.Tests
             Assert.Contains("<meta name=\"robots\" content=\"index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1\"", html);
             Assert.Contains("<meta name=\"description\"", html);
             Assert.Contains("<meta name=\"application-name\" content=\"Wordfox\"", html);
+            Assert.Contains("<head prefix=\"og: https://ogp.me/ns#\">", html);
+            Assert.Contains("<meta property=\"og:type\" content=\"website\"", html);
+            Assert.Contains("<meta property=\"og:site_name\" content=\"Wordfox\"", html);
             Assert.Contains("<meta property=\"og:locale\" content=\"vi_VN\"", html);
+            Assert.Contains("<meta property=\"og:locale:alternate\" content=\"en_US\"", html);
+            Assert.Contains("<meta property=\"og:url\" content=\"https://seo.example.test/\"", html);
+            Assert.Contains("<meta property=\"og:image\" content=\"https://seo.example.test/images/og/wordfox-intro.png\"", html);
+            Assert.Contains("<meta property=\"og:image:secure_url\" content=\"https://seo.example.test/images/og/wordfox-intro.png\"", html);
+            Assert.Contains("<meta property=\"og:image:type\" content=\"image/png\"", html);
+            Assert.Contains("<meta property=\"og:image:width\" content=\"1200\"", html);
+            Assert.Contains("<meta property=\"og:image:height\" content=\"630\"", html);
+            Assert.Contains("data-i18n-content=\"intro.og_image_alt\"", html);
+            Assert.Contains("<meta name=\"twitter:card\" content=\"summary_large_image\"", html);
+            Assert.Contains("<meta name=\"twitter:url\" content=\"https://seo.example.test/\"", html);
+            Assert.Contains("<meta name=\"twitter:image\" content=\"https://seo.example.test/images/og/wordfox-intro.png\"", html);
             Assert.Contains("<script type=\"application/ld+json\">", html);
             Assert.Contains("\"@context\":\"https://schema.org\"", html);
             Assert.Contains("\"@type\":\"WebSite\"", html);
@@ -72,12 +86,47 @@ namespace SE347.Tests
             Assert.Contains("<link rel=\"canonical\" href=\"https://seo.example.test/Account/Terms\"", html);
             Assert.Contains("<meta name=\"robots\" content=\"index, follow, max-snippet:-1\"", html);
             Assert.Contains("<meta name=\"description\"", html);
+            Assert.Contains("<head prefix=\"og: https://ogp.me/ns#\">", html);
+            Assert.Contains("<meta property=\"og:type\" content=\"website\"", html);
+            Assert.Contains("<meta property=\"og:site_name\" content=\"Wordfox\"", html);
+            Assert.Contains("<meta property=\"og:locale\" content=\"vi_VN\"", html);
+            Assert.Contains("<meta property=\"og:locale:alternate\" content=\"en_US\"", html);
             Assert.Contains("<meta property=\"og:url\" content=\"https://seo.example.test/Account/Terms\"", html);
+            Assert.Contains("data-i18n-content=\"terms.page_title\"", html);
+            Assert.Contains("<meta property=\"og:image\" content=\"https://seo.example.test/images/og/wordfox-terms.png\"", html);
+            Assert.Contains("<meta property=\"og:image:secure_url\" content=\"https://seo.example.test/images/og/wordfox-terms.png\"", html);
+            Assert.Contains("<meta property=\"og:image:type\" content=\"image/png\"", html);
+            Assert.Contains("<meta property=\"og:image:width\" content=\"1200\"", html);
+            Assert.Contains("<meta property=\"og:image:height\" content=\"630\"", html);
+            Assert.Contains("data-i18n-content=\"terms.og_image_alt\"", html);
+            Assert.Contains("<meta name=\"twitter:card\" content=\"summary_large_image\"", html);
+            Assert.Contains("<meta name=\"twitter:url\" content=\"https://seo.example.test/Account/Terms\"", html);
+            Assert.Contains("<meta name=\"twitter:image\" content=\"https://seo.example.test/images/og/wordfox-terms.png\"", html);
             Assert.Contains("<script type=\"application/ld+json\">", html);
             Assert.Contains("\"@type\":\"WebPage\"", html);
             Assert.Contains("\"@type\":\"BreadcrumbList\"", html);
             Assert.Contains("href=\"/\"", html);
             Assert.DoesNotContain("auth-guard", html);
+        }
+
+        [Theory]
+        [InlineData("/images/og/wordfox-intro.png")]
+        [InlineData("/images/og/wordfox-terms.png")]
+        public async Task OpenGraphImages_AreServedAs1200x630Png(string path)
+        {
+            using var client = _factory.CreateClient();
+            using var response = await client.GetAsync(path);
+            var bytes = await response.Content.ReadAsByteArrayAsync();
+
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            Assert.Equal("image/png", response.Content.Headers.ContentType?.MediaType);
+            Assert.True(bytes.Length > 24);
+            // PNG signature + IHDR width/height (big-endian at offsets 16 and 20).
+            Assert.Equal([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A], bytes[..8]);
+            var width = System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(bytes.AsSpan(16, 4));
+            var height = System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(bytes.AsSpan(20, 4));
+            Assert.Equal(1200, width);
+            Assert.Equal(630, height);
         }
 
         [Fact]

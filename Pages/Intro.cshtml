@@ -20,6 +20,11 @@
     var metaDescription = T(
         "intro.meta_description",
         "Học tiếng Anh miễn phí cùng Wordfox theo lộ trình CEFR A1–C1 và từ vựng Oxford 3000: flashcard thông minh, quiz cuối bài, luyện nói AI và bảng xếp hạng XP.");
+    var ogImageUrl = $"{baseUrl}/images/og/wordfox-intro.png";
+    var ogImageIsHttps = ogImageUrl.StartsWith("https://", StringComparison.OrdinalIgnoreCase);
+    var ogImageAlt = T(
+        "intro.og_image_alt",
+        "Wordfox — Nền tảng học tiếng Anh miễn phí theo lộ trình CEFR A1–C1 với linh vật Foxy, từ vựng Oxford 3000, flashcard và luyện nói tương tác");
 
     var allLessons = LessonService.GetAll();
     var lessonCount = allLessons.Count;
@@ -110,6 +115,7 @@
                 ["@id"] = $"{canonicalUrl}#app",
                 ["name"] = "Wordfox",
                 ["url"] = canonicalUrl,
+                ["image"] = ogImageUrl,
                 ["applicationCategory"] = "EducationalApplication",
                 ["operatingSystem"] = "Web",
                 ["isAccessibleForFree"] = true,
@@ -158,7 +164,7 @@
 }
 <!DOCTYPE html>
 <html lang="vi">
-    <head>
+    <head prefix="og: https://ogp.me/ns#">
         <meta charset="UTF-8">
         <partial name="_PreferencesHead" />
         <script src="~/js/intro-redirect.js" asp-append-version="true"></script>
@@ -174,12 +180,24 @@
         <meta property="og:site_name" content="Wordfox" />
         <meta property="og:locale" content="@ogLocale" />
         <meta property="og:locale:alternate" content="@ogAlternateLocale" />
+        <meta property="og:url" content="@canonicalUrl" />
         <meta property="og:title" content="@pageTitle" data-i18n-content="intro.page_title" />
         <meta property="og:description" content="@metaDescription" data-i18n-content="intro.meta_description" />
-        <meta property="og:url" content="@canonicalUrl" />
-        <meta name="twitter:card" content="summary" />
+        <meta property="og:image" content="@ogImageUrl" />
+        @if (ogImageIsHttps)
+        {
+            <meta property="og:image:secure_url" content="@ogImageUrl" />
+        }
+        <meta property="og:image:type" content="image/png" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content="@ogImageAlt" data-i18n-content="intro.og_image_alt" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:url" content="@canonicalUrl" />
         <meta name="twitter:title" content="@pageTitle" data-i18n-content="intro.page_title" />
         <meta name="twitter:description" content="@metaDescription" data-i18n-content="intro.meta_description" />
+        <meta name="twitter:image" content="@ogImageUrl" />
+        <meta name="twitter:image:alt" content="@ogImageAlt" data-i18n-content="intro.og_image_alt" />
         <partial name="_SharedHead" />
         <link rel="stylesheet" href="~/assets/_colorpalettes/themes.css" />
         <link rel="stylesheet" href="~/css/Shared/Components.css" />

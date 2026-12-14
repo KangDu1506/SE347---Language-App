@@ -11,12 +11,14 @@ Disallow: /TrialTest
 Disallow: /Ranking
 Disallow: /CreateQuiz
 Disallow: /Account/Profile
+
 # Account and auth workflows
 Disallow: /Account/Login
 Disallow: /Account/Signup
 Disallow: /Account/Authentication
 Disallow: /Account/ForgetPassword
 Disallow: /Account/ResetPassword
+
 # Legacy redirects and internal endpoints
 Disallow: /LessonDetail
 Disallow: /api/
