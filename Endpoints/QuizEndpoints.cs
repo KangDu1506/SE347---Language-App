@@ -171,6 +171,136 @@ namespace SE347.Endpoints
                     : AuthoringFailure(result.Status, result.Errors, id);
             });
 
+            // ── Nhập đề từ tệp (.json, .md, .xlsx) ──────────────────
+
+            // GET /api/quizzes/import/templates/{format}: tải 1 tệp mẫu tương ứng cho json | md | xlsx
+            group.MapGet("/import/templates/{format}", async (string format, ClaimsPrincipal user,
+                ILessonAccessService access, IQuizImportService importer, CancellationToken ct) =>
+            {
+                if (user.GetUserId() is not Guid userId)
+                {
+                    return Results.Unauthorized();
+                }
+
+                if (await access.CheckProfileAsync(userId, ct) is not LessonAccess.Allowed and var denied)
+                {
+                    return LessonEndpoints.Forbidden(denied);
+                }
+
+                var template = importer.GetTemplate(format);
+                if (template is null)
+                {
+                    if (string.Equals(format?.Trim(), "xlsx", StringComparison.OrdinalIgnoreCase) && !importer.IsFormatEnabled("xlsx"))
+                    {
+                        return Results.NotFound(new { error = "Mẫu .xlsx đang tạm khóa (sắp ra mắt). Hiện chỉ hỗ trợ json và md." });
+                    }
+                    return Results.NotFound(new { error = "Chỉ hỗ trợ mẫu định dạng json hoặc md." });
+                }
+
+                return Results.File(template.Content, template.ContentType, template.FileName);
+            });
+
+            // POST /api/quizzes/import/parse: kiểm tra loại tệp + đọc & xác thực nội dung trước khi hiển thị thẻ xem trước
+            group.MapPost("/import/parse", async (HttpContext context, ClaimsPrincipal user,
+                ILessonAccessService access, IQuizImportService importer, CancellationToken ct) =>
+            {
+                if (user.GetUserId() is not Guid userId)
+                {
+                    return Results.Unauthorized();
+                }
+
+                if (await access.CheckProfileAsync(userId, ct) is not LessonAccess.Allowed and var denied)
+                {
+                    return LessonEndpoints.Forbidden(denied);
+                }
+
+                if (!context.Request.HasFormContentType)
+                {
+                    return Results.BadRequest(new { error = "Yêu cầu phải gửi tệp bằng multipart/form-data." });
+                }
+
+                var form = await context.Request.ReadFormAsync(ct);
+                if (form.Files.Count == 0)
+                {
+                    var allowed = importer.IsFormatEnabled("xlsx") ? ".json, .md hoặc .xlsx" : ".json hoặc .md";
+                    return Results.BadRequest(new { error = $"Vui lòng chọn ít nhất 1 tệp ({allowed})." });
+                }
+
+                if (form.Files.Count > QuizImportService.MaxFilesPerRequest)
+                {
+                    return Results.BadRequest(new { error = $"Mỗi lần chỉ tải lên tối đa {QuizImportService.MaxFilesPerRequest} tệp." });
+                }
+
+                var result = await importer.ParseFilesAsync(form.Files, ct);
+                return Results.Ok(result);
+            });
+
+            // POST /api/quizzes/import/validate: kiểm tra 1 đề nháp sau khi người dùng chỉnh sửa
+            group.MapPost("/import/validate", async (QuizUpsertRequest? request, ClaimsPrincipal user,
+                ILessonAccessService access, CancellationToken ct) =>
+            {
+                if (user.GetUserId() is not Guid userId)
+                {
+                    return Results.Unauthorized();
+                }
+
+                if (await access.CheckProfileAsync(userId, ct) is not LessonAccess.Allowed and var denied)
+                {
+                    return LessonEndpoints.Forbidden(denied);
+                }
+
+                var (normalized, errors) = QuizUpsertValidator.Validate(request);
+                if (normalized is null)
+                {
+                    return AuthoringFailure(QuizAuthoringStatus.Invalid, errors, string.Empty);
+                }
+
+                var clean = new QuizUpsertRequest(
+                    normalized.Title,
+                    normalized.Description,
+                    normalized.Slug,
+                    normalized.Category,
+                    normalized.Topic,
+                    normalized.CefrLevel,
+                    normalized.Visibility,
+                    normalized.TimeLimitSeconds,
+                    normalized.PassScore,
+                    normalized.ShuffleQuestions,
+                    normalized.ShuffleAnswers,
+                    normalized.ShowResultsImmediately,
+                    normalized.AllowRetake,
+                    normalized.ShowExplanations,
+                    normalized.IsPublished,
+                    normalized.Questions.Select(q => new QuizQuestionInput(
+                        q.Key, q.Type, q.Prompt, q.Options, q.Answers, q.Explanation, q.Translation)).ToList());
+
+                return Results.Ok(clean);
+            });
+
+            // POST /api/quizzes/import/commit: xác nhận thêm toàn bộ danh sách đề nháp đã duyệt
+            group.MapPost("/import/commit", async (QuizImportCommitRequest? request, ClaimsPrincipal user,
+                ILessonAccessService access, IQuizAuthoringService authoring, CancellationToken ct) =>
+            {
+                if (user.GetUserId() is not Guid userId)
+                {
+                    return Results.Unauthorized();
+                }
+
+                if (await access.CheckProfileAsync(userId, ct) is not LessonAccess.Allowed and var denied)
+                {
+                    return LessonEndpoints.Forbidden(denied);
+                }
+
+                var result = await authoring.CreateBatchAsync(userId, request?.Quizzes, ct);
+                if (result.Status != QuizAuthoringStatus.Ok)
+                {
+                    return AuthoringFailure(result.Status, result.Errors, string.Empty);
+                }
+
+                var created = result.Value!;
+                return Results.Created("/api/quizzes?scope=mine", new QuizImportCommitResponseDto(created.Count, created));
+            });
+
             return app;
         }
 

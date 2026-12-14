@@ -77,6 +77,7 @@ builder.Services.AddScoped<ILearningPathService, LearningPathService>();
 builder.Services.AddScoped<ILearningResultService, LearningResultService>();
 builder.Services.AddScoped<IStandaloneQuizService, StandaloneQuizService>();
 builder.Services.AddScoped<IQuizAuthoringService, QuizAuthoringService>();
+builder.Services.AddSingleton<IQuizImportService, QuizImportService>();
 builder.Services.AddScoped<IQuizAttemptService, QuizAttemptService>();
 builder.Services.AddScoped<IRankingService, RankingService>();
 

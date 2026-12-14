@@ -26,6 +26,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const loadRetry = page.querySelector('[data-load-retry]');
 
     let quizId = page.dataset.quizId || '';
+    const importDraftId = !quizId ? (new URLSearchParams(window.location.search).get('importDraft') || '') : '';
+    const DRAFTS_STORAGE_KEY = 'se347.importQuizDrafts';
     let saving = false;
     let savedPayload = null;
 
@@ -417,6 +419,36 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    function loadImportDrafts() {
+        try {
+            const raw = window.sessionStorage.getItem(DRAFTS_STORAGE_KEY);
+            const parsed = raw ? JSON.parse(raw) : [];
+            return Array.isArray(parsed) ? parsed : [];
+        } catch {
+            return [];
+        }
+    }
+
+    function setImportDraftUi() {
+        const heading = page.querySelector('[data-quiz-heading]');
+        label(heading, 'quiz_import.edit_draft_title', 'Sửa bài kiểm tra đã nhập');
+        const title = document.querySelector('title');
+        title.dataset.i18n = 'quiz_import.edit_draft_title';
+        title.textContent = heading.textContent + ' · Wordfox';
+
+        const backLink = page.querySelector('.create-quiz-back');
+        if (backLink) {
+            backLink.href = '/CreateQuiz/Import';
+            label(backLink, 'quiz_import.back_to_import', 'Về danh sách nhập');
+        }
+        const cancelLink = page.querySelector('.quiz-builder__actions a');
+        if (cancelLink) {
+            cancelLink.href = '/CreateQuiz/Import';
+        }
+        label(saveButton, 'quiz_import.save_draft_btn', 'Lưu thay đổi nháp');
+        share.hidden = true;
+    }
+
     form.addEventListener('submit', async event => {
         event.preventDefault();
         if (saving) return;
@@ -428,6 +460,19 @@ document.addEventListener('DOMContentLoaded', () => {
         updateSaveStatus();
 
         try {
+            if (importDraftId) {
+                const validated = await window.AppApi.post('/api/quizzes/import/validate', request);
+                const drafts = loadImportDrafts();
+                const idx = drafts.findIndex(item => item && item.draftId === importDraftId);
+                if (idx === -1) {
+                    throw new window.AppApi.ApiError(404, 'Draft not found');
+                }
+                drafts[idx] = { ...drafts[idx], quiz: validated };
+                window.sessionStorage.setItem(DRAFTS_STORAGE_KEY, JSON.stringify(drafts));
+                window.location.assign('/CreateQuiz/Import?edited=' + encodeURIComponent(importDraftId));
+                return;
+            }
+
             const quiz = quizId
                 ? await window.AppApi.put('/api/quizzes/' + encodeURIComponent(quizId), request)
                 : await window.AppApi.post('/api/quizzes', request);
@@ -472,6 +517,20 @@ document.addEventListener('DOMContentLoaded', () => {
     if (quizId) {
         setEditHeading();
         loadQuiz();
+    } else if (importDraftId) {
+        setImportDraftUi();
+        const draft = loadImportDrafts().find(item => item && item.draftId === importDraftId);
+        if (!draft?.quiz) {
+            label(page.querySelector('[data-load-message]'), 'quiz_import.draft_not_found', 'Không tìm thấy bài kiểm tra nháp. Vui lòng quay lại trang nhập tệp.');
+            loadRetry.hidden = true;
+            loadError.hidden = false;
+        } else {
+            populate(draft.quiz);
+            share.hidden = true;
+            savedPayload = JSON.stringify(payload());
+            updateSaveStatus();
+            form.hidden = false;
+        }
     } else {
         addQuestion();
         updateQuestionOrder();

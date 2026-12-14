@@ -29,6 +29,9 @@
     <None Include="wwwroot\robots.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <!-- File JSON đã được publish mặc định; thêm audio/ảnh của bài học (Storage/LessonTemplate/<LessonId>/...) -->
     <None Update="Storage\LessonTemplate\**\*.mp3;Storage\LessonTemplate\**\*.m4a;Storage\LessonTemplate\**\*.ogg;Storage\LessonTemplate\**\*.wav;Storage\LessonTemplate\**\*.webp;Storage\LessonTemplate\**\*.png;Storage\LessonTemplate\**\*.jpg;Storage\LessonTemplate\**\*.jpeg;Storage\LessonTemplate\**\*.svg" CopyToPublishDirectory="PreserveNewest" />
+    <!-- Tệp mẫu chuẩn nhập đề thi (.json, .md) dùng làm nguồn chân lý cho trang /CreateQuiz/Import và API tải mẫu -->
+    <None Update="Storage\QuizImportTemplates\**\*.*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Update="Storage\LessonTemplate\schemas\QuizImport.schema.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

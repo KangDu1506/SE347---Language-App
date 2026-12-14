@@ -601,6 +601,57 @@ document.addEventListener('DOMContentLoaded', () => {
         else if (lastError) renderError(lastError);
     });
 
+    // ---------- Create-a-test choice dialog ----------
+    const createTrigger = root.querySelector('[data-create-quiz-trigger]');
+    const createDialog = root.querySelector('[data-create-quiz-dialog]');
+    const createClose = createDialog?.querySelector('[data-create-quiz-close]');
+
+    function openCreateDialog() {
+        if (!createDialog) {
+            window.location.assign('/CreateQuiz');
+            return;
+        }
+        if (typeof createDialog.showModal === 'function') {
+            if (!createDialog.open) createDialog.showModal();
+        } else {
+            createDialog.setAttribute('open', '');
+        }
+        createDialog.querySelector('[data-create-option]')?.focus();
+    }
+
+    function closeCreateDialog() {
+        if (!createDialog) return;
+        if (typeof createDialog.close === 'function') {
+            if (createDialog.open) createDialog.close();
+        } else {
+            createDialog.removeAttribute('open');
+        }
+        createTrigger?.focus();
+    }
+
+    createTrigger?.addEventListener('click', (event) => {
+        event.preventDefault();
+        openCreateDialog();
+    });
+    createClose?.addEventListener('click', closeCreateDialog);
+    createDialog?.addEventListener('click', (event) => {
+        if (event.target === createDialog) closeCreateDialog();
+    });
+
+    try {
+        const importedCount = Number(window.sessionStorage.getItem('se347.importQuizSuccessCount'));
+        if (Number.isInteger(importedCount) && importedCount > 0) {
+            window.sessionStorage.removeItem('se347.importQuizSuccessCount');
+            window.AppToast?.success(t(
+                'quiz_import.toast_committed',
+                'Đã thêm {count} bài kiểm tra mới thành công!',
+                { count: importedCount }
+            ));
+        }
+    } catch {
+        // sessionStorage unavailable
+    }
+
     setStateFromUrl();
     syncControlsUi({ animatePill: false });
     loadPage(Number(new URLSearchParams(window.location.search).get('page')) || 1, false);

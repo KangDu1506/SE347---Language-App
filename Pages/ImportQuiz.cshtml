@@ -1,0 +1,301 @@
+@page "/CreateQuiz/Import"
+@inject SE347.Services.IQuizImportService QuizImport
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Nhập bài kiểm tra từ tệp";
+    var xlsxEnabled = QuizImport.IsFormatEnabled("xlsx");
+    var jsonTemplateText = QuizImport.GetTemplateText("json") ?? string.Empty;
+    var mdTemplateText = QuizImport.GetTemplateText("md") ?? string.Empty;
+    var acceptTypes = xlsxEnabled
+        ? ".json,.md,.xlsx,application/json,text/markdown,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        : ".json,.md,application/json,text/markdown";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/ImportQuiz.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <partial name="_SupabaseClient" />
+    <script src="~/js/Shared/api.js" asp-append-version="true" defer></script>
+    <script src="~/js/auth-guard.js" asp-append-version="true" defer></script>
+    <script src="~/js/import-quiz.js" asp-append-version="true" defer></script>
+}
+
+<main class="import-quiz-page" data-import-quiz data-allow-xlsx="@(xlsxEnabled ? "true" : "false")">
+    <header class="import-quiz-header">
+        <div class="import-quiz-header__copy">
+            <span class="tag import-quiz-eyebrow" data-i18n="quiz_import.eyebrow">Nhập bài kiểm tra</span>
+            <h1 data-i18n="quiz_import.page_title">Nhập bài kiểm tra từ tệp</h1>
+            <p class="import-quiz-subtitle" data-i18n="@(xlsxEnabled ? "quiz_import.subtitle" : "quiz_import.subtitle_json_md")">
+                @(xlsxEnabled
+                    ? "Chọn 1 trong 3 mẫu chuẩn (.json, .md, .xlsx), soạn nội dung theo đúng cấu trúc rồi tải tệp lên để kiểm tra trước khi thêm."
+                    : "Chọn mẫu chuẩn .json hoặc .md (mẫu .xlsx đang tạm khóa), soạn nội dung theo đúng cấu trúc rồi tải tệp lên để kiểm tra trước khi thêm.")
+            </p>
+        </div>
+        <div class="import-quiz-header__actions">
+            <a class="btn btn--secondary" href="/PracticeTest" data-i18n="quiz_authoring.back_to_tests">Về danh sách đề</a>
+            <a class="btn btn--ghost" href="/CreateQuiz" data-i18n="quiz_import.option_scratch_title">Tạo từ đầu</a>
+        </div>
+    </header>
+
+    <section class="import-templates" data-templates-section aria-labelledby="import-templates-heading">
+        <div class="import-section-head">
+            <div>
+                <h2 id="import-templates-heading" data-i18n="quiz_import.templates_heading">3 mẫu tệp chuẩn (mỗi định dạng 1 mẫu)</h2>
+                <p class="import-section-desc" data-i18n="quiz_import.templates_desc">
+                    Hỗ trợ đầy đủ 4 dạng câu hỏi: single-choice, multiple-choice, true-false và fill-in-the-blank (dùng &lt;blank&gt; cho chỗ trống, có thể kèm ngân hàng từ options).
+                </p>
+            </div>
+            <button class="btn btn--sm btn--secondary"
+                    type="button"
+                    data-toggle-templates
+                    aria-expanded="true"
+                    hidden
+                    data-i18n="quiz_import.hide_templates">
+                Thu gọn mẫu
+            </button>
+        </div>
+
+        <div class="import-templates__grid" data-templates-grid>
+            <article class="sticker import-template-card import-template-card--json">
+                <div class="import-template-card__top">
+                    <span class="import-format-badge import-format-badge--json">.JSON</span>
+                    <span class="tag import-template-card__count" data-i18n="quiz_import.one_template_badge">1 mẫu chuẩn</span>
+                </div>
+                <h3 data-i18n="quiz_import.tpl_json_title">Mẫu JSON</h3>
+                <p class="import-template-card__desc" data-i18n="quiz_import.tpl_json_desc">
+                    Định dạng camelCase chuẩn theo QuizImport.schema.json. Chấp nhận 1 object đề thi hoặc mảng nhiều đề thi; không chấp nhận trường thừa.
+                </p>
+                <details class="import-template-preview">
+                    <summary data-i18n="quiz_import.preview_format">Xem cấu trúc mẫu</summary>
+                    <pre><code data-template-code="json">@jsonTemplateText</code></pre>
+                </details>
+                <div class="import-template-card__actions">
+                    <button class="btn btn--secondary import-template-card__btn"
+                            type="button"
+                            data-copy-template="json">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <rect x="9" y="9" width="13" height="13" rx="2" />
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                        </svg>
+                        <span data-i18n="quiz_import.copy_template">Sao chép mẫu</span>
+                    </button>
+                    <button class="btn btn--primary import-template-card__btn"
+                            type="button"
+                            data-download-template="json">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                            <polyline points="7 10 12 15 17 10" />
+                            <line x1="12" y1="15" x2="12" y2="3" />
+                        </svg>
+                        <span data-i18n="quiz_import.download_json">Tải mẫu .json</span>
+                    </button>
+                </div>
+            </article>
+
+            <article class="sticker import-template-card import-template-card--md">
+                <div class="import-template-card__top">
+                    <span class="import-format-badge import-format-badge--md">.MD</span>
+                    <span class="tag import-template-card__count" data-i18n="quiz_import.one_template_badge">1 mẫu chuẩn</span>
+                </div>
+                <h3 data-i18n="quiz_import.tpl_md_title">Mẫu Markdown</h3>
+                <p class="import-template-card__desc" data-i18n="quiz_import.tpl_md_desc">
+                    Dễ đọc, dễ soạn tay bằng trình soạn thảo bất kỳ. Metadata nằm giữa hai dòng --- và đánh dấu đáp án đúng bằng - [x] (1 đề mỗi tệp).
+                </p>
+                <details class="import-template-preview">
+                    <summary data-i18n="quiz_import.preview_format">Xem cấu trúc mẫu</summary>
+                    <pre><code data-template-code="md">@mdTemplateText</code></pre>
+                </details>
+                <div class="import-template-card__actions">
+                    <button class="btn btn--secondary import-template-card__btn"
+                            type="button"
+                            data-copy-template="md">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <rect x="9" y="9" width="13" height="13" rx="2" />
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                        </svg>
+                        <span data-i18n="quiz_import.copy_template">Sao chép mẫu</span>
+                    </button>
+                    <button class="btn btn--primary import-template-card__btn"
+                            type="button"
+                            data-download-template="md">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                            <polyline points="7 10 12 15 17 10" />
+                            <line x1="12" y1="15" x2="12" y2="3" />
+                        </svg>
+                        <span data-i18n="quiz_import.download_md">Tải mẫu .md</span>
+                    </button>
+                </div>
+            </article>
+
+            <article class="sticker import-template-card import-template-card--xlsx@(xlsxEnabled ? string.Empty : " import-template-card--locked")"
+                     data-template-card="xlsx"
+                     data-locked="@(xlsxEnabled ? "false" : "true")">
+                <div class="import-template-card__top">
+                    <span class="import-format-badge import-format-badge--xlsx">.XLSX</span>
+                    @if (xlsxEnabled)
+                    {
+                        <span class="tag import-template-card__count" data-i18n="quiz_import.one_template_badge">1 mẫu chuẩn</span>
+                    }
+                    else
+                    {
+                        <span class="tag import-template-card__locked-pill">
+                            <svg class="import-lock-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                <rect x="4" y="11" width="16" height="10" rx="2" />
+                                <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+                            </svg>
+                            <span data-i18n="quiz_import.coming_soon_badge">Sắp ra mắt</span>
+                        </span>
+                    }
+                </div>
+                <h3 data-i18n="quiz_import.tpl_xlsx_title">Mẫu Excel (.xlsx)</h3>
+                <p class="import-template-card__desc" data-i18n="@(xlsxEnabled ? "quiz_import.tpl_xlsx_desc" : "quiz_import.tpl_xlsx_locked_desc")">
+                    @(xlsxEnabled
+                        ? "Gồm 2 sheet Quiz và Questions. Ngăn cách nhiều lựa chọn hoặc đáp án bằng dấu gạch đứng |."
+                        : "Định dạng bảng tính Excel (.xlsx) đang được tạm khóa và sẽ mở sớm. Hiện tại vui lòng sử dụng mẫu .json hoặc .md.")
+                </p>
+                @if (xlsxEnabled)
+                {
+                    <div class="import-template-card__actions">
+                        <button class="btn btn--primary btn--block import-template-card__btn"
+                                type="button"
+                                data-download-template="xlsx">
+                            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                <polyline points="7 10 12 15 17 10" />
+                                <line x1="12" y1="15" x2="12" y2="3" />
+                            </svg>
+                            <span data-i18n="quiz_import.download_xlsx">Tải mẫu .xlsx</span>
+                        </button>
+                    </div>
+                }
+                else
+                {
+                    <div class="import-template-card__actions">
+                        <button class="btn btn--secondary btn--block import-template-card__btn"
+                                type="button"
+                                disabled
+                                aria-disabled="true"
+                                data-locked-template="xlsx">
+                            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                <rect x="4" y="11" width="16" height="10" rx="2" />
+                                <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+                            </svg>
+                            <span data-i18n="quiz_import.xlsx_locked_btn">Tạm khóa (.xlsx)</span>
+                        </button>
+                    </div>
+                }
+            </article>
+        </div>
+    </section>
+
+    <section class="sticker import-upload" data-upload-dropzone aria-labelledby="import-upload-heading">
+        <div class="import-upload__copy">
+            <h2 id="import-upload-heading" data-i18n="quiz_import.upload_heading">Tải tệp bài kiểm tra lên</h2>
+            <p class="import-upload__hint" data-i18n="@(xlsxEnabled ? "quiz_import.upload_hint" : "quiz_import.upload_hint_json_md")">
+                @(xlsxEnabled
+                    ? "Chỉ chấp nhận tệp .json, .md hoặc .xlsx (tối đa 2 MB/tệp). Mọi định dạng khác hoặc tệp lỗi dữ liệu sẽ bị chặn."
+                    : "Hiện chỉ chấp nhận tệp .json hoặc .md (tối đa 2 MB/tệp). Tệp .xlsx đang tạm khóa và mọi định dạng khác sẽ bị chặn.")
+            </p>
+        </div>
+        <div class="import-upload__controls">
+            <input type="file"
+                   class="import-upload__input"
+                   data-file-input
+                   multiple
+                   accept="@acceptTypes" />
+            <button class="btn btn--primary btn--lg import-upload__btn"
+                    type="button"
+                    data-upload-trigger>
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="17 8 12 3 7 8" />
+                    <line x1="12" y1="3" x2="12" y2="15" />
+                </svg>
+                <span data-i18n="@(xlsxEnabled ? "quiz_import.upload_btn" : "quiz_import.upload_btn_json_md")">
+                    @(xlsxEnabled ? "Chọn tệp tải lên (.json, .md, .xlsx)" : "Chọn tệp tải lên (.json, .md)")
+                </span>
+            </button>
+            <span class="import-upload__status" data-upload-loading role="status" hidden data-i18n="quiz_import.validating">
+                Đang kiểm tra tệp và dữ liệu câu hỏi…
+            </span>
+        </div>
+    </section>
+
+    <section class="sticker import-errors" data-import-errors role="alert" tabindex="-1" hidden>
+        <div class="import-errors__head">
+            <h2 data-i18n="quiz_import.errors_heading">Một số tệp bị chặn hoặc chưa hợp lệ</h2>
+            <button class="btn btn--sm btn--secondary" type="button" data-dismiss-errors data-i18n="ui.close">Đóng</button>
+        </div>
+        <ul class="import-errors__list" data-import-errors-list></ul>
+    </section>
+
+    <section class="import-staged" data-staged-section aria-labelledby="import-staged-heading" tabindex="-1" hidden>
+        <div class="import-section-head">
+            <div class="import-staged__title-row">
+                <h2 id="import-staged-heading" data-i18n="quiz_import.staged_heading">Bài kiểm tra hợp lệ chờ thêm</h2>
+                <span class="tag import-staged__count" data-staged-count aria-live="polite"></span>
+            </div>
+            <p class="import-section-desc" data-i18n="quiz_import.staged_desc">
+                Kiểm tra lại thông tin cơ bản, chỉnh sửa hoặc gỡ bớt trước khi bấm xác nhận thêm vào thư viện của bạn.
+            </p>
+        </div>
+
+        <div class="import-staged__list" data-staged-list aria-live="polite"></div>
+    </section>
+
+    <section class="sticker import-errors" data-commit-error role="alert" tabindex="-1" hidden>
+        <p data-commit-error-message></p>
+    </section>
+
+    <footer class="sticker import-footer" data-import-footer hidden>
+        <p class="import-footer__summary" data-footer-summary></p>
+        <div class="import-footer__actions">
+            <button class="btn btn--danger"
+                    type="button"
+                    data-cancel-remove-all
+                    data-i18n="quiz_import.cancel_remove_all">
+                Hủy &amp; xóa tất cả
+            </button>
+            <button class="btn btn--ink btn--lg"
+                    type="button"
+                    data-confirm-add
+                    data-i18n="quiz_import.confirm_add">
+                Xác nhận thêm
+            </button>
+        </div>
+    </footer>
+
+    <template data-staged-card-template>
+        <article class="sticker import-test-card">
+            <div class="import-test-card__main">
+                <div class="import-test-card__top">
+                    <span class="import-format-badge" data-card-format></span>
+                    <span class="import-test-card__file" data-card-file></span>
+                </div>
+                <h3 class="import-test-card__title" data-card-title></h3>
+                <p class="import-test-card__desc" data-card-desc hidden></p>
+                <div class="import-test-card__meta" data-card-meta></div>
+            </div>
+            <div class="import-test-card__actions">
+                <button class="btn btn--secondary btn--sm" type="button" data-card-edit>
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M12 20h9" />
+                        <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z" />
+                    </svg>
+                    <span data-i18n="quiz_import.card_edit">Sửa</span>
+                </button>
+                <button class="btn btn--danger btn--sm" type="button" data-card-remove>
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <polyline points="3 6 5 6 21 6" />
+                        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                        <path d="M10 11v6M14 11v6" />
+                    </svg>
+                    <span data-i18n="quiz_import.card_remove">Xóa</span>
+                </button>
+            </div>
+        </article>
+    </template>
+</main>

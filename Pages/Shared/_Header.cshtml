@@ -70,6 +70,8 @@
                             || string.Equals(currentPage, "/Result", StringComparison.OrdinalIgnoreCase)))
                         || (link.Href == "/PracticeTest" && (
                             string.Equals(currentPage, "/TrialTest", StringComparison.OrdinalIgnoreCase)
+                            || string.Equals(currentPage, "/CreateQuiz", StringComparison.OrdinalIgnoreCase)
+                            || string.Equals(currentPage, "/ImportQuiz", StringComparison.OrdinalIgnoreCase)
                             || currentPage.StartsWith("/TrialTest/", StringComparison.OrdinalIgnoreCase)
                             || currentPage.StartsWith("/PracticeTest/", StringComparison.OrdinalIgnoreCase)));
                     <a class="site-nav__link@(isActive ? " is-active" : string.Empty)" href="@link.Href" aria-current="@(isActive ? "page" : null)">

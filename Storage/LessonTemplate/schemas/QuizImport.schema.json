@@ -1,0 +1,240 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://se347-language-app.local/schemas/QuizImport.schema.json",
+    "title": "Wordfox Quiz Import",
+    "description": "Standardized JSON import schema for Wordfox standalone practice tests. Accepts either a single camelCase quiz object or an array of 1 to 50 quiz objects matching POST /api/quizzes.",
+    "oneOf": [
+        {
+            "$ref": "#/$defs/quiz"
+        },
+        {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 50,
+            "items": {
+                "$ref": "#/$defs/quiz"
+            }
+        }
+    ],
+    "$defs": {
+        "nonEmptyString": {
+            "type": "string",
+            "minLength": 1
+        },
+        "quiz": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "title",
+                "questions"
+            ],
+            "properties": {
+                "$schema": {
+                    "type": "string",
+                    "description": "Optional JSON Schema reference ignored during import."
+                },
+                "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "Display title of the practice test."
+                },
+                "description": {
+                    "type": ["string", "null"],
+                    "maxLength": 2000,
+                    "description": "Optional short description of the practice test."
+                },
+                "slug": {
+                    "type": ["string", "null"],
+                    "maxLength": 100,
+                    "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+                    "description": "Optional custom URL slug; omit or set null to auto-generate."
+                },
+                "category": {
+                    "type": ["string", "null"],
+                    "enum": ["vocabulary", "grammar", "listening", "speaking", null],
+                    "description": "Optional skill category."
+                },
+                "topic": {
+                    "type": ["string", "null"],
+                    "maxLength": 100,
+                    "description": "Optional topic label."
+                },
+                "cefrLevel": {
+                    "type": ["string", "null"],
+                    "enum": ["A1", "A2", "B1", "B2", "C1", "C2", null],
+                    "description": "Optional CEFR proficiency level."
+                },
+                "visibility": {
+                    "type": ["string", "null"],
+                    "enum": ["private", "unlisted", "public", null],
+                    "description": "Visibility setting; defaults to private."
+                },
+                "timeLimitSeconds": {
+                    "type": ["integer", "null"],
+                    "minimum": 30,
+                    "maximum": 14400,
+                    "description": "Optional time limit in seconds (30 to 14400); null or omit for unlimited time."
+                },
+                "passScore": {
+                    "type": ["integer", "null"],
+                    "minimum": 0,
+                    "maximum": 100,
+                    "description": "Optional passing score percentage (0 to 100); defaults to 60."
+                },
+                "shuffleQuestions": {
+                    "type": ["boolean", "null"],
+                    "description": "Randomize question order on each attempt; defaults to false."
+                },
+                "shuffleAnswers": {
+                    "type": ["boolean", "null"],
+                    "description": "Randomize option order; defaults to true."
+                },
+                "showResultsImmediately": {
+                    "type": ["boolean", "null"],
+                    "description": "Show score immediately after submission; defaults to true."
+                },
+                "allowRetake": {
+                    "type": ["boolean", "null"],
+                    "description": "Allow retaking the test; defaults to true."
+                },
+                "showExplanations": {
+                    "type": ["boolean", "null"],
+                    "description": "Display answer explanations in review; defaults to true."
+                },
+                "isPublished": {
+                    "type": ["boolean", "null"],
+                    "description": "Whether the test is immediately published; defaults to true."
+                },
+                "questions": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 100,
+                    "items": {
+                        "$ref": "#/$defs/question"
+                    }
+                }
+            }
+        },
+        "question": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "type",
+                "question",
+                "answer"
+            ],
+            "properties": {
+                "id": {
+                    "type": ["string", "null"],
+                    "pattern": "^[1-9][0-9]{0,5}$",
+                    "description": "Optional positive integer string (\"1\", \"2\", ...); defaults to 1-based position."
+                },
+                "type": {
+                    "type": "string",
+                    "enum": [
+                        "single-choice",
+                        "multiple-choice",
+                        "true-false",
+                        "fill-in-the-blank"
+                    ]
+                },
+                "question": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000,
+                    "description": "Question prompt; for fill-in-the-blank, mark each blank with <blank>."
+                },
+                "options": {
+                    "type": ["array", "null"],
+                    "minItems": 2,
+                    "maxItems": 10,
+                    "uniqueItems": true,
+                    "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 300
+                    },
+                    "description": "Required for single-choice and multiple-choice; optional word bank for fill-in-the-blank; must be omitted or null for true-false."
+                },
+                "answer": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 300
+                    }
+                },
+                "explanation": {
+                    "type": ["string", "null"],
+                    "maxLength": 2000
+                },
+                "translation": {
+                    "type": ["string", "null"],
+                    "maxLength": 2000
+                }
+            },
+            "allOf": [
+                {
+                    "if": {
+                        "properties": {
+                            "type": {
+                                "enum": ["single-choice", "multiple-choice"]
+                            }
+                        }
+                    },
+                    "then": {
+                        "required": ["options"],
+                        "properties": {
+                            "options": {
+                                "type": "array",
+                                "minItems": 2,
+                                "maxItems": 10
+                            }
+                        }
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "type": {
+                                "const": "single-choice"
+                            }
+                        }
+                    },
+                    "then": {
+                        "properties": {
+                            "answer": {
+                                "maxItems": 1
+                            }
+                        }
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "type": {
+                                "const": "true-false"
+                            }
+                        }
+                    },
+                    "then": {
+                        "properties": {
+                            "options": {
+                                "type": "null"
+                            },
+                            "answer": {
+                                "minItems": 1,
+                                "maxItems": 1,
+                                "items": {
+                                    "enum": ["true", "false"]
+                                }
+                            }
+                        }
+                    }
+                }
+            ]
+        }
+    }
+}

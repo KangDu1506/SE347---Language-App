@@ -31,6 +31,12 @@ namespace SE347.Services
         /// <summary>Tạo đề, trả về id. Slug bỏ trống thì tự sinh từ tiêu đề.</summary>
         Task<QuizAuthoringResult<Guid>> CreateAsync(Guid userId, QuizUpsertRequest? request, CancellationToken cancellationToken = default);
 
+        /// <summary>Tạo hàng loạt đề nhập từ tệp trong cùng giao dịch; toàn bộ hợp lệ mới ghi xuống DB.</summary>
+        Task<QuizAuthoringResult<IReadOnlyList<QuizImportCommittedItemDto>>> CreateBatchAsync(
+            Guid userId,
+            IReadOnlyList<QuizUpsertRequest>? requests,
+            CancellationToken cancellationToken = default);
+
         /// <summary>
         /// Thay toàn bộ nội dung đề. Slug bỏ trống thì giữ nguyên.
         /// Bộ câu hỏi thay đổi thì tạo lại câu hỏi và tăng version (lịch sử làm bài giữ qua question_snapshot).

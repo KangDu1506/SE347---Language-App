@@ -58,6 +58,111 @@ namespace SE347.Services
             return await SaveAsync(quiz.Id, cancellationToken);
         }
 
+        // ── POST /api/quizzes/import/commit ─────────────────────────
+
+        public async Task<QuizAuthoringResult<IReadOnlyList<QuizImportCommittedItemDto>>> CreateBatchAsync(
+            Guid userId,
+            IReadOnlyList<QuizUpsertRequest>? requests,
+            CancellationToken cancellationToken = default)
+        {
+            if (requests is null || requests.Count == 0)
+            {
+                return QuizAuthoringResult<IReadOnlyList<QuizImportCommittedItemDto>>.Fail(
+                    QuizAuthoringStatus.Invalid,
+                    new Dictionary<string, string[]> { ["quizzes"] = ["Cần ít nhất 1 bài kiểm tra để thêm."] });
+            }
+
+            if (requests.Count > 50)
+            {
+                return QuizAuthoringResult<IReadOnlyList<QuizImportCommittedItemDto>>.Fail(
+                    QuizAuthoringStatus.Invalid,
+                    new Dictionary<string, string[]> { ["quizzes"] = ["Mỗi lần xác nhận chỉ thêm tối đa 50 bài kiểm tra."] });
+            }
+
+            var normalizedList = new List<NormalizedQuiz>(requests.Count);
+            var batchErrors = new Dictionary<string, string[]>();
+            for (var i = 0; i < requests.Count; i++)
+            {
+                var (input, errors) = QuizUpsertValidator.Validate(requests[i]);
+                if (input is null)
+                {
+                    foreach (var (field, messages) in errors)
+                    {
+                        batchErrors[$"quizzes[{i}].{field}"] = messages;
+                    }
+                    continue;
+                }
+                normalizedList.Add(input);
+            }
+
+            if (batchErrors.Count > 0)
+            {
+                return QuizAuthoringResult<IReadOnlyList<QuizImportCommittedItemDto>>.Fail(
+                    QuizAuthoringStatus.Invalid,
+                    batchErrors);
+            }
+
+            var reservedSlugs = new HashSet<string>(StringComparer.Ordinal);
+            var assignedSlugs = new List<string>(normalizedList.Count);
+            foreach (var input in normalizedList)
+            {
+                if (input.Slug is not null)
+                {
+                    if (!reservedSlugs.Add(input.Slug) || await SlugTakenAsync(input.Slug, exceptQuizId: null, cancellationToken))
+                    {
+                        return QuizAuthoringResult<IReadOnlyList<QuizImportCommittedItemDto>>.Fail(QuizAuthoringStatus.SlugTaken);
+                    }
+                    assignedSlugs.Add(input.Slug);
+                    continue;
+                }
+
+                string slug;
+                do
+                {
+                    slug = await GenerateFreeSlugAsync(input.Title, cancellationToken);
+                } while (!reservedSlugs.Add(slug));
+                assignedSlugs.Add(slug);
+            }
+
+            await using var transaction = await BeginTransactionAsync(cancellationToken);
+            var now = _time.GetUtcNow();
+            var created = new List<QuizImportCommittedItemDto>(normalizedList.Count);
+
+            for (var i = 0; i < normalizedList.Count; i++)
+            {
+                var input = normalizedList[i];
+                var quiz = new Quiz
+                {
+                    Id = Guid.NewGuid(),
+                    QuizScope = Quiz.ScopeStandalone,
+                    CreatorId = userId,
+                    Slug = assignedSlugs[i],
+                    XpReward = 0,
+                    Version = 1,
+                    CreatedAt = now,
+                    UpdatedAt = now,
+                };
+                Apply(quiz, input);
+                _db.Quizzes.Add(quiz);
+                AddQuestions(quiz.Id, userId, input.Questions, now);
+                created.Add(new QuizImportCommittedItemDto(quiz.Id, quiz.Slug, quiz.Title, input.Questions.Count));
+            }
+
+            try
+            {
+                await _db.SaveChangesAsync(cancellationToken);
+                if (transaction is not null)
+                {
+                    await transaction.CommitAsync(cancellationToken);
+                }
+                return QuizAuthoringResult<IReadOnlyList<QuizImportCommittedItemDto>>.Ok(created);
+            }
+            catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
+            {
+                return QuizAuthoringResult<IReadOnlyList<QuizImportCommittedItemDto>>.Fail(QuizAuthoringStatus.SlugTaken);
+            }
+        }
+
         // ── PUT /api/quizzes/{id} ───────────────────────────────────
 
         public async Task<QuizAuthoringResult<Guid>> UpdateAsync(Guid userId, string id, QuizUpsertRequest? request,

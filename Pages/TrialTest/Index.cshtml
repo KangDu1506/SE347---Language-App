@@ -1,7 +1,9 @@
 @page "/PracticeTest"
+@inject SE347.Services.IQuizImportService QuizImport
 @{
     Layout = "_Layout";
     ViewData["Title"] = "Thi thử";
+    var xlsxEnabled = QuizImport.IsFormatEnabled("xlsx");
 }
 
 @section Styles {
@@ -27,12 +29,16 @@
                 </h1>
                 <p class="trial-subtitle" data-i18n="trial.subtitle">Chọn một chủ đề, đặt mục tiêu và bắt đầu luyện tập.</p>
             </div>
-            <a class="btn btn--primary btn--lg trial-create" href="/CreateQuiz">
+            <button class="btn btn--primary btn--lg trial-create"
+                    type="button"
+                    data-create-quiz-trigger
+                    aria-haspopup="dialog"
+                    aria-controls="trial-create-dialog">
                 <svg class="trial-create__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                     <path d="M12 5v14M5 12h14" />
                 </svg>
                 <span data-i18n="trial.create_quiz">Tạo bài kiểm tra</span>
-            </a>
+            </button>
         </header>
 
         <div class="trial-mode-switch"
@@ -274,4 +280,80 @@
             </nav>
         </section>
     </div>
+
+    <dialog class="trial-create-dialog"
+            id="trial-create-dialog"
+            data-create-quiz-dialog
+            aria-labelledby="trial-create-dialog-title">
+        <div class="sticker trial-create-dialog__card">
+            <header class="trial-create-dialog__head">
+                <div>
+                    <span class="tag trial-create-dialog__eyebrow" data-i18n="quiz_import.modal_eyebrow">Tạo đề thi mới</span>
+                    <h2 id="trial-create-dialog-title" data-i18n="quiz_import.modal_title">Chọn cách tạo bài kiểm tra</h2>
+                </div>
+                <button class="trial-create-dialog__close"
+                        type="button"
+                        data-create-quiz-close
+                        aria-label="Đóng hộp thoại"
+                        data-i18n-aria-label="ui.close">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M6 6l12 12M18 6 6 18" />
+                    </svg>
+                </button>
+            </header>
+
+            <p class="trial-create-dialog__subtitle" data-i18n="quiz_import.modal_subtitle">
+                Bạn có thể tự soạn từng câu hỏi từ đầu hoặc mở trang mẫu để tải tệp lên.
+            </p>
+
+            <div class="trial-create-dialog__options">
+                <a class="trial-create-option trial-create-option--scratch" href="/CreateQuiz" data-create-option="scratch">
+                    <span class="trial-create-option__icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" focusable="false">
+                            <path d="M12 20h9" />
+                            <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z" />
+                        </svg>
+                    </span>
+                    <span class="trial-create-option__body">
+                        <strong data-i18n="quiz_import.option_scratch_title">Tạo từ đầu</strong>
+                        <span class="trial-create-option__desc" data-i18n="quiz_import.option_scratch_desc">
+                            Tự nhập thông tin bộ đề và soạn từng câu hỏi trực tiếp trong trình tạo.
+                        </span>
+                    </span>
+                    <span class="trial-create-option__arrow" aria-hidden="true">→</span>
+                </a>
+
+                <a class="trial-create-option trial-create-option--upload" href="/CreateQuiz/Import" data-create-option="upload">
+                    <span class="trial-create-option__icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" focusable="false">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                            <polyline points="17 8 12 3 7 8" />
+                            <line x1="12" y1="3" x2="12" y2="15" />
+                        </svg>
+                    </span>
+                    <span class="trial-create-option__body">
+                        <strong data-i18n="quiz_import.option_upload_title">Tải tệp lên</strong>
+                        <span class="trial-create-option__formats" aria-label="Định dạng hỗ trợ">
+                            <span class="trial-format-chip">.json</span>
+                            <span class="trial-format-chip">.md</span>
+                            @if (xlsxEnabled)
+                            {
+                                <span class="trial-format-chip">.xlsx</span>
+                            }
+                            else
+                            {
+                                <span class="trial-format-chip trial-format-chip--locked"
+                                      data-i18n-title="quiz_import.coming_soon_badge"
+                                      title="Sắp ra mắt">.xlsx · <span data-i18n="quiz_import.coming_soon_badge">Sắp ra mắt</span></span>
+                            }
+                        </span>
+                        <span class="trial-create-option__desc" data-i18n="quiz_import.option_upload_desc">
+                            Xem 3 tệp mẫu tương ứng, tải lên tệp hợp lệ và xem trước trước khi thêm.
+                        </span>
+                    </span>
+                    <span class="trial-create-option__arrow" aria-hidden="true">→</span>
+                </a>
+            </div>
+        </div>
+    </dialog>
 </main>
