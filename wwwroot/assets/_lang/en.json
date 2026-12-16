@@ -1120,6 +1120,8 @@
     "intro.hero_desc": "Follow a branching CEFR path built around practical English and Oxford 3000 vocabulary, review with flashcards, practice speaking, and take self-paced tests.",
     "intro.cta_start": "Start learning free →",
     "intro.cta_login": "Sign in",
+    "intro.cta_dashboard": "Back to dashboard",
+    "intro.cta_dashboard_arrow": "Back to dashboard →",
     "intro.stat_lessons": "ready lessons",
     "intro.stat_skills": "core skills",
     "intro.stat_levels": "CEFR levels",

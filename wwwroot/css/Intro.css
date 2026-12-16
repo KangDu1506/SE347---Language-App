@@ -10,6 +10,12 @@ html {
     overflow-x: clip;
 }
 
+/* Chuyển nút khách <-> đã đăng nhập ngay trước lần vẽ đầu tiên theo trạng thái data-intro-auth */
+html[data-intro-auth="authenticated"] [data-intro-guest],
+html:not([data-intro-auth="authenticated"]) [data-intro-auth] {
+    display: none !important;
+}
+
 .intro-body {
     display: flex;
     flex-direction: column;

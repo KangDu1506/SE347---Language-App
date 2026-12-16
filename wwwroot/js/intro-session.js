@@ -1,6 +1,6 @@
-// Kiểm tra nhanh phiên đã lưu trên trang giới thiệu (/) mà không tải bundle Supabase cho khách vãng lai.
-// Nếu người dùng đã bật "Ghi nhớ đăng nhập" (localStorage) hoặc đang có phiên hợp lệ trong tab,
-// chuyển thẳng sang /Index để auth-guard xác thực và mở bảng điều khiển.
+// Đọc nhanh session token trên trang giới thiệu (/) mà không tải bundle Supabase cho khách vãng lai.
+// Không chuyển hướng người dùng đã đăng nhập khỏi /; thay vào đó chuyển các nút Đăng nhập/Đăng ký
+// sang nút "Quay lại bảng điều khiển" (/Index) trước khi trang kịp vẽ để tránh nháy giao diện.
 (() => {
     const DASHBOARD_PATH = '/Index';
     const REMEMBER_KEY = 'wordfox.auth.remember';
@@ -61,7 +61,13 @@
         if (!raw || typeof raw !== 'string') return false;
         try {
             const parsed = JSON.parse(raw);
-            return Boolean(parsed && typeof parsed === 'object' && (parsed.refresh_token || parsed.access_token));
+            if (!parsed || typeof parsed !== 'object') return false;
+            if (parsed.refresh_token) return true;
+            if (!parsed.access_token) return false;
+            if (typeof parsed.expires_at === 'number' && parsed.expires_at > 0) {
+                return parsed.expires_at * 1000 > Date.now();
+            }
+            return true;
         } catch {
             return false;
         }
@@ -83,24 +89,59 @@
         return authKeys.some((k) => hasValidSessionPayload(safeGet(store, k)));
     }
 
-    function redirectIfRememberedOrActive() {
+    function hasDevelopmentBypassSession(sess) {
+        const isDevelopment = document.querySelector('meta[name="app-environment"]')?.content === 'development';
+        if (!isDevelopment) return false;
+        const localAuthBypassEnabled = document.querySelector('meta[name="local-auth-bypass"]')?.content === 'true';
+        if (localAuthBypassEnabled) return true;
+        return safeGet(sess, 'userToken') === 'authenticated';
+    }
+
+    function isAuthenticated() {
         const sess = getNativeStorage('sessionStorage');
         const loc = getNativeStorage('localStorage');
 
         if (safeGet(sess, RECOVERY_SESSION_KEY) === '1') {
-            return;
+            return false;
         }
 
-        if (hasActiveSessionInStore(sess) || hasActiveSessionInStore(loc)) {
-            window.location.replace(DASHBOARD_PATH);
+        if (hasDevelopmentBypassSession(sess)) {
+            return true;
         }
+
+        return hasActiveSessionInStore(sess) || hasActiveSessionInStore(loc);
     }
 
-    redirectIfRememberedOrActive();
+    function applyAuthState() {
+        const authenticated = isAuthenticated();
+        document.documentElement.dataset.introAuth = authenticated ? 'authenticated' : 'guest';
+
+        document.querySelectorAll('[data-intro-guest]').forEach((el) => {
+            el.hidden = authenticated;
+        });
+
+        document.querySelectorAll('[data-intro-auth]').forEach((el) => {
+            el.hidden = !authenticated;
+            if (el.tagName === 'A') {
+                if (authenticated) {
+                    el.setAttribute('href', DASHBOARD_PATH);
+                } else {
+                    el.removeAttribute('href');
+                }
+            }
+        });
+    }
+
+    // Gắn trạng thái lên <html> ngay trong <head> trước khi vẽ body để tránh nháy nút Đăng nhập/Đăng ký.
+    applyAuthState();
+
+    document.addEventListener('DOMContentLoaded', applyAuthState);
 
     window.addEventListener('pageshow', (event) => {
         if (event.persisted) {
-            redirectIfRememberedOrActive();
+            applyAuthState();
         }
     });
+
+    window.addEventListener('storage', applyAuthState);
 })();

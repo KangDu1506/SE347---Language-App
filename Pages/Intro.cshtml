@@ -167,7 +167,6 @@
     <head prefix="og: https://ogp.me/ns#">
         <meta charset="UTF-8">
         <partial name="_PreferencesHead" />
-        <script src="~/js/intro-redirect.js" asp-append-version="true"></script>
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title data-i18n="intro.page_title">@pageTitle</title>
         <meta name="description" content="@metaDescription" data-i18n-content="intro.meta_description" />
@@ -199,6 +198,7 @@
         <meta name="twitter:image" content="@ogImageUrl" />
         <meta name="twitter:image:alt" content="@ogImageAlt" data-i18n-content="intro.og_image_alt" />
         <partial name="_SharedHead" />
+        <script src="~/js/intro-session.js" asp-append-version="true"></script>
         <link rel="stylesheet" href="~/assets/_colorpalettes/themes.css" />
         <link rel="stylesheet" href="~/css/Shared/Components.css" />
         <link rel="stylesheet" href="~/css/Shared/Preferences.css" asp-append-version="true" />
@@ -214,8 +214,9 @@
                 </a>
                 <nav class="intro-header__actions" aria-label="Điều hướng giới thiệu" data-i18n-aria-label="intro.nav_aria">
                     <partial name="_Preferences" />
-                    <a class="btn btn--sm btn--secondary intro-header__login" href="/Account/Login" data-i18n="intro.cta_login">Đăng nhập</a>
-                    <a class="btn btn--sm btn--ink" href="/Account/Signup" data-i18n="ui.sign_up">Đăng ký</a>
+                    <a class="btn btn--sm btn--secondary intro-header__login" href="/Account/Login" data-intro-guest data-i18n="intro.cta_login">Đăng nhập</a>
+                    <a class="btn btn--sm btn--ink" href="/Account/Signup" data-intro-guest data-i18n="ui.sign_up">Đăng ký</a>
+                    <a class="btn btn--sm btn--ink" data-intro-auth hidden data-i18n="intro.cta_dashboard">Quay lại bảng điều khiển</a>
                 </nav>
             </div>
         </header>
@@ -231,8 +232,9 @@
                         </h1>
                         <p class="intro-hero__desc" data-i18n="intro.hero_desc">Đi theo lộ trình CEFR phân nhánh với từ vựng Oxford 3000, ôn sâu bằng flashcard, luyện nói tương tác và thi thử theo nhịp độ của riêng bạn.</p>
                         <div class="intro-hero__cta">
-                            <a class="btn btn--lg btn--ink" href="/Account/Signup" data-i18n="intro.cta_start">Bắt đầu học miễn phí →</a>
-                            <a class="btn btn--lg btn--secondary" href="/Account/Login" data-i18n="intro.cta_login">Đăng nhập</a>
+                            <a class="btn btn--lg btn--ink" href="/Account/Signup" data-intro-guest data-i18n="intro.cta_start">Bắt đầu học miễn phí →</a>
+                            <a class="btn btn--lg btn--secondary" href="/Account/Login" data-intro-guest data-i18n="intro.cta_login">Đăng nhập</a>
+                            <a class="btn btn--lg btn--ink" data-intro-auth hidden data-i18n="intro.cta_dashboard_arrow">Quay lại bảng điều khiển →</a>
                         </div>
                     </div>
 
@@ -389,7 +391,8 @@
                             <h2 id="intro-cta-title" data-i18n="intro.cta_banner_title">Mỗi ngày một bài ngắn, tiến xa hơn bạn nghĩ.</h2>
                             <p data-i18n="intro.cta_banner_desc">Chỉ mất vài giây để tạo tài khoản Wordfox và bắt đầu bài học đầu tiên cùng Foxy.</p>
                         </div>
-                        <a class="btn btn--lg btn--ink" href="/Account/Signup" data-i18n="intro.cta_banner_btn">Tạo tài khoản ngay →</a>
+                        <a class="btn btn--lg btn--ink" href="/Account/Signup" data-intro-guest data-i18n="intro.cta_banner_btn">Tạo tài khoản ngay →</a>
+                        <a class="btn btn--lg btn--ink" data-intro-auth hidden data-i18n="intro.cta_dashboard_arrow">Quay lại bảng điều khiển →</a>
                     </div>
                 </div>
             </section>

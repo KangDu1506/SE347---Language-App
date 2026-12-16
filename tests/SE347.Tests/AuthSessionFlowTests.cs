@@ -30,21 +30,27 @@ namespace SE347.Tests
         }
 
         [Fact]
-        public async Task IntroAndTermsPages_HaveExpectedSessionRedirectScripts()
+        public async Task IntroAndTermsPages_HaveExpectedSessionScriptsAndControls()
         {
             using var client = _factory.CreateClient();
 
             using var introResponse = await client.GetAsync("/");
             Assert.Equal(HttpStatusCode.OK, introResponse.StatusCode);
             var introHtml = await introResponse.Content.ReadAsStringAsync();
-            Assert.Contains("intro-redirect", introHtml);
+            Assert.Contains("intro-session", introHtml);
+            Assert.DoesNotContain("intro-redirect", introHtml);
             Assert.DoesNotContain("guest-auth-redirect", introHtml);
             Assert.DoesNotContain("supabase-client", introHtml);
+            Assert.Contains("data-intro-guest", introHtml);
+            Assert.Contains("data-intro-auth", introHtml);
+            Assert.Contains("intro.cta_dashboard", introHtml);
+            Assert.DoesNotContain("href=\"/Index\"", introHtml);
 
             using var termsResponse = await client.GetAsync("/Account/Terms");
             Assert.Equal(HttpStatusCode.OK, termsResponse.StatusCode);
             var termsHtml = await termsResponse.Content.ReadAsStringAsync();
             Assert.DoesNotContain("guest-auth-redirect", termsHtml);
+            Assert.DoesNotContain("intro-session", termsHtml);
             Assert.DoesNotContain("intro-redirect", termsHtml);
         }
     }
