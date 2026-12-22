@@ -62,10 +62,21 @@ builder.Services.AddScoped<IUserProfileInitializer, UserProfileInitializer>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddHttpClient<IAuthService, AuthService>();
 builder.Services.AddHttpClient<IAvatarStorage, SupabaseAvatarStorage>(client => client.Timeout = TimeSpan.FromSeconds(30));
-// Gradium TTS cho bài Speaking (S3-17): Gradium:ApiKey đặt qua User Secrets / biến môi trường Gradium__ApiKey
-builder.Services.Configure<GradiumOptions>(builder.Configuration.GetSection(GradiumOptions.Section));
+// Gradium TTS cho bài Speaking (S3-17): Gradium:ApiKey đặt qua User Secrets / Gradium__ApiKey (fallback: Gradium_Voice_Key trên Azure)
+builder.Services.AddOptions<GradiumOptions>()
+    .Bind(builder.Configuration.GetSection(GradiumOptions.Section))
+    .PostConfigure<IConfiguration>((options, config) =>
+    {
+        if (string.IsNullOrWhiteSpace(options.ApiKey))
+        {
+            options.ApiKey = config["Gradium_Voice_Key"]?.Trim();
+        }
+    });
 builder.Services.AddHttpClient<IGradiumTtsService, GradiumTtsService>();
 builder.Services.AddSpeakingRateLimit(builder.Configuration);
+builder.Services.Configure<AiApiKeyOptions>(builder.Configuration.GetSection(AiApiKeyOptions.Section));
+builder.Services.AddSingleton<IAiApiKeyProtector, AiApiKeyProtector>();
+builder.Services.AddScoped<IAiApiKeyService, AiApiKeyService>();
 builder.Services.AddScoped<IMyProfileService, MyProfileService>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<IUiTextLocalizer, JsonUiTextLocalizer>();
@@ -198,6 +209,7 @@ app.MapRazorPages()
 
 // 4. Endpoint JSON /api/* cho frontend Vue 3 (Endpoints/)
 app.MapUserEndpoints();
+app.MapAiApiKeyEndpoints();
 app.MapAuthEndpoints();
 app.MapProgressEndpoints();
 app.MapLessonEndpoints();

@@ -9,6 +9,8 @@
 }
 
 @section Scripts {
+    <partial name="_SupabaseClient" />
+    <script src="~/js/Shared/api.js" asp-append-version="true" defer></script>
     <script defer>
         document.addEventListener('DOMContentLoaded', () => {
             document.querySelectorAll('[data-open-api-settings]').forEach(btn => {
@@ -32,11 +34,11 @@
             <div class="akg-hero__body">
                 <div class="akg-hero__tags">
                     <span class="tag akg-hero__tag" data-i18n="apikey_guide.hero_badge">BYOK · Chatbot Foxy</span>
-                    <span class="tag" data-i18n="apikey_guide.hero_privacy">Lưu cục bộ trên trình duyệt</span>
+                    <span class="tag" data-i18n="apikey_guide.hero_privacy">Mã hóa &amp; lưu theo tài khoản</span>
                 </div>
                 <h1 data-i18n="apikey_guide.hero_title">Hướng dẫn lấy API Key &amp; kiểm tra Token / Quota</h1>
                 <p class="akg-hero__desc" data-i18n="apikey_guide.hero_desc">
-                    Wordfox dùng cơ chế Bring Your Own Key (BYOK): bạn tự thêm khóa API của Google Gemini, OpenAI hoặc Anthropic vào Cài đặt. Khóa chỉ lưu trong trình duyệt của bạn và gửi trực tiếp tới nhà cung cấp AI.
+                    Wordfox dùng cơ chế Bring Your Own Key (BYOK): bạn tự thêm khóa API của Google Gemini, OpenAI hoặc Anthropic vào Cài đặt. Khóa được mã hóa AES-256-GCM khi lưu trong cơ sở dữ liệu theo tài khoản của bạn để đồng bộ trên mọi thiết bị.
                 </p>
                 <div class="akg-hero__actions">
                     <button type="button" class="btn btn--ink btn--lg" data-open-api-settings data-i18n="apikey_guide.open_settings_btn">Mở Cài đặt API Key →</button>

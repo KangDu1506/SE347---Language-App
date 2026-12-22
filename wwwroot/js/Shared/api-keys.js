@@ -1,5 +1,6 @@
 (() => {
-    const STORAGE_KEY = "se347.ai.apiKeys.v1";
+    const LEGACY_STORAGE_KEY = "se347.ai.apiKeys.v1";
+    const API_BASE = "/api/users/me/ai-keys";
     const PROVIDERS = [
         { id: "openai", name: "OpenAI" },
         { id: "gemini", name: "Google Gemini" },
@@ -269,28 +270,322 @@
         return { entries, selectedProvider, selectedModel };
     };
 
-    const loadState = () => {
+    const readLegacyLocalState = () => {
         try {
-            const raw = window.localStorage.getItem(STORAGE_KEY);
-            if (!raw) return normalizeState(null);
-            return normalizeState(JSON.parse(raw));
+            const raw = window.localStorage.getItem(LEGACY_STORAGE_KEY);
+            if (!raw) return { found: false, state: null, valid: true };
+            const parsed = JSON.parse(raw);
+            return { found: true, state: normalizeState(parsed), valid: true };
         } catch {
-            return normalizeState(null);
+            return { found: true, state: null, valid: false };
         }
     };
 
-    const persistState = (next) => {
+    const removeLegacyLocalKeys = () => {
         try {
-            window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+            window.localStorage.removeItem(LEGACY_STORAGE_KEY);
         } catch {
-            // Storage may be unavailable in private browsing or restricted contexts.
+            // Storage may be unavailable in restricted contexts.
         }
     };
 
-    let state = loadState();
+    const saveRemainingLegacyEntries = (remainingEntries, selectedProvider, selectedModel) => {
+        if (!remainingEntries.length) {
+            removeLegacyLocalKeys();
+            return;
+        }
+        try {
+            window.localStorage.setItem(
+                LEGACY_STORAGE_KEY,
+                JSON.stringify({
+                    entries: remainingEntries,
+                    selectedProvider: selectedProvider || "",
+                    selectedModel: selectedModel || ""
+                })
+            );
+        } catch {
+            // Storage may be unavailable in restricted contexts.
+        }
+    };
+
+    const getAccessToken = async ({ forceRefresh = false } = {}) => {
+        if (!window.sb) return null;
+        try {
+            if (window.AppAuthSession?.getAccessToken) {
+                return await window.AppAuthSession.getAccessToken({ forceRefresh });
+            }
+            if (forceRefresh) {
+                const { data } = await window.sb.auth.refreshSession();
+                return data?.session?.access_token ?? null;
+            }
+            const { data } = await window.sb.auth.getSession();
+            return data?.session?.access_token ?? null;
+        } catch {
+            return null;
+        }
+    };
+
+    const apiRequest = async (method, path, body) => {
+        // Do not call auth-protected endpoints on public pages with no Supabase client or API helper
+        // (LocalAuthBypass in Development omits window.sb but still includes api.js).
+        if (!window.sb && !window.AppApi) {
+            return { ok: false, unauthenticated: true, status: 401, code: "unauthenticated", data: null };
+        }
+
+        const headers = { Accept: "application/json" };
+        let token = null;
+        if (window.sb) {
+            token = await getAccessToken();
+            if (!token) {
+                return { ok: false, unauthenticated: true, status: 401, code: "unauthenticated", data: null };
+            }
+            headers.Authorization = `Bearer ${token}`;
+        }
+
+        let requestBody;
+        if (body !== undefined) {
+            headers["Content-Type"] = "application/json";
+            requestBody = JSON.stringify(body);
+        }
+
+        let response;
+        try {
+            response = await fetch(path, {
+                method,
+                headers,
+                body: requestBody,
+                cache: "no-store"
+            });
+        } catch {
+            return { ok: false, status: 0, code: "network_error", data: null };
+        }
+
+        if (response.status === 401 && window.sb && !window.AppAuthSession?.isExpired?.()) {
+            const refreshedToken = await getAccessToken({ forceRefresh: true });
+            if (refreshedToken && refreshedToken !== token) {
+                headers.Authorization = `Bearer ${refreshedToken}`;
+                try {
+                    response = await fetch(path, {
+                        method,
+                        headers,
+                        body: requestBody,
+                        cache: "no-store"
+                    });
+                } catch {
+                    return { ok: false, status: 0, code: "network_error", data: null };
+                }
+            }
+        }
+
+        const text = await response.text();
+        let data = null;
+        if (text) {
+            try { data = JSON.parse(text); } catch { data = null; }
+        }
+
+        if (response.status === 401) {
+            return { ok: false, unauthenticated: true, status: 401, code: "unauthenticated", data };
+        }
+
+        if (!response.ok) {
+            return {
+                ok: false,
+                status: response.status,
+                code: data?.code || "",
+                error: data?.error || "",
+                data
+            };
+        }
+
+        return { ok: true, status: response.status, data };
+    };
+
+    let state = normalizeState(null);
+    let loadStatus = "idle"; // "idle" | "loading" | "ready" | "unauthenticated" | "error"
+    let loadErrorCode = "";
+    let loadSeq = 0;
+    let mutationSeq = 0;
+    let migrationPromise = null;
+    let authSubscribed = false;
     let drafts = [];
     let nextDraftUid = 1;
     const savedUiMeta = new Map(); // providerId -> { visible: boolean, statusKey?: string, statusState?: string }
+
+    const clearInMemoryState = (nextStatus = "unauthenticated", nextErrorCode = "") => {
+        state = normalizeState(null);
+        drafts = [];
+        savedUiMeta.clear();
+        loadStatus = nextStatus;
+        loadErrorCode = nextErrorCode;
+        renderAllAccordions();
+        notifyChange();
+    };
+
+    const migrateLegacyLocalKeys = async (currentServerState = null) => {
+        if (migrationPromise) return migrationPromise;
+
+        const legacy = readLegacyLocalState();
+        if (!legacy.found) return { migrated: 0, remaining: 0 };
+        if (!legacy.valid || !legacy.state || legacy.state.entries.length === 0) {
+            removeLegacyLocalKeys();
+            return { migrated: 0, remaining: 0 };
+        }
+
+        migrationPromise = (async () => {
+            let serverState = currentServerState;
+            if (!serverState) {
+                const check = await apiRequest("GET", API_BASE);
+                if (!check.ok) {
+                    // Keep local keys intact until the user is signed in and the server is ready.
+                    return { migrated: 0, remaining: legacy.state.entries.length };
+                }
+                serverState = normalizeState(check.data);
+            }
+
+            const existingProviders = new Set(serverState.entries.map((e) => e.provider));
+            const hadExistingSelection = Boolean(serverState.selectedProvider && serverState.selectedModel);
+            const remaining = [];
+            let migratedCount = 0;
+            let stopEarly = false;
+            let sawUnauthenticated = false;
+
+            for (const entry of legacy.state.entries) {
+                if (stopEarly) {
+                    remaining.push(entry);
+                    continue;
+                }
+                if (existingProviders.has(entry.provider)) {
+                    // Prefer the key already saved in the database instead of overwriting it.
+                    continue;
+                }
+
+                const seq = ++mutationSeq;
+                const res = await apiRequest("POST", API_BASE, {
+                    provider: entry.provider,
+                    apiKey: entry.apiKey,
+                    models: entry.models
+                });
+
+                if (res.ok) {
+                    migratedCount += 1;
+                    existingProviders.add(entry.provider);
+                    serverState = normalizeState(res.data);
+                    if (seq === mutationSeq) {
+                        state = serverState;
+                    }
+                    continue;
+                }
+
+                if (res.status === 409) {
+                    // Another tab/device saved this provider first; treat as already migrated.
+                    existingProviders.add(entry.provider);
+                    continue;
+                }
+
+                if (res.unauthenticated) {
+                    remaining.push(entry);
+                    stopEarly = true;
+                    sawUnauthenticated = true;
+                    continue;
+                }
+
+                if (res.code === "ai_keys_encryption_not_configured" || res.status === 0 || res.status >= 500) {
+                    remaining.push(entry);
+                    stopEarly = true;
+                    continue;
+                }
+
+                // Permanent validation failure (4xx other than 401/409): keep unmigrated entries
+                // so the user does not silently lose a key that couldn't be uploaded.
+                remaining.push(entry);
+            }
+
+            if (remaining.length === 0) {
+                removeLegacyLocalKeys();
+            } else {
+                saveRemainingLegacyEntries(remaining, legacy.state.selectedProvider, legacy.state.selectedModel);
+            }
+
+            if (sawUnauthenticated) {
+                clearInMemoryState("unauthenticated", "");
+                return { migrated: migratedCount, remaining: remaining.length };
+            }
+
+            if (migratedCount > 0 && !hadExistingSelection && legacy.state.selectedProvider && legacy.state.selectedModel) {
+                const targetEntry = serverState.entries.find((e) => e.provider === legacy.state.selectedProvider);
+                const hasModel = targetEntry?.models.some((m) => m.id === legacy.state.selectedModel);
+                if (hasModel && (serverState.selectedProvider !== legacy.state.selectedProvider
+                    || serverState.selectedModel !== legacy.state.selectedModel)) {
+                    const seq = ++mutationSeq;
+                    const selRes = await apiRequest("PATCH", `${API_BASE}/selection`, {
+                        provider: legacy.state.selectedProvider,
+                        modelId: legacy.state.selectedModel
+                    });
+                    if (selRes.ok && seq === mutationSeq) {
+                        serverState = normalizeState(selRes.data);
+                        state = serverState;
+                    }
+                }
+            }
+
+            if (migratedCount > 0) {
+                loadStatus = "ready";
+                loadErrorCode = "";
+                const savedSet = new Set(state.entries.map((e) => e.provider));
+                drafts = drafts.filter((d) => !savedSet.has(d.provider));
+                renderAllAccordions();
+                notifyChange();
+                window.AppToast?.success?.(t(
+                    "settings.api_keys_migrated",
+                    "Đã chuyển {count} API key từ trình duyệt lên tài khoản của bạn.",
+                    { count: migratedCount }
+                ));
+            }
+
+            return { migrated: migratedCount, remaining: remaining.length };
+        })();
+
+        try {
+            return await migrationPromise;
+        } finally {
+            migrationPromise = null;
+        }
+    };
+
+    const loadFromServer = async () => {
+        const seq = ++loadSeq;
+        loadStatus = "loading";
+        loadErrorCode = "";
+        renderAllAccordions();
+
+        const result = await apiRequest("GET", API_BASE);
+        if (seq !== loadSeq) return getSnapshot();
+
+        if (!result.ok) {
+            if (result.unauthenticated) {
+                clearInMemoryState("unauthenticated", "");
+            } else {
+                state = normalizeState(null);
+                savedUiMeta.clear();
+                loadStatus = "error";
+                loadErrorCode = result.code || "load_failed";
+                renderAllAccordions();
+                notifyChange();
+            }
+            return getSnapshot();
+        }
+
+        state = normalizeState(result.data);
+        loadStatus = "ready";
+        loadErrorCode = "";
+        const savedSet = new Set(state.entries.map((e) => e.provider));
+        drafts = drafts.filter((d) => !savedSet.has(d.provider));
+        renderAllAccordions();
+        notifyChange();
+
+        await migrateLegacyLocalKeys(state);
+        return getSnapshot();
+    };
 
     const cloneEntries = () => state.entries.map((entry) => ({
         provider: entry.provider,
@@ -327,11 +622,45 @@
         const entry = state.entries.find((e) => e.provider === providerId);
         if (!entry || !entry.models.some((m) => m.id === modelId)) return false;
         if (state.selectedProvider === providerId && state.selectedModel === modelId) return true;
+
+        const prevProvider = state.selectedProvider;
+        const prevModel = state.selectedModel;
+        const seq = ++mutationSeq;
         state.selectedProvider = providerId;
         state.selectedModel = modelId;
-        persistState(state);
         syncSelectedModelPills();
         notifyChange();
+
+        void (async () => {
+            const result = await apiRequest("PATCH", `${API_BASE}/selection`, {
+                provider: providerId,
+                modelId
+            });
+            if (seq !== mutationSeq) return;
+
+            if (!result.ok) {
+                if (result.unauthenticated) {
+                    clearInMemoryState("unauthenticated", "");
+                    return;
+                }
+                if (state.selectedProvider === providerId && state.selectedModel === modelId) {
+                    state.selectedProvider = prevProvider;
+                    state.selectedModel = prevModel;
+                    syncSelectedModelPills();
+                    notifyChange();
+                }
+                window.AppToast?.error?.(t(
+                    "settings.api_keys_select_failed",
+                    "Không thể lưu lựa chọn model."
+                ));
+                return;
+            }
+
+            state = normalizeState(result.data);
+            syncSelectedModelPills();
+            notifyChange();
+        })();
+
         return true;
     };
 
@@ -849,7 +1178,7 @@
                 title: t("settings.api_keys_confirm_add_title", "Xác nhận thêm API key"),
                 message: t(
                     "settings.api_keys_confirm_add_body",
-                    "Xác minh và lưu API key cho {provider} trên trình duyệt này?",
+                    "Xác minh và lưu mã hóa API key cho {provider} vào tài khoản của bạn?",
                     { provider: provider.name }
                 ),
                 confirmLabel: t("settings.api_keys_confirm_add_action", "Xác nhận"),
@@ -875,27 +1204,43 @@
                     .sort((left, right) => left.label.localeCompare(right.label));
                 const popularModels = getPopularModels(provider.id, rawModels);
 
-                drafts = drafts.filter((d) => d.uid !== draft.uid);
-                const nextEntries = state.entries.filter((e) => e.provider !== provider.id);
-                nextEntries.push({
-                    provider: provider.id,
+                const seq = ++mutationSeq;
+                const saved = await apiRequest("PUT", `${API_BASE}/${encodeURIComponent(provider.id)}`, {
                     apiKey,
                     models: popularModels
                 });
 
-                const nextState = normalizeState({
-                    entries: nextEntries,
-                    selectedProvider: state.selectedProvider,
-                    selectedModel: state.selectedModel
-                });
-                state = nextState;
+                if (!saved.ok) {
+                    draft.verifying = false;
+                    draft.statusParams = null;
+                    draft.statusState = "error";
+                    if (saved.unauthenticated) {
+                        clearInMemoryState("unauthenticated", "");
+                        return;
+                    }
+                    if (saved.code === "ai_keys_encryption_not_configured") {
+                        draft.statusKey = "settings.api_keys_server_not_configured";
+                        draft.statusFallback = "Máy chủ chưa cấu hình khóa mã hóa cho API key.";
+                    } else {
+                        draft.statusKey = "settings.api_keys_save_failed";
+                        draft.statusFallback = "Không thể lưu API key lên máy chủ.";
+                    }
+                    renderAllAccordions({ focusDraftUid: draft.uid });
+                    return;
+                }
+
+                if (seq === mutationSeq) {
+                    state = normalizeState(saved.data);
+                }
+                loadStatus = "ready";
+                loadErrorCode = "";
+                drafts = drafts.filter((d) => d.uid !== draft.uid);
                 savedUiMeta.set(provider.id, {
                     visible: Boolean(draft.visible),
                     statusKey: "chatbot.key_valid",
                     statusFallback: "Key hợp lệ",
                     statusState: "success"
                 });
-                persistState(state);
                 renderAllAccordions();
                 notifyChange();
             } catch (error) {
@@ -1007,16 +1352,26 @@
     };
 
     const removeSavedProvider = (providerId) => {
-        const nextEntries = state.entries.filter((e) => e.provider !== providerId);
-        state = normalizeState({
-            entries: nextEntries,
-            selectedProvider: state.selectedProvider === providerId ? "" : state.selectedProvider,
-            selectedModel: state.selectedProvider === providerId ? "" : state.selectedModel
-        });
-        savedUiMeta.delete(providerId);
-        persistState(state);
-        renderAllAccordions();
-        notifyChange();
+        const seq = ++mutationSeq;
+        void (async () => {
+            const result = await apiRequest("DELETE", `${API_BASE}/${encodeURIComponent(providerId)}`);
+            if (!result.ok) {
+                if (result.unauthenticated) {
+                    clearInMemoryState("unauthenticated", "");
+                    return;
+                }
+                window.AppToast?.error?.(t(
+                    "settings.api_keys_delete_failed",
+                    "Không thể xóa API key trên máy chủ."
+                ));
+                return;
+            }
+            if (seq !== mutationSeq) return;
+            state = normalizeState(result.data);
+            savedUiMeta.delete(providerId);
+            renderAllAccordions();
+            notifyChange();
+        })();
     };
 
     const addDraftCard = () => {
@@ -1051,11 +1406,13 @@
         }
 
         const remaining = getRemainingProviders();
+        const isBlockedByServer = loadStatus === "unauthenticated"
+            || (loadStatus === "error" && loadErrorCode === "ai_keys_encryption_not_configured");
         if (addBtn) {
-            addBtn.disabled = remaining.length === 0;
+            addBtn.disabled = remaining.length === 0 || loadStatus === "loading" || isBlockedByServer;
         }
         if (noteEl) {
-            noteEl.hidden = remaining.length > 0;
+            noteEl.hidden = remaining.length > 0 || loadStatus !== "ready";
         }
 
         const fragment = document.createDocumentFragment();
@@ -1069,7 +1426,27 @@
         listEl.replaceChildren(fragment);
 
         if (emptyEl) {
-            emptyEl.hidden = state.entries.length > 0 || drafts.length > 0;
+            const showEmpty = state.entries.length === 0 && drafts.length === 0;
+            emptyEl.hidden = !showEmpty;
+            if (showEmpty) {
+                let emptyKey = "settings.api_keys_empty";
+                let emptyFallback = "Chưa có khóa API nào. Nhấn Thêm để bắt đầu.";
+                if (loadStatus === "loading") {
+                    emptyKey = "settings.api_keys_loading";
+                    emptyFallback = "Đang tải khóa API...";
+                } else if (loadStatus === "unauthenticated") {
+                    emptyKey = "settings.api_keys_signin_required";
+                    emptyFallback = "Đăng nhập để lưu và đồng bộ khóa API.";
+                } else if (loadStatus === "error" && loadErrorCode === "ai_keys_encryption_not_configured") {
+                    emptyKey = "settings.api_keys_server_not_configured";
+                    emptyFallback = "Máy chủ chưa cấu hình khóa mã hóa cho API key.";
+                } else if (loadStatus === "error") {
+                    emptyKey = "settings.api_keys_load_failed";
+                    emptyFallback = "Không thể tải khóa API từ máy chủ.";
+                }
+                emptyEl.dataset.i18n = emptyKey;
+                emptyEl.textContent = t(emptyKey, emptyFallback);
+            }
         }
 
         if (options.focusDraftUid) {
@@ -1090,6 +1467,9 @@
         if (!menu) return false;
 
         menu.open = true;
+        if (loadStatus === "idle" || loadStatus === "error") {
+            void loadFromServer();
+        }
 
         const accordion = menu.querySelector("[data-api-keys-accordion]");
         if (accordion && expandAccordion) {
@@ -1117,7 +1497,21 @@
         return true;
     };
 
+    const subscribeAuthChanges = () => {
+        if (authSubscribed || !window.sb?.auth?.onAuthStateChange) return;
+        authSubscribed = true;
+        window.sb.auth.onAuthStateChange((event) => {
+            if (event === "SIGNED_OUT") {
+                ++loadSeq;
+                clearInMemoryState("unauthenticated", "");
+            } else if (event === "SIGNED_IN") {
+                void loadFromServer();
+            }
+        });
+    };
+
     const bindAccordions = () => {
+        subscribeAuthChanges();
         getAccordionRoots().forEach((root) => {
             if (root.dataset.apiKeysBound === "true") return;
             root.dataset.apiKeysBound = "true";
@@ -1125,16 +1519,8 @@
             addBtn?.addEventListener("click", addDraftCard);
         });
         renderAllAccordions();
+        void loadFromServer();
     };
-
-    window.addEventListener("storage", (event) => {
-        if (event.key !== STORAGE_KEY && event.key !== null) return;
-        state = loadState();
-        const savedSet = new Set(state.entries.map((e) => e.provider));
-        drafts = drafts.filter((d) => !savedSet.has(d.provider));
-        renderAllAccordions();
-        notifyChange();
-    });
 
     window.addEventListener("app:languagechange", () => {
         // Refresh formatted status lines, short provider guides, and dynamic aria labels.
@@ -1160,7 +1546,9 @@
         hasAnyKey: () => state.entries.length > 0,
         getSelected,
         setSelectedModel,
-        openSettings
+        openSettings,
+        refresh: loadFromServer,
+        migrateLegacyKeys: () => migrateLegacyLocalKeys()
     };
 
     if (document.readyState === "loading") {

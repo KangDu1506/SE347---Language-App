@@ -23,7 +23,7 @@ Foxy enforces a two-layer guardrail design defined in `wwwroot/js/Shared/chat-pr
 ## 3. Architecture & Privacy (BYOK)
 
 - **Bring Your Own Key (BYOK):** Users configure personal API keys for **OpenAI**, **Google Gemini**, and/or **Anthropic** under **Settings → API Keys** (`wwwroot/js/Shared/api-keys.js`).
-- **Local-Only Key Storage:** Personal LLM keys are stored strictly in browser `localStorage` (`se347.ai.apiKeys.v1`) and sent directly from the browser to the selected provider — never transmitted to Wordfox's backend or database (matching `Pages/Account/Terms.cshtml`).
+- **Encrypted Account Key Storage:** Personal LLM keys are encrypted with AES-256-GCM by the backend (`AiApiKeys:EncryptionKey`), stored in `public.user_ai_api_keys` (RLS enabled, Data API revoked), and managed via authenticated `/api/users/me/ai-keys` endpoints (`Cache-Control: no-store`). Chat requests still stream directly from the browser to the selected provider (matching `Pages/Account/Terms.cshtml`).
 - **Model Prioritization & Recovery:**
   - Accessible/fast chat models (e.g., Gemini Hydrogen/Flash models before Pro/Carbon/Neon) are prioritized automatically, including re-sorting previously cached model lists on load.
   - Chat requests stream live via Server-Sent Events (SSE) with non-stream JSON fallback (`wwwroot/js/Shared/chat-llm.js`).
@@ -37,7 +37,7 @@ Foxy enforces a two-layer guardrail design defined in `wwwroot/js/Shared/chat-pr
   - Speech input uses browser Web Speech Recognition with an `EN`/`VI` spoken-language toggle and live audio waveform visualization.
   - Voice playback calls the backend **Gradium TTS** proxy (`POST /api/speaking/tts` → `Services/GradiumTtsService.cs`, authenticated by Supabase JWT, rate-limited per user, using the server-side `Gradium__ApiKey` and `Gradium__VoiceId` environment variables so the Gradium key never reaches the browser).
   - Supports single-turn voice replies (Voice streaming OFF) and hands-free incremental sentence-by-sentence Gradium audio playback with tap-to-interrupt barge-in (Voice streaming ON).
-  - Uses Gradium TTS exclusively (no fallback to robotic browser `speechSynthesis`); if Gradium is unconfigured or rate-limited (e.g., local runs without `Gradium__ApiKey`), Foxy displays a clean status hint/toast while keeping the text transcript intact.
+  - Uses **Gradium TTS** by default for English replies and routes **Vietnamese** text directly to browser `speechSynthesis` (`vi-VN`, since Gradium does not support Vietnamese). For English, browser `speechSynthesis` is used only as a fallback when Gradium hits rate limits, missing configuration, upstream/server errors, or network failures (`429`, `503`, `502`, `5xx`, network error). If neither is available, Foxy displays a status hint/toast while keeping the text transcript intact.
 
 ## 5. Key Files
 

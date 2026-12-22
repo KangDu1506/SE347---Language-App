@@ -93,6 +93,17 @@ namespace SE347.Tests
         protected override string? ConfiguredApiKey => null;
     }
 
+    public class FallbackEnvSpeakingApiFactory : SpeakingApiFactory
+    {
+        protected override string? ConfiguredApiKey => null;
+
+        protected override void ConfigureWebHost(IWebHostBuilder builder)
+        {
+            base.ConfigureWebHost(builder);
+            builder.UseSetting("Gradium_Voice_Key", ApiKey);
+        }
+    }
+
     /// <summary>S3-17: POST /api/speaking/tts đọc lại replyText bằng Gradium, key của web không lộ ra client.</summary>
     public class SpeakingEndpointsTests : IClassFixture<SpeakingApiFactory>, IClassFixture<UnconfiguredSpeakingApiFactory>
     {
@@ -245,6 +256,18 @@ namespace SE347.Tests
             Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
             Assert.Equal("tts_not_configured", await CodeAsync(response));
             Assert.Empty(_unconfigured.Gradium.Requests);
+        }
+
+        [Fact]
+        public async Task Tts_UsesGradiumVoiceKeyFallback_WhenGradiumApiKeyUnset()
+        {
+            await using var fallback = new FallbackEnvSpeakingApiFactory();
+            var client = fallback.CreateClientFor(await fallback.CreateUserAsync());
+
+            var response = await client.PostAsJsonAsync("/api/speaking/tts", new { text = "Hello fallback" });
+
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            Assert.Equal(SpeakingApiFactory.ApiKey, fallback.Gradium.Requests.Last().Request.Headers.GetValues("x-api-key").Single());
         }
 
         [Fact]

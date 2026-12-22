@@ -272,12 +272,33 @@
         if (bodyEl) bodyEl.scrollTop = bodyEl.scrollHeight;
     };
 
+    const handleTtsFallback = (ttsError, { fromVoice = false } = {}) => {
+        const isRateLimited = ttsError?.code === "tts_rate_limited" || ttsError?.status === 429;
+        const key = isRateLimited ? "chatbot.voice_tts_fallback_rate_limited" : "chatbot.voice_tts_fallback_browser";
+        const fallback = isRateLimited
+            ? "Giọng đọc Gradium đang tạm giới hạn lượt gọi — đang dùng giọng trình duyệt."
+            : "Giọng đọc Gradium tạm không khả dụng — đang dùng giọng trình duyệt.";
+
+        if (fromVoice) {
+            setVoiceHint(key, fallback);
+        } else {
+            window.AppToast?.info?.(translateText(key, fallback));
+        }
+    };
+
     const handleTtsError = (ttsError, { fromVoice = false } = {}) => {
         const isRateLimited = ttsError?.code === "tts_rate_limited" || ttsError?.status === 429;
-        const key = isRateLimited ? "chatbot.voice_tts_rate_limited" : "chatbot.voice_tts_unavailable";
+        const isBrowserUnsupported = ttsError?.code === "tts_browser_unsupported";
+        const key = isRateLimited
+            ? "chatbot.voice_tts_rate_limited"
+            : isBrowserUnsupported
+                ? "chatbot.voice_tts_vi_unsupported"
+                : "chatbot.voice_tts_unavailable";
         const fallback = isRateLimited
             ? "Giọng đọc Gradium đang tạm giới hạn lượt gọi. Vui lòng thử lại sau ít phút."
-            : "Giọng đọc Gradium hiện chưa khả dụng trên máy chủ này.";
+            : isBrowserUnsupported
+                ? "Trình duyệt này chưa hỗ trợ đọc giọng tiếng Việt."
+                : "Giọng đọc Gradium hiện chưa khả dụng trên máy chủ này.";
 
         if (fromVoice) {
             setVoiceHint(key, fallback);
@@ -461,6 +482,9 @@
                     onStart: () => {
                         speakingMessageId = msgId;
                         syncMessageSpeakButtons();
+                    },
+                    onFallback: (ttsError) => {
+                        handleTtsFallback(ttsError, { fromVoice: false });
                     },
                     onError: (ttsError) => {
                         if (speakingMessageId === msgId) {
@@ -1233,6 +1257,7 @@
                 if (fromVoice) {
                     setVoiceTranscript(refusalText);
                     void speechController?.speakText(refusalText, {
+                        onFallback: (ttsError) => handleTtsFallback(ttsError, { fromVoice: true }),
                         onError: (ttsError) => handleTtsError(ttsError, { fromVoice: true })
                     });
                 }
@@ -1292,6 +1317,9 @@
                 onStart: () => {
                     speakingMessageId = botMsgId;
                     setVoiceHint("chatbot.voice_tap_interrupt", "Nhấn micro để ngắt và nói tiếp");
+                },
+                onFallback: (ttsError) => {
+                    handleTtsFallback(ttsError, { fromVoice: true });
                 },
                 onError: (ttsError) => {
                     streamTtsHadError = true;
@@ -1389,6 +1417,9 @@
                         onStart: () => {
                             speakingMessageId = botMsgId;
                             syncMessageSpeakButtons();
+                        },
+                        onFallback: (ttsError) => {
+                            handleTtsFallback(ttsError, { fromVoice: true });
                         },
                         onError: (ttsError) => {
                             singleTtsHadError = true;

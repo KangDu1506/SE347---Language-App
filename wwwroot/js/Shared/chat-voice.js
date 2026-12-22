@@ -107,10 +107,53 @@
         }
     };
 
+    const BROWSER_FALLBACK_CODES = new Set([
+        "tts_rate_limited",
+        "tts_not_configured",
+        "tts_upstream_error",
+        "tts_unavailable"
+    ]);
+
+    const shouldFallbackToBrowser = (error) => {
+        if (!error) return true;
+        const status = Number(error.status) || 0;
+        if (error.code === "tts_playback_failed") return false;
+        if (status === 400) return false;
+        if (BROWSER_FALLBACK_CODES.has(error.code)) return true;
+        return status === 429 || status === 503 || status === 502 || status >= 500 || status === 0;
+    };
+
+    const getBrowserSpeechSynthesis = () => {
+        try {
+            if (typeof window !== "undefined" && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === "function") {
+                return window.speechSynthesis;
+            }
+        } catch {
+            // ignore
+        }
+        return null;
+    };
+
+    const pickBrowserVoice = (synth, lang) => {
+        try {
+            const voices = synth.getVoices?.() || [];
+            if (!voices.length) return null;
+            const lower = lang.toLowerCase();
+            const prefix = lower.slice(0, 2);
+            return voices.find((v) => String(v.lang || "").toLowerCase() === lower)
+                || voices.find((v) => String(v.lang || "").toLowerCase().startsWith(prefix))
+                || null;
+        } catch {
+            return null;
+        }
+    };
+
     const createSpeechController = () => {
         let activeGen = 0;
         let currentAudio = null;
         let currentAudioUrl = null;
+        let currentUtterance = null;
+        let cancelCurrentUtterance = null;
         let isSpeakingNow = false;
         let stateListeners = new Set();
 
@@ -138,11 +181,80 @@
             }
         };
 
+        const cleanupBrowserSpeech = () => {
+            if (!currentUtterance && !cancelCurrentUtterance) return;
+            const resolver = cancelCurrentUtterance;
+            cancelCurrentUtterance = null;
+            if (currentUtterance) {
+                currentUtterance.onstart = null;
+                currentUtterance.onend = null;
+                currentUtterance.onerror = null;
+                currentUtterance = null;
+            }
+            try {
+                getBrowserSpeechSynthesis()?.cancel?.();
+            } catch { /* ignore */ }
+            resolver?.();
+        };
+
         const stop = () => {
             activeGen++;
             cleanupAudio();
+            cleanupBrowserSpeech();
             emitSpeaking(false);
         };
+
+        const speakWithBrowser = (text, gen, onFirstStart) => new Promise((resolve) => {
+            const synth = getBrowserSpeechSynthesis();
+            const cleaned = stripMarkdownForSpeech(text);
+            if (!synth || !cleaned || gen !== activeGen) {
+                resolve({ ok: false, supported: Boolean(synth) });
+                return;
+            }
+
+            cleanupAudio();
+            cleanupBrowserSpeech();
+
+            let settled = false;
+            const utterance = new window.SpeechSynthesisUtterance(cleaned);
+            const lang = detectSpeechLang(cleaned, "en-US");
+            utterance.lang = lang;
+            const voice = pickBrowserVoice(synth, lang);
+            if (voice) utterance.voice = voice;
+
+            const finish = (ok) => {
+                if (settled) return;
+                settled = true;
+                if (currentUtterance === utterance) {
+                    currentUtterance.onstart = null;
+                    currentUtterance.onend = null;
+                    currentUtterance.onerror = null;
+                    currentUtterance = null;
+                    cancelCurrentUtterance = null;
+                }
+                resolve({ ok, supported: true });
+            };
+
+            utterance.onstart = () => {
+                if (gen !== activeGen) {
+                    finish(false);
+                    return;
+                }
+                onFirstStart?.();
+            };
+            utterance.onend = () => finish(true);
+            utterance.onerror = () => finish(false);
+
+            currentUtterance = utterance;
+            cancelCurrentUtterance = () => finish(false);
+            try {
+                synth.speak(utterance);
+                // Some browsers do not fire onstart reliably; ensure UI state flips when speaking begins.
+                if (gen === activeGen) onFirstStart?.();
+            } catch {
+                finish(false);
+            }
+        });
 
         const playBlob = (blob, gen) => new Promise((resolve) => {
             if (gen !== activeGen) {
@@ -150,6 +262,7 @@
                 return;
             }
             cleanupAudio();
+            cleanupBrowserSpeech();
             const url = URL.createObjectURL(blob);
             const audio = new Audio(url);
             currentAudio = audio;
@@ -167,7 +280,7 @@
             }
         });
 
-        const speakText = async (rawText, { onStart, onEnd, onError } = {}) => {
+        const speakText = async (rawText, { onStart, onEnd, onError, onFallback } = {}) => {
             stop();
             const chunks = splitIntoChunks(rawText, MAX_GRADIUM_CHUNK);
             if (chunks.length === 0) {
@@ -180,24 +293,44 @@
             let playedAny = false;
             let reportedError = false;
 
-            const entries = chunks.map((chunk) => ({
-                text: chunk,
-                blobPromise: fetchGradiumBlob(chunk)
-            }));
+            const markStarted = () => {
+                if (!started) {
+                    started = true;
+                    emitSpeaking(true);
+                    onStart?.();
+                }
+            };
 
             try {
-                for (const entry of entries) {
+                for (let i = 0; i < chunks.length; i++) {
                     if (gen !== activeGen) break;
-                    const firstResult = await entry.blobPromise;
+                    const chunk = chunks[i];
+                    if (detectSpeechLang(chunk, "en-US") === "vi-VN") {
+                        // Gradium does not support Vietnamese: use browser speechSynthesis directly without calling Gradium or triggering error fallback UI.
+                        if (!getBrowserSpeechSynthesis()) {
+                            if (!reportedError && gen === activeGen) {
+                                reportedError = true;
+                                onError?.({ code: "tts_browser_unsupported", status: 0, message: "Browser does not support Vietnamese speech synthesis." });
+                            }
+                            break;
+                        }
+                        const viResult = await speakWithBrowser(chunk, gen, markStarted);
+                        if (viResult.ok) {
+                            playedAny = true;
+                        } else if (!reportedError && gen === activeGen) {
+                            reportedError = true;
+                            onError?.({ code: "tts_playback_failed", status: 0, message: "Browser speech playback failed." });
+                            break;
+                        }
+                        continue;
+                    }
+
+                    const result = await fetchGradiumBlob(chunk);
                     if (gen !== activeGen) break;
 
-                    if (firstResult?.blob) {
-                        if (!started) {
-                            started = true;
-                            emitSpeaking(true);
-                            onStart?.();
-                        }
-                        const played = await playBlob(firstResult.blob, gen);
+                    if (result?.blob) {
+                        markStarted();
+                        const played = await playBlob(result.blob, gen);
                         if (played) {
                             playedAny = true;
                         } else if (!reportedError && gen === activeGen) {
@@ -205,13 +338,28 @@
                             onError?.({ code: "tts_playback_failed", status: 0, message: "Audio playback failed." });
                             break;
                         }
-                    } else {
-                        if (!reportedError && gen === activeGen) {
+                        continue;
+                    }
+
+                    const err = result?.error || { code: "tts_unavailable", status: 0, message: "Gradium TTS unavailable." };
+                    if (shouldFallbackToBrowser(err) && getBrowserSpeechSynthesis()) {
+                        onFallback?.(err);
+                        const remainingText = chunks.slice(i).join(" ");
+                        const fallbackResult = await speakWithBrowser(remainingText, gen, markStarted);
+                        if (fallbackResult.ok) {
+                            playedAny = true;
+                        } else if (!reportedError && gen === activeGen) {
                             reportedError = true;
-                            onError?.(firstResult?.error || { code: "tts_unavailable", status: 0, message: "Gradium TTS unavailable." });
+                            onError?.(err);
                         }
                         break;
                     }
+
+                    if (!reportedError && gen === activeGen) {
+                        reportedError = true;
+                        onError?.(err);
+                    }
+                    break;
                 }
             } finally {
                 if (gen === activeGen) {
@@ -222,8 +370,8 @@
             return playedAny;
         };
 
-        // Incremental sentence-streaming Gradium TTS queue: starts synthesizing completed sentences while LLM streams
-        const startStreamingSession = ({ onStart, onEnd, onError } = {}) => {
+        // Gradium TTS is always tried first; if it hits 429/503/502/network errors, switch this reply to browser speechSynthesis.
+        const startStreamingSession = ({ onStart, onEnd, onError, onFallback } = {}) => {
             stop();
             const gen = activeGen;
             let textBuffer = "";
@@ -231,6 +379,8 @@
             let finishedInput = false;
             let startedPlayback = false;
             let hadError = false;
+            let usingBrowserFallback = false;
+            let fallbackNotified = false;
             let draining = false;
             let endCalled = false;
             let doneResolvers = [];
@@ -247,14 +397,24 @@
                 list.forEach((r) => r(!hadError));
             };
 
+            const markStarted = () => {
+                if (!startedPlayback) {
+                    startedPlayback = true;
+                    emitSpeaking(true);
+                    onStart?.();
+                }
+            };
+
             const enqueueChunk = (rawChunk) => {
                 if (hadError || gen !== activeGen) return;
                 const cleaned = stripMarkdownForSpeech(rawChunk);
                 if (!cleaned) return;
                 for (const sub of splitIntoChunks(cleaned, MAX_GRADIUM_CHUNK)) {
+                    const isVietnamese = detectSpeechLang(sub, "en-US") === "vi-VN";
                     queue.push({
                         text: sub,
-                        blobPromise: fetchGradiumBlob(sub)
+                        isVietnamese,
+                        blobPromise: (isVietnamese || usingBrowserFallback) ? null : fetchGradiumBlob(sub)
                     });
                 }
                 void drain();
@@ -266,14 +426,39 @@
                 try {
                     while (queue.length > 0 && gen === activeGen && !hadError) {
                         const entry = queue.shift();
+                        if (entry.isVietnamese) {
+                            // Route Vietnamese sentences directly to browser voice without tripping Gradium fallback state.
+                            if (!getBrowserSpeechSynthesis()) {
+                                hadError = true;
+                                queue.length = 0;
+                                onError?.({ code: "tts_browser_unsupported", status: 0, message: "Browser does not support Vietnamese speech synthesis." });
+                                break;
+                            }
+                            const viResult = await speakWithBrowser(entry.text, gen, markStarted);
+                            if (!viResult.ok && gen === activeGen) {
+                                hadError = true;
+                                queue.length = 0;
+                                onError?.({ code: "tts_playback_failed", status: 0, message: "Browser speech playback failed." });
+                                break;
+                            }
+                            continue;
+                        }
+
+                        if (usingBrowserFallback) {
+                            const fallbackResult = await speakWithBrowser(entry.text, gen, markStarted);
+                            if (!fallbackResult.ok && gen === activeGen) {
+                                hadError = true;
+                                queue.length = 0;
+                                onError?.({ code: "tts_playback_failed", status: 0, message: "Browser speech playback failed." });
+                                break;
+                            }
+                            continue;
+                        }
+
                         const result = await entry.blobPromise;
                         if (gen !== activeGen) break;
                         if (result?.blob) {
-                            if (!startedPlayback) {
-                                startedPlayback = true;
-                                emitSpeaking(true);
-                                onStart?.();
-                            }
+                            markStarted();
                             const played = await playBlob(result.blob, gen);
                             if (!played && gen === activeGen) {
                                 hadError = true;
@@ -281,12 +466,30 @@
                                 onError?.({ code: "tts_playback_failed", status: 0, message: "Audio playback failed." });
                                 break;
                             }
-                        } else {
-                            hadError = true;
-                            queue.length = 0;
-                            onError?.(result?.error || { code: "tts_unavailable", status: 0, message: "Gradium TTS unavailable." });
-                            break;
+                            continue;
                         }
+
+                        const err = result?.error || { code: "tts_unavailable", status: 0, message: "Gradium TTS unavailable." };
+                        if (shouldFallbackToBrowser(err) && getBrowserSpeechSynthesis()) {
+                            usingBrowserFallback = true;
+                            if (!fallbackNotified) {
+                                fallbackNotified = true;
+                                onFallback?.(err);
+                            }
+                            const fallbackResult = await speakWithBrowser(entry.text, gen, markStarted);
+                            if (!fallbackResult.ok && gen === activeGen) {
+                                hadError = true;
+                                queue.length = 0;
+                                onError?.(err);
+                                break;
+                            }
+                            continue;
+                        }
+
+                        hadError = true;
+                        queue.length = 0;
+                        onError?.(err);
+                        break;
                     }
                 } finally {
                     draining = false;
@@ -469,6 +672,7 @@
         stripMarkdownForSpeech,
         detectSpeechLang,
         splitIntoChunks,
+        shouldFallbackToBrowser,
         createSpeechController,
         createRecognizer
     };

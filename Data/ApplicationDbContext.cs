@@ -19,6 +19,7 @@ namespace SE347.Data
 
         public DbSet<Profile> Profiles { get; set; } = null!;
         public DbSet<UserSetting> UserSettings { get; set; } = null!;
+        public DbSet<UserAiApiKey> UserAiApiKeys { get; set; } = null!;
         public DbSet<UserLearningProfile> UserLearningProfiles { get; set; } = null!;
         public DbSet<UserStat> UserStats { get; set; } = null!;
         public DbSet<UserDailyActivity> UserDailyActivities { get; set; } = null!;
@@ -41,6 +42,7 @@ namespace SE347.Data
 
             ConfigureProfile(modelBuilder);
             ConfigureUserSetting(modelBuilder);
+            ConfigureUserAiApiKey(modelBuilder);
             ConfigureUserLearningProfile(modelBuilder);
             ConfigureUserStat(modelBuilder);
             ConfigureUserDailyActivity(modelBuilder);
@@ -215,6 +217,64 @@ namespace SE347.Data
 
                 entity.Property(e => e.UpdatedAt)
                       .HasDefaultValueSql("now()");
+            });
+        }
+
+        // ─────────────────────────────────────────────────────────────
+        // 2b. user_ai_api_keys
+        //     (supabase/migrations/20261222180500_user_ai_api_keys.sql)
+        // ─────────────────────────────────────────────────────────────
+        private static void ConfigureUserAiApiKey(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<UserAiApiKey>(entity =>
+            {
+                entity.ToTable("user_ai_api_keys", tb =>
+                {
+                    tb.ExcludeFromMigrations();
+
+                    tb.HasCheckConstraint("ck_user_ai_api_keys_provider",
+                        "provider IN ('openai', 'gemini', 'anthropic')");
+
+                    tb.HasCheckConstraint("ck_user_ai_api_keys_encrypted",
+                        "api_key_encrypted = btrim(api_key_encrypted) AND char_length(api_key_encrypted) > 0");
+
+                    tb.HasCheckConstraint("ck_user_ai_api_keys_models",
+                        "jsonb_typeof(models) = 'array' AND jsonb_array_length(models) <= 5");
+
+                    tb.HasCheckConstraint("ck_user_ai_api_keys_selected_pair",
+                        "is_selected = (selected_model_id IS NOT NULL)");
+
+                    tb.HasCheckConstraint("ck_user_ai_api_keys_selected_model",
+                        "selected_model_id IS NULL OR (selected_model_id = btrim(selected_model_id) AND char_length(selected_model_id) BETWEEN 1 AND 160)");
+
+                    tb.HasCheckConstraint("ck_user_ai_api_keys_timestamps",
+                        "updated_at >= created_at");
+                });
+
+                entity.HasKey(e => new { e.UserId, e.Provider });
+
+                entity.HasIndex(e => e.UserId)
+                      .HasDatabaseName("uq_user_ai_api_keys_selected")
+                      .IsUnique()
+                      .HasFilter("is_selected");
+
+                entity.Property(e => e.ModelsJson)
+                      .HasColumnType("jsonb")
+                      .HasDefaultValueSql("'[]'::jsonb");
+
+                entity.Property(e => e.IsSelected)
+                      .HasDefaultValue(false);
+
+                entity.Property(e => e.CreatedAt)
+                      .HasDefaultValueSql("now()");
+
+                entity.Property(e => e.UpdatedAt)
+                      .HasDefaultValueSql("now()");
+
+                entity.HasOne(e => e.Profile)
+                      .WithMany()
+                      .HasForeignKey(e => e.UserId)
+                      .OnDelete(DeleteBehavior.Cascade);
             });
         }
 
@@ -614,6 +674,23 @@ namespace SE347.Data
                 .Where(e => e.State is EntityState.Added or EntityState.Modified))
             {
                 entry.Entity.UpdatedAt = now;
+            }
+
+            // ── UserAiApiKey: created_at (immutable), updated_at ──
+            foreach (var entry in ChangeTracker.Entries<UserAiApiKey>())
+            {
+                switch (entry.State)
+                {
+                    case EntityState.Added:
+                        entry.Entity.CreatedAt = now;
+                        entry.Entity.UpdatedAt = now;
+                        break;
+
+                    case EntityState.Modified:
+                        entry.Property(e => e.CreatedAt).IsModified = false;
+                        entry.Entity.UpdatedAt = now;
+                        break;
+                }
             }
 
             // ── UserLearningProfile: updated_at ──

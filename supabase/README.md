@@ -104,3 +104,4 @@ Ba mẫu HTML theo phong cách sticker của Wordfox nằm sẵn trong `supabase
 | File | Nội dung |
 |---|---|
 | `20261005090000_user_schema.sql` | `profiles` (1-1 với `auth.users`), `user_settings`, `user_learning_profiles`, `user_stats`, `user_daily_activity`, `achievements`, `user_achievements`, trigger tạo hồ sơ khi đăng ký, RLS, bucket `avatars` |
+| `20261222180500_user_ai_api_keys.sql` | `user_ai_api_keys` (BYOK API key mã hóa AES-256-GCM ở backend, RLS bật, khóa toàn bộ Data API, kèm query CRUD tham khảo) |
