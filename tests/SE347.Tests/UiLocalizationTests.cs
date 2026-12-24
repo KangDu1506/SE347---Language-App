@@ -95,8 +95,8 @@ namespace SE347.Tests
 
             Assert.Contains("Open Settings", indexHtml);
             Assert.Contains("No API key", indexHtml);
-            Assert.Contains("data-chat-dock-toggle", indexHtml);
             Assert.Contains("href=\"/Chat\"", indexHtml);
+            Assert.DoesNotContain("data-chat-dock-toggle", indexHtml);
             Assert.DoesNotContain("chat-widget__settings-trigger", indexHtml);
 
             using var chatRequest = new HttpRequestMessage(HttpMethod.Get, "/Chat");

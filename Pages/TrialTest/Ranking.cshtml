@@ -26,9 +26,20 @@
     </nav>
 
     <header class="trial-ranking-header">
-        <p class="trial-eyebrow" data-i18n="trial_ranking.eyebrow">THÀNH TÍCH CÔNG KHAI</p>
-        <h1 data-i18n="trial_ranking.title">Bảng xếp hạng</h1>
-        <p data-i18n="trial_ranking.subtitle">Thí sinh được xếp theo điểm cao nhất, sau đó đến thời gian hoàn thành nhanh nhất.</p>
+        <div class="trial-ranking-header__copy">
+            <p class="tag trial-eyebrow" data-i18n="trial_ranking.eyebrow">THÀNH TÍCH CÔNG KHAI</p>
+            <h1 data-i18n="trial_ranking.title">Bảng xếp hạng</h1>
+            <p data-i18n="trial_ranking.subtitle">Thí sinh được xếp theo điểm cao nhất, sau đó đến thời gian hoàn thành nhanh nhất.</p>
+        </div>
+
+        <section class="sticker trial-ranking-me" data-ranking-me data-state="unranked" hidden aria-live="polite">
+            <span class="trial-ranking-me__label" data-i18n="trial_ranking.your_rank">Thứ hạng của bạn</span>
+            <div class="trial-ranking-me__value">
+                <strong class="trial-ranking-me__rank" data-ranking-me-rank></strong>
+                <span class="trial-ranking-me__score" data-ranking-me-score hidden></span>
+            </div>
+            <p class="trial-ranking-me__meta" data-ranking-me-summary></p>
+        </section>
     </header>
 
     <div class="trial-ranking-state" data-ranking-loading role="status" aria-live="polite" data-i18n="trial_ranking.loading">Đang tải bảng xếp hạng…</div>
@@ -48,12 +59,6 @@
     </section>
 
     <div class="trial-ranking-content" data-ranking-content hidden>
-        <section class="trial-ranking-me" data-ranking-me hidden aria-live="polite">
-            <span class="trial-ranking-me__label" data-i18n="trial_ranking.your_rank">Thứ hạng của bạn</span>
-            <strong class="trial-ranking-me__rank" data-ranking-me-rank></strong>
-            <span data-ranking-me-summary></span>
-        </section>
-
         <p class="trial-ranking-count" data-ranking-count></p>
         <div class="trial-ranking-table-wrap">
             <table class="trial-ranking-table">

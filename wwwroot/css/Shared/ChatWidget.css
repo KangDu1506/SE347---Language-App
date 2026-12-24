@@ -60,7 +60,8 @@
     display: flex;
     flex-direction: column;
     width: min(380px, calc(100vw - 20px));
-    height: min(520px, calc(100vh - 20px));
+    height: calc(100vh - 20px);
+    height: calc(100dvh - 20px);
     border: var(--border-sticker);
     border-radius: 20px;
     color: var(--text-primary);
@@ -180,7 +181,6 @@
 }
 
 .chat-widget__clear,
-.chat-widget__dock,
 .chat-widget__expand,
 .chat-widget__close {
     box-sizing: border-box;
@@ -203,15 +203,12 @@
 .chat-widget__clear:disabled { opacity: .45; cursor: not-allowed; }
 
 .chat-widget__clear:hover:not(:disabled),
-.chat-widget__dock:hover,
-.chat-widget__dock[aria-pressed="true"],
 .chat-widget__expand:hover,
 .chat-widget__close:hover {
     background: var(--surface-sand);
 }
 
 .chat-widget__clear svg,
-.chat-widget__dock svg,
 .chat-widget__expand svg,
 .chat-widget__close svg {
     width: 18px;
@@ -1093,10 +1090,6 @@
     color: var(--paper-text);
 }
 
-:root {
-    --chat-sidebar-width: clamp(360px, 30vw, 440px);
-}
-
 /* Trang chat riêng (/Chat) dùng chung widget Foxy ở chế độ toàn màn hình nội tuyến */
 .chat-page {
     box-sizing: border-box;
@@ -1153,40 +1146,9 @@
 @media (min-width: 761px) {
     .chat-widget__backdrop { pointer-events: none; }
     .chat-widget__dialog { pointer-events: auto; }
-
-    .chat-widget.is-sidebar .chat-widget__dialog {
-        position: fixed;
-        top: 0;
-        right: 0;
-        bottom: 0;
-        width: var(--chat-sidebar-width);
-        height: 100dvh;
-        border-top: 0;
-        border-right: 0;
-        border-bottom: 0;
-        border-radius: 20px 0 0 20px;
-        box-shadow: -6px 0 0 var(--ink);
-        transform: translateX(100%);
-    }
-
-    .chat-widget.is-sidebar.is-open .chat-widget__dialog {
-        transform: translateX(0);
-    }
-
-    .chat-widget.is-sidebar .chat-widget__model-select {
-        max-width: 190px;
-    }
-}
-
-@media (min-width: 1120px) {
-    body.has-chat-sidebar {
-        padding-right: var(--chat-sidebar-width);
-        transition: padding-right .22s ease;
-    }
 }
 
 @media (max-width: 760px) {
-    .chat-widget__dock,
     .chat-widget__expand { display: none; }
 
     .chat-page {
@@ -1227,11 +1189,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    body.has-chat-sidebar,
     .chat-widget__launcher,
     .chat-widget__dialog,
     .chat-widget__clear,
-    .chat-widget__dock,
     .chat-widget__expand,
     .chat-widget__close,
     .chat-widget__model-select,
@@ -1263,8 +1223,6 @@
 /* ---------- Dark mode: mảng màu là "giấy sáng" (chữ, viền bên trong tối) - token --paper-* trong themes.css ---------- */
 [data-theme="dark"] :is(
     .chat-widget__clear:hover:not(:disabled),
-    .chat-widget__dock:hover,
-    .chat-widget__dock[aria-pressed="true"],
     .chat-widget__expand:hover,
     .chat-widget__close:hover,
     .chat-widget__missing-key-icon,

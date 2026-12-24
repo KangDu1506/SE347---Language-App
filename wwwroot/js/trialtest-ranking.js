@@ -61,9 +61,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 : (error?.message || t('trial_ranking.error_message', 'Vui lòng thử lại sau.'));
     }
 
-    function renderCurrentUser(currentUser) {
+    function renderCurrentUser(currentUser, totalParticipants) {
         const card = $('[data-ranking-me]');
         const rank = $('[data-ranking-me-rank]');
+        const scoreBadge = $('[data-ranking-me-score]');
         const summary = $('[data-ranking-me-summary]');
         if (!currentUser) {
             card.hidden = true;
@@ -72,14 +73,29 @@ document.addEventListener('DOMContentLoaded', () => {
 
         card.hidden = false;
         if (!currentUser.isPublic) {
+            card.dataset.state = 'private';
             rank.textContent = t('trial_ranking.private', 'Riêng tư');
+            scoreBadge.hidden = true;
             summary.textContent = t('trial_ranking.private_message', 'Hồ sơ của bạn đang để riêng tư nên không xuất hiện trong danh sách công khai.');
         } else if (currentUser.rank != null) {
+            card.dataset.state = 'ranked';
             rank.textContent = `#${currentUser.rank}`;
-            const score = currentUser.bestScore == null ? '' : ` · ${currentUser.bestScore}%`;
-            summary.textContent = `${t('trial_ranking.current_user_message', 'Thứ hạng hiện tại của bạn')}${score}`;
+            if (currentUser.bestScore != null) {
+                scoreBadge.textContent = `${currentUser.bestScore}%`;
+                scoreBadge.hidden = false;
+            } else {
+                scoreBadge.hidden = true;
+            }
+            const formattedTotal = Number.isFinite(Number(totalParticipants)) && Number(totalParticipants) > 0
+                ? new Intl.NumberFormat(window.AppI18n?.language === 'en' ? 'en-US' : 'vi-VN').format(Number(totalParticipants))
+                : '';
+            summary.textContent = formattedTotal
+                ? t('trial_ranking.of_total', 'Trên {total} thí sinh công khai').replace('{total}', formattedTotal)
+                : t('trial_ranking.current_user_message', 'Thứ hạng hiện tại của bạn');
         } else {
+            card.dataset.state = 'unranked';
             rank.textContent = '—';
+            scoreBadge.hidden = true;
             summary.textContent = t('trial_ranking.unranked', 'Bạn chưa có lượt nộp được xếp hạng công khai.');
         }
     }
@@ -96,11 +112,11 @@ document.addEventListener('DOMContentLoaded', () => {
             errorPanel.hidden = true;
             content.hidden = true;
             emptyPanel.hidden = false;
-            renderCurrentUser(currentUser);
+            renderCurrentUser(currentUser, total);
             return;
         }
 
-        renderCurrentUser(currentUser);
+        renderCurrentUser(currentUser, total);
         $('[data-ranking-count]').textContent = t('trial_ranking.participant_count', '{count} thí sinh công khai')
             .replace('{count}', new Intl.NumberFormat(window.AppI18n?.language === 'en' ? 'en-US' : 'vi-VN').format(total));
 
@@ -133,6 +149,7 @@ document.addEventListener('DOMContentLoaded', () => {
         errorPanel.hidden = true;
         emptyPanel.hidden = true;
         content.hidden = true;
+        $('[data-ranking-me]').hidden = true;
         try {
             const data = await AppApi.get(`/api/quizzes/${encodeURIComponent(quizKey)}/ranking?limit=50`);
             latestData = data;

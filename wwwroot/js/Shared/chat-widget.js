@@ -7,7 +7,6 @@
     const dialog = widget.querySelector(".chat-widget__dialog");
     const bodyEl = widget.querySelector(".chat-widget__body");
     const clearButton = widget.querySelector(".chat-widget__clear");
-    const dockButton = widget.querySelector("[data-chat-dock-toggle]");
     const closeButton = widget.querySelector(".chat-widget__close");
     const modelSelect = widget.querySelector(".chat-widget__model-select");
     const missingKeyBox = widget.querySelector(".chat-widget__missing-key");
@@ -27,8 +26,6 @@
     const voiceLangButtons = Array.from(widget.querySelectorAll("[data-voice-lang]"));
 
     const HISTORY_STORAGE_KEY = "se347.chat.history.v1";
-    const LAYOUT_STORAGE_KEY = "se347.chat.layout.v1";
-    const SIDEBAR_OPEN_STORAGE_KEY = "se347.chat.sidebarOpen.v1";
     const MAX_STORED_MESSAGES = 40;
     const MODEL_VALUE_SEPARATOR = "::";
     const SVG_NS = "http://www.w3.org/2000/svg";
@@ -62,13 +59,6 @@
     let isSpeakingAudio = false;
     let isSimulatedMic = false;
     let listenAttemptId = 0;
-    let preferredLayout = (() => {
-        try {
-            return window.localStorage.getItem(LAYOUT_STORAGE_KEY) === "sidebar" ? "sidebar" : "popup";
-        } catch {
-            return "popup";
-        }
-    })();
     let audioContext = null;
     let mediaStream = null;
     let analyserNode = null;
@@ -1588,43 +1578,12 @@
         }
     };
 
-    const isSidebarActive = () => !isPageMode && desktopQuery.matches && preferredLayout === "sidebar";
-
-    const saveSidebarOpenState = (open) => {
-        if (isPageMode) return;
-        try {
-            window.sessionStorage.setItem(SIDEBAR_OPEN_STORAGE_KEY, open ? "1" : "0");
-        } catch {
-            // sessionStorage unavailable
-        }
-    };
-
-    const syncLayoutState = () => {
-        const sidebarActive = isSidebarActive();
-        widget.classList.toggle("is-sidebar", sidebarActive);
-        if (!isPageMode) {
-            document.body.classList.toggle("has-chat-sidebar", sidebarActive && !backdrop.hidden);
-        }
-        if (dockButton) {
-            const key = preferredLayout === "sidebar" ? "chatbot.undock_popup" : "chatbot.dock_sidebar";
-            const fallback = preferredLayout === "sidebar" ? "Thu về cửa sổ nổi" : "Ghim thành thanh bên";
-            const label = translateText(key, fallback);
-            dockButton.setAttribute("aria-pressed", String(preferredLayout === "sidebar"));
-            dockButton.setAttribute("data-i18n-aria-label", key);
-            dockButton.setAttribute("data-i18n-title", key);
-            dockButton.setAttribute("aria-label", label);
-            dockButton.setAttribute("title", label);
-        }
-    };
-
     const openDialog = (focusClose = true) => {
         syncApiKeysState();
         if (history.length === 0) renderWelcome();
         window.clearTimeout(closeTimer);
         widget.classList.remove("is-closing");
         backdrop.hidden = false;
-        syncLayoutState();
-        if (preferredLayout === "sidebar") saveSidebarOpenState(true);
         window.requestAnimationFrame(() => {
             if (!backdrop.hidden) {
                 widget.classList.add("is-open");
@@ -1645,10 +1604,8 @@
         smoothedBars.fill(0);
         closeVoicePopover();
 
-        saveSidebarOpenState(false);
         widget.classList.remove("is-open");
         widget.classList.add("is-closing");
-        document.body.classList.remove("has-chat-sidebar");
         window.clearTimeout(closeTimer);
         closeTimer = window.setTimeout(() => {
             backdrop.hidden = true;
@@ -1681,27 +1638,6 @@
     closeButton?.addEventListener("click", () => closeDialog(true));
     clearButton?.addEventListener("click", clearChat);
     stopButton?.addEventListener("click", () => stopGeneration());
-    dockButton?.addEventListener("click", () => {
-        preferredLayout = preferredLayout === "sidebar" ? "popup" : "sidebar";
-        try {
-            window.localStorage.setItem(LAYOUT_STORAGE_KEY, preferredLayout);
-        } catch {
-            // localStorage unavailable
-        }
-        saveSidebarOpenState(preferredLayout === "sidebar" && !backdrop.hidden);
-        syncLayoutState();
-        if (widget.classList.contains("is-voice-mode")) ensureWaveLoop();
-    });
-
-    const onViewportChange = () => {
-        syncLayoutState();
-        if (widget.classList.contains("is-voice-mode")) ensureWaveLoop();
-    };
-    if (typeof desktopQuery.addEventListener === "function") {
-        desktopQuery.addEventListener("change", onViewportChange);
-    } else if (typeof desktopQuery.addListener === "function") {
-        desktopQuery.addListener(onViewportChange);
-    }
 
     modelSelect?.addEventListener("change", () => {
         const value = modelSelect.value;
@@ -1780,28 +1716,16 @@
     history = loadHistory();
     renderHistory();
     syncApiKeysState();
-    syncLayoutState();
 
     if (isPageMode) {
         backdrop.hidden = false;
         widget.classList.add("is-open");
         scrollToBottom();
-    } else if (desktopQuery.matches && preferredLayout === "sidebar") {
-        let shouldRestoreOpen = false;
-        try {
-            shouldRestoreOpen = window.sessionStorage.getItem(SIDEBAR_OPEN_STORAGE_KEY) === "1";
-        } catch {
-            shouldRestoreOpen = false;
-        }
-        if (shouldRestoreOpen) {
-            openDialog(false);
-        }
     }
 
     window.addEventListener("app:apikeyschange", syncApiKeysState);
     window.addEventListener("app:languagechange", () => {
         syncApiKeysState();
-        syncLayoutState();
         syncMessageSpeakButtons();
         if (history.length === 0) renderWelcome();
     });
@@ -1838,7 +1762,6 @@
         }
 
         if (!isPageMode
-            && !isSidebarActive()
             && !backdrop.hidden
             && desktopQuery.matches
             && !isInside(dialog)
