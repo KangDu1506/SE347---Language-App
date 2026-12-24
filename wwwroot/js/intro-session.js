@@ -114,6 +114,7 @@
 
     function applyAuthState() {
         const authenticated = isAuthenticated();
+        document.documentElement.hidden = false;
         document.documentElement.dataset.introAuth = authenticated ? 'authenticated' : 'guest';
 
         document.querySelectorAll('[data-intro-guest]').forEach((el) => {
