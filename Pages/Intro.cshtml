@@ -167,6 +167,27 @@
     <head prefix="og: https://ogp.me/ns#">
         <meta charset="UTF-8">
         <partial name="_PreferencesHead" />
+        <style>
+            html[hidden] { display: block !important; }
+        </style>
+        <script>
+            (() => {
+                const root = document.documentElement;
+                const ensureVisible = () => {
+                    if (root.hidden || root.hasAttribute('hidden')) {
+                        root.hidden = false;
+                        root.removeAttribute('hidden');
+                    }
+                };
+
+                ensureVisible();
+                new MutationObserver(ensureVisible).observe(root, {
+                    attributes: true,
+                    attributeFilter: ['hidden']
+                });
+                window.addEventListener('pageshow', ensureVisible);
+            })();
+        </script>
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title data-i18n="intro.page_title">@pageTitle</title>
         <meta name="description" content="@metaDescription" data-i18n-content="intro.meta_description" />
