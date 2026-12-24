@@ -1,0 +1,26 @@
+@page "/Chat"
+@*
+    Trang trò chuyện riêng với trợ lý AI Foxy trên desktop/mobile.
+    Tái sử dụng partial _ChatWidget và cùng cơ chế BYOK / Gradium TTS như widget nổi.
+*@
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Trợ lý Foxy";
+    ViewData["ShowFooter"] = false;
+    ViewData["ChatPageMode"] = true;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/Shared/ChatWidget.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <partial name="_SupabaseClient" />
+    <script src="~/js/Shared/api.js" asp-append-version="true" defer></script>
+    <script src="~/js/auth-guard.js" asp-append-version="true" defer></script>
+    <partial name="_ChatWidgetScripts" />
+}
+
+<main class="chat-page">
+    <partial name="Shared/_ChatWidget" />
+</main>

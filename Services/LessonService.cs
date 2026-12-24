@@ -355,7 +355,7 @@ namespace SE347.Services
 
             string? previousMain = null;
             var column = 0;
-            foreach (var lesson in path.Lessons.Where(l => _lessons.ContainsKey(l.LessonId)).OrderBy(l => l.Order))
+            foreach (var lesson in path.Lessons.Where(l => _lessons.ContainsKey(l.LessonId)).OrderBy(l => l.Order).ThenBy(l => l.LessonId, StringComparer.Ordinal))
             {
                 column++;
                 var declared = lesson.Prerequisites.AsEnumerable();
@@ -370,7 +370,7 @@ namespace SE347.Services
             for (var branchIndex = 0; branchIndex < path.Branches.Count; branchIndex++)
             {
                 var branch = path.Branches[branchIndex];
-                var branchLessons = branch.Lessons.Where(l => _lessons.ContainsKey(l.LessonId)).OrderBy(l => l.Order).ToList();
+                var branchLessons = branch.Lessons.Where(l => _lessons.ContainsKey(l.LessonId)).OrderBy(l => l.Order).ThenBy(l => l.LessonId, StringComparer.Ordinal).ToList();
 
                 // Nhánh gắn sau afterLessonId, hoặc sau bài mạch chính đầu tiên mà bài trong nhánh cần học trước
                 var anchor = branch.AfterLessonId is not null && mainColumnByLesson.ContainsKey(branch.AfterLessonId)

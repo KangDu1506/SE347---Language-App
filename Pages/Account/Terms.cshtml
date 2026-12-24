@@ -124,19 +124,62 @@
                 <div class="account-card__heading">
                     <p class="account-eyebrow" data-i18n="ui.usage_information">Thông tin sử dụng</p>
                     <h1 id="terms-title" data-i18n="ui.terms_of_use">Điều khoản sử dụng</h1>
-                    <p data-i18n="ui.please_read_the_terms_before_creating_an_account">Vui lòng đọc các điều khoản trước khi tạo tài khoản.</p>
+                    <p data-i18n="terms.subtitle">Các quy định khi sử dụng tài khoản, nội dung học tập, thi thử và trợ lý AI trên Wordfox.</p>
+                    <p class="terms-meta" data-i18n="terms.effective_date">Cập nhật lần cuối: 24/12/2026</p>
                 </div>
+                <nav class="terms-toc" aria-label="Mục lục điều khoản" data-i18n-aria-label="terms.toc_aria">
+                    <a href="#account" data-i18n="terms.toc_account">1. Tài khoản</a>
+                    <a href="#content" data-i18n="terms.toc_content">2. Nội dung</a>
+                    <a href="#community" data-i18n="terms.toc_community">3. Cộng đồng</a>
+                    <a href="#ai-tutor" data-i18n="terms.toc_ai">4. Trợ lý AI</a>
+                    <a href="#privacy" data-i18n="terms.toc_privacy">5. Quyền riêng tư</a>
+                    <a href="#changes" data-i18n="terms.toc_changes">6. Thay đổi</a>
+                </nav>
                 <div class="terms-content">
-                    <h2 data-i18n="ui.1_account_use">1. Sử dụng tài khoản</h2>
-                    <p data-i18n="ui.you_are_responsible_for_keeping_your_credentials_confidential_and_using_your_account_for_learning">Bạn chịu trách nhiệm giữ bí mật thông tin đăng nhập và sử dụng tài khoản cho mục đích học tập.</p>
-                    <h2 data-i18n="ui.2_learning_content">2. Nội dung học tập</h2>
-                    <p data-i18n="ui.content_is_provided_to_support_english_learning_do_not_copy_or_distribute_it_without_permission">Nội dung trên ứng dụng được cung cấp để hỗ trợ việc học tiếng Anh. Không sao chép hoặc phân phối nội dung khi chưa được cho phép.</p>
-                    <h2 data-i18n="ui.3_respect_the_community">3. Tôn trọng cộng đồng</h2>
-                    <p data-i18n="ui.do_not_use_the_app_to_post_unlawful_content_or_harm_other_users">Không sử dụng ứng dụng để đăng tải nội dung vi phạm pháp luật hoặc gây ảnh hưởng đến người dùng khác.</p>
-                    <h2 data-i18n="ui.4_changes_to_the_terms">4. Thay đổi điều khoản</h2>
-                    <p data-i18n="ui.these_terms_may_be_updated_for_new_features_and_rules_the_current_version_takes_effect_on_publication">Điều khoản có thể được cập nhật để phù hợp với tính năng và quy định mới. Phiên bản hiện tại được áp dụng từ ngày công bố.</p>
-                    <h2 data-i18n="terms.5_privacy_title">5. Quyền riêng tư &amp; Dữ liệu học tập</h2>
-                    <p data-i18n="terms.5_privacy_desc">Bạn có thể chuyển đổi chế độ hồ sơ công khai hoặc riêng tư trong phần Hồ sơ để kiểm soát việc hiển thị trên bảng xếp hạng. Khóa API cá nhân (nếu dùng cho trợ lý hoặc luyện nói) được mã hóa AES-256-GCM khi lưu trong cơ sở dữ liệu gắn với tài khoản của bạn và có thể xóa bất cứ lúc nào.</p>
+                    <section class="terms-section" id="account">
+                        <h2 data-i18n="ui.1_account_use">1. Sử dụng tài khoản</h2>
+                        <p data-i18n="ui.you_are_responsible_for_keeping_your_credentials_confidential_and_using_your_account_for_learning">Bạn chịu trách nhiệm giữ bí mật thông tin đăng nhập và sử dụng tài khoản cho mục đích học tập.</p>
+                        <ul>
+                            <li data-i18n="terms.1_item_1">Cung cấp thông tin chính xác khi đăng ký và không chia sẻ mật khẩu cho người khác.</li>
+                            <li data-i18n="terms.1_item_2">Bạn có thể tự cập nhật hồ sơ, đổi mật khẩu hoặc vô hiệu hóa tài khoản bất kỳ lúc nào trong trang Hồ sơ.</li>
+                        </ul>
+                    </section>
+                    <section class="terms-section" id="content">
+                        <h2 data-i18n="ui.2_learning_content">2. Nội dung học tập</h2>
+                        <p data-i18n="ui.content_is_provided_to_support_english_learning_do_not_copy_or_distribute_it_without_permission">Nội dung trên ứng dụng được cung cấp để hỗ trợ việc học tiếng Anh. Không sao chép hoặc phân phối nội dung khi chưa được cho phép.</p>
+                        <ul>
+                            <li data-i18n="terms.2_item_1">Khi tự tạo đề thi thử công khai hoặc không công khai, bạn chịu trách nhiệm về tính hợp pháp và độ chính xác của nội dung đã đăng.</li>
+                            <li data-i18n="terms.2_item_2">Không sao chép, khai thác tự động hoặc phân phối lại ngân hàng bài học và câu hỏi cho mục đích thương mại khi chưa có sự đồng ý.</li>
+                        </ul>
+                    </section>
+                    <section class="terms-section" id="community">
+                        <h2 data-i18n="ui.3_respect_the_community">3. Tôn trọng cộng đồng</h2>
+                        <p data-i18n="ui.do_not_use_the_app_to_post_unlawful_content_or_harm_other_users">Không sử dụng ứng dụng để đăng tải nội dung vi phạm pháp luật hoặc gây ảnh hưởng đến người dùng khác.</p>
+                        <ul>
+                            <li data-i18n="terms.3_item_1">Không đặt tên đăng nhập, ảnh đại diện, tiểu sử hoặc câu hỏi có nội dung xúc phạm, spam hay trái thuần phong mỹ tục.</li>
+                            <li data-i18n="terms.3_item_2">Không gian lận XP, thao túng bảng xếp hạng hoặc lạm dụng lỗ hổng hệ thống.</li>
+                        </ul>
+                    </section>
+                    <section class="terms-section" id="ai-tutor">
+                        <h2 data-i18n="terms.4_ai_title">4. Trợ lý AI Foxy &amp; Tính năng giọng nói</h2>
+                        <p data-i18n="terms.4_ai_desc">Foxy hỗ trợ giải thích từ vựng, ngữ pháp và luyện hội thoại tiếng Anh theo ngữ cảnh bài học. Phản hồi AI chỉ mang tính tham khảo học tập và có thể cần đối chiếu thêm.</p>
+                        <ul>
+                            <li data-i18n="terms.4_item_1">Khi sử dụng khóa API cá nhân (BYOK), yêu cầu trò chuyện được gửi trực tiếp từ trình duyệt của bạn tới nhà cung cấp AI đã chọn; chi phí và hạn mức tuân theo chính sách của nhà cung cấp đó.</li>
+                            <li data-i18n="terms.4_item_2">Chức năng đọc phản hồi bằng giọng nói sử dụng dịch vụ tổng hợp giọng nói của máy chủ (kèm dự phòng giọng trình duyệt) và có giới hạn lượt gọi để bảo đảm ổn định chung.</li>
+                        </ul>
+                    </section>
+                    <section class="terms-section" id="privacy">
+                        <h2 data-i18n="terms.5_privacy_title">5. Quyền riêng tư &amp; Dữ liệu học tập</h2>
+                        <p data-i18n="terms.5_privacy_desc">Bạn có thể chuyển đổi chế độ hồ sơ công khai hoặc riêng tư trong phần Hồ sơ để kiểm soát việc hiển thị trên bảng xếp hạng. Khóa API cá nhân (nếu dùng cho trợ lý hoặc luyện nói) được mã hóa AES-256-GCM khi lưu trong cơ sở dữ liệu gắn với tài khoản của bạn và có thể xóa bất cứ lúc nào.</p>
+                        <ul>
+                            <li data-i18n="terms.5_item_1">Dữ liệu tiến độ, điểm XP, chuỗi ngày học và lịch sử bài làm được lưu để đồng bộ giữa các thiết bị của bạn.</li>
+                            <li data-i18n="terms.5_item_2">Lịch sử trò chuyện với Foxy chỉ được lưu tạm trong phiên duyệt (sessionStorage) trên tab trình duyệt hiện tại.</li>
+                        </ul>
+                    </section>
+                    <section class="terms-section" id="changes">
+                        <h2 data-i18n="terms.6_changes_title">6. Thay đổi điều khoản</h2>
+                        <p data-i18n="ui.these_terms_may_be_updated_for_new_features_and_rules_the_current_version_takes_effect_on_publication">Điều khoản có thể được cập nhật để phù hợp với tính năng và quy định mới. Phiên bản hiện tại được áp dụng từ ngày công bố.</p>
+                    </section>
                 </div>
                 <div class="terms-actions">
                     <p class="account-switch">
@@ -149,13 +192,48 @@
             </article>
         </main>
         <script>
-            document.getElementById('closeTermsTab').addEventListener('click', (event) => {
-                event.preventDefault();
-                window.close();
-                window.setTimeout(() => {
+            (() => {
+                const backLink = document.getElementById('closeTermsTab');
+                if (!backLink) return;
+
+                let sameOriginReferrer = '';
+                try {
+                    if (document.referrer) {
+                        const refUrl = new URL(document.referrer);
+                        if (refUrl.origin === window.location.origin
+                            && !refUrl.pathname.toLowerCase().startsWith('/account/terms')) {
+                            sameOriginReferrer = refUrl.href;
+                            if (!refUrl.pathname.toLowerCase().startsWith('/account/signup')) {
+                                backLink.href = refUrl.href;
+                                backLink.dataset.i18n = 'terms.back_previous';
+                                backLink.textContent = window.AppI18n?.t('terms.back_previous', 'Quay lại') || 'Quay lại';
+                            }
+                        }
+                    }
+                } catch {
+                    sameOriginReferrer = '';
+                }
+
+                backLink.addEventListener('click', (event) => {
+                    event.preventDefault();
+                    if (window.opener && !window.opener.closed) {
+                        window.close();
+                        window.setTimeout(() => {
+                            window.location.assign(sameOriginReferrer || '/Account/Signup');
+                        }, 120);
+                        return;
+                    }
+                    if (sameOriginReferrer) {
+                        if (window.history.length > 1) {
+                            window.history.back();
+                        } else {
+                            window.location.assign(sameOriginReferrer);
+                        }
+                        return;
+                    }
                     window.location.assign('/Account/Signup');
-                }, 100);
-            });
+                });
+            })();
         </script>
     </body>
 </html>

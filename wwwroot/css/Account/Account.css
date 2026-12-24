@@ -658,8 +658,64 @@ button {
     text-underline-offset: 3px;
 }
 
+.terms-page {
+    width: min(100% - var(--space-6), 780px);
+    align-content: start;
+}
+
+.terms-page .account-card__heading {
+    text-align: left;
+}
+
 .terms-page .account-card__heading > p:last-child {
     margin-bottom: var(--space-4);
+}
+
+.terms-meta {
+    display: inline-flex;
+    align-items: center;
+    margin: var(--space-2) 0 0;
+    padding: 4px 10px;
+    border: 2px dashed var(--border-strong);
+    border-radius: var(--radius-pill);
+    color: var(--text-secondary);
+    background: var(--bg-soft);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-bold);
+}
+
+.terms-toc {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 var(--space-5);
+    padding: 12px;
+    border: 2px dashed var(--border-strong);
+    border-radius: 14px;
+    background: var(--bg-soft);
+}
+
+.terms-toc a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    padding: 0 11px;
+    border: 2px solid var(--ink);
+    border-radius: var(--radius-pill);
+    color: var(--text-primary);
+    background: var(--bg-card);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-heavy);
+    transition: background-color .14s ease, transform .12s ease, box-shadow .12s ease;
+}
+
+.terms-toc a:hover,
+.terms-toc a:focus-visible {
+    color: var(--paper-text);
+    background: var(--surface-sand);
+    box-shadow: var(--shadow-sticker-sm);
+    transform: translate(-1px, -1px);
+    outline: none;
 }
 
 .terms-actions {
@@ -682,6 +738,20 @@ button {
     gap: var(--space-4);
     color: var(--text-secondary);
     font-size: var(--fs-sm);
+    line-height: 1.65;
+}
+
+.terms-section {
+    display: grid;
+    gap: var(--space-2);
+    padding-top: var(--space-4);
+    border-top: 2px dashed var(--border-strong);
+    scroll-margin-top: 24px;
+}
+
+.terms-section:first-child {
+    padding-top: 0;
+    border-top: 0;
 }
 
 .terms-content h2 {
@@ -710,6 +780,10 @@ button {
     .account-card,
     .login-card {
         padding: var(--space-5);
+    }
+
+    .terms-page {
+        width: min(100% - var(--space-4), 780px);
     }
 
     .account-page--auth {
@@ -882,6 +956,8 @@ html body .terms-content h2 { font-family: var(--font-display); font-size: 22px;
     html body .auth-layout__side,
     html body .account-eyebrow,
     html body .account-checkbox:not(.login-options .account-checkbox),
+    html body .terms-toc a:hover,
+    html body .terms-toc a:focus-visible,
     html body .other-login-button:hover,
     html body .login-action-button:hover,
     html body .verification-inputs input.verification-input--filled-disabled
@@ -892,6 +968,8 @@ html body .terms-content h2 { font-family: var(--font-display); font-size: 22px;
     html body .auth-layout__side,
     html body .account-eyebrow,
     html body .account-checkbox:not(.login-options .account-checkbox),
+    html body .terms-toc a:hover,
+    html body .terms-toc a:focus-visible,
     html body .other-login-button:hover,
     html body .login-action-button:hover,
     html body .verification-inputs input.verification-input--filled-disabled

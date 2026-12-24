@@ -1,20 +1,24 @@
-<div class="chat-widget">
+@{
+    var isChatPageMode = ViewData["ChatPageMode"] as bool? ?? false;
+}
+<div class="chat-widget@(isChatPageMode ? " is-page is-open" : string.Empty)" data-chat-page="@(isChatPageMode ? "true" : null)">
     <button class="chat-widget__launcher"
             type="button"
             data-i18n-aria-label="chatbot.launcher_aria"
             aria-label="Mở Foxy"
             aria-haspopup="dialog"
-            aria-controls="chat-widget-dialog">
+            aria-controls="chat-widget-dialog"
+            hidden="@isChatPageMode">
         <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6.5A7.5 7.5 0 1 1 20 11.5Z" />
             <path d="M8 11.5h.01M12 11.5h.01M16 11.5h.01" />
         </svg>
     </button>
-    <div class="chat-widget__backdrop" hidden>
+    <div class="chat-widget__backdrop" hidden="@(!isChatPageMode)">
         <section class="chat-widget__dialog"
                  id="chat-widget-dialog"
-                 role="dialog"
-                 aria-modal="true"
+                 role="@(isChatPageMode ? "region" : "dialog")"
+                 aria-modal="@(isChatPageMode ? null : "true")"
                  data-i18n-aria-label="chatbot.title"
                  aria-label="Foxy">
             <header class="chat-widget__header">
@@ -44,14 +48,40 @@
                             <path d="M3 3v5h5" />
                         </svg>
                     </button>
-                    <button class="chat-widget__close"
-                            type="button"
-                            data-i18n-aria-label="chatbot.close_aria"
-                            aria-label="Đóng hộp thoại trợ lý">
-                        <svg viewBox="0 0 24 24" aria-hidden="true">
-                            <path d="m6 6 12 12M18 6 6 18" />
-                        </svg>
-                    </button>
+                    @if (!isChatPageMode)
+                    {
+                        <button class="chat-widget__dock"
+                                type="button"
+                                data-chat-dock-toggle
+                                data-i18n-aria-label="chatbot.dock_sidebar"
+                                data-i18n-title="chatbot.dock_sidebar"
+                                aria-label="Ghim thành thanh bên"
+                                title="Ghim thành thanh bên"
+                                aria-pressed="false">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <rect x="3" y="4" width="18" height="16" rx="2.5" />
+                                <path d="M15 4v16" />
+                            </svg>
+                        </button>
+                        <a class="chat-widget__expand"
+                           href="/Chat"
+                           data-i18n-aria-label="chatbot.open_full_page"
+                           data-i18n-title="chatbot.open_full_page"
+                           aria-label="Mở trang chat riêng"
+                           title="Mở trang chat riêng">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7" />
+                            </svg>
+                        </a>
+                        <button class="chat-widget__close"
+                                type="button"
+                                data-i18n-aria-label="chatbot.close_aria"
+                                aria-label="Đóng hộp thoại trợ lý">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="m6 6 12 12M18 6 6 18" />
+                            </svg>
+                        </button>
+                    }
                 </div>
             </header>
             <div class="chat-widget__stage">

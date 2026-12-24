@@ -34,6 +34,7 @@ namespace SE347.Endpoints
             "Disallow: /TrialTest",
             "Disallow: /Ranking",
             "Disallow: /CreateQuiz",
+            "Disallow: /Chat",
             "Disallow: /Account/Profile",
             "Disallow: /Account/Login",
             "Disallow: /Account/Signup",

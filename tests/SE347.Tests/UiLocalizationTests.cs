@@ -95,7 +95,21 @@ namespace SE347.Tests
 
             Assert.Contains("Open Settings", indexHtml);
             Assert.Contains("No API key", indexHtml);
+            Assert.Contains("data-chat-dock-toggle", indexHtml);
+            Assert.Contains("href=\"/Chat\"", indexHtml);
             Assert.DoesNotContain("chat-widget__settings-trigger", indexHtml);
+
+            using var chatRequest = new HttpRequestMessage(HttpMethod.Get, "/Chat");
+            chatRequest.Headers.Add("Cookie", "se347.language=en");
+            using var chatResponse = await client.SendAsync(chatRequest);
+
+            Assert.Equal(HttpStatusCode.OK, chatResponse.StatusCode);
+            var chatHtml = WebUtility.HtmlDecode(await chatResponse.Content.ReadAsStringAsync());
+
+            Assert.Contains("<html lang=\"en\">", chatHtml);
+            Assert.Contains("Foxy Tutor · Wordfox", chatHtml);
+            Assert.Contains("data-chat-page=\"true\"", chatHtml);
+            Assert.DoesNotContain("data-chat-dock-toggle", chatHtml);
 
             using var trialRequest = new HttpRequestMessage(HttpMethod.Get, "/PracticeTest");
             trialRequest.Headers.Add("Cookie", "se347.language=en");

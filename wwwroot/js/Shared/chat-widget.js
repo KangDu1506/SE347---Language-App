@@ -7,6 +7,7 @@
     const dialog = widget.querySelector(".chat-widget__dialog");
     const bodyEl = widget.querySelector(".chat-widget__body");
     const clearButton = widget.querySelector(".chat-widget__clear");
+    const dockButton = widget.querySelector("[data-chat-dock-toggle]");
     const closeButton = widget.querySelector(".chat-widget__close");
     const modelSelect = widget.querySelector(".chat-widget__model-select");
     const missingKeyBox = widget.querySelector(".chat-widget__missing-key");
@@ -26,9 +27,13 @@
     const voiceLangButtons = Array.from(widget.querySelectorAll("[data-voice-lang]"));
 
     const HISTORY_STORAGE_KEY = "se347.chat.history.v1";
+    const LAYOUT_STORAGE_KEY = "se347.chat.layout.v1";
+    const SIDEBAR_OPEN_STORAGE_KEY = "se347.chat.sidebarOpen.v1";
     const MAX_STORED_MESSAGES = 40;
     const MODEL_VALUE_SEPARATOR = "::";
     const SVG_NS = "http://www.w3.org/2000/svg";
+    const isPageMode = widget.classList.contains("is-page") || widget.dataset.chatPage === "true";
+    const desktopQuery = window.matchMedia("(min-width: 761px)");
 
     const providerNames = {
         openai: "OpenAI",
@@ -56,6 +61,14 @@
     let isListening = false;
     let isSpeakingAudio = false;
     let isSimulatedMic = false;
+    let listenAttemptId = 0;
+    let preferredLayout = (() => {
+        try {
+            return window.localStorage.getItem(LAYOUT_STORAGE_KEY) === "sidebar" ? "sidebar" : "popup";
+        } catch {
+            return "popup";
+        }
+    })();
     let audioContext = null;
     let mediaStream = null;
     let analyserNode = null;
@@ -937,6 +950,12 @@
         }, 160);
     };
 
+    const clearConnectingHint = () => {
+        if (voiceHint?.dataset.i18n === "chatbot.mic_connecting") {
+            setVoiceHint("", "");
+        }
+    };
+
     // ---------- Speech recognition wiring ----------
     const recognizer = window.AppChatVoice?.createRecognizer({
         onInterim: (preview) => {
@@ -950,16 +969,20 @@
         onError: (errCode) => {
             if (errCode === "not-allowed" || errCode === "service-not-allowed") {
                 setVoiceHint("chatbot.voice_permission_denied", "Không có quyền truy cập micro — kiểm tra cài đặt trình duyệt.");
-            } else if (errCode === "no-speech") {
+            } else if (errCode === "aborted") {
+                clearConnectingHint();
+            } else {
                 setVoiceHint("chatbot.voice_no_speech", "Chưa nghe rõ giọng nói, hãy nhấn micro và thử lại.");
             }
         },
         onEnd: ({ aborted, hasTranscript }) => {
+            listenAttemptId += 1;
             isListening = false;
             isSimulatedMic = false;
             releaseMicrophone();
             widget.classList.remove("is-listening");
             setMicLabelState(false);
+            clearConnectingHint();
             if (!aborted && !hasTranscript && !isStreaming && !isSpeakingAudio) {
                 if (!voiceHint.textContent) {
                     setVoiceHint("chatbot.voice_no_speech", "Chưa nghe rõ giọng nói, hãy nhấn micro và thử lại.");
@@ -972,6 +995,7 @@
     }) || null;
 
     const stopListening = ({ abortRecognition = true } = {}) => {
+        listenAttemptId += 1;
         window.clearTimeout(autoResumeTimer);
         if (abortRecognition) {
             recognizer?.abort();
@@ -983,6 +1007,7 @@
         releaseMicrophone();
         widget.classList.remove("is-listening");
         setMicLabelState(false);
+        clearConnectingHint();
         if (widget.classList.contains("is-voice-mode")) {
             ensureWaveLoop();
         }
@@ -1002,6 +1027,7 @@
         stopGeneration();
         speechController?.stop();
 
+        const attemptId = ++listenAttemptId;
         isListening = true;
         isSimulatedMic = false;
         widget.classList.add("is-listening");
@@ -1028,7 +1054,7 @@
                 }
             });
 
-            if (!isListening || !widget.classList.contains("is-voice-mode")) {
+            if (attemptId !== listenAttemptId || !isListening || !widget.classList.contains("is-voice-mode")) {
                 stream.getTracks().forEach((track) => track.stop());
                 return;
             }
@@ -1037,6 +1063,12 @@
             const ctx = new AudioCtx();
             if (ctx.state === "suspended") {
                 await ctx.resume();
+            }
+
+            if (attemptId !== listenAttemptId || !isListening || !widget.classList.contains("is-voice-mode")) {
+                stream.getTracks().forEach((track) => track.stop());
+                ctx.close().catch(() => {});
+                return;
             }
 
             const source = ctx.createMediaStreamSource(stream);
@@ -1052,9 +1084,9 @@
             timeData = new Uint8Array(analyser.fftSize);
             setVoiceHint("chatbot.mic_live", "Micro đang thu âm thanh trực tiếp");
         } catch {
-            if (!isListening) return;
+            if (attemptId !== listenAttemptId || !isListening) return;
             isSimulatedMic = true;
-            setVoiceHint("chatbot.mic_live", "Micro đang thu âm thanh trực tiếp");
+            setVoiceHint("chatbot.mic_simulated", "Không truy cập được micro — đang mô phỏng sóng âm");
         }
     };
 
@@ -1556,12 +1588,43 @@
         }
     };
 
+    const isSidebarActive = () => !isPageMode && desktopQuery.matches && preferredLayout === "sidebar";
+
+    const saveSidebarOpenState = (open) => {
+        if (isPageMode) return;
+        try {
+            window.sessionStorage.setItem(SIDEBAR_OPEN_STORAGE_KEY, open ? "1" : "0");
+        } catch {
+            // sessionStorage unavailable
+        }
+    };
+
+    const syncLayoutState = () => {
+        const sidebarActive = isSidebarActive();
+        widget.classList.toggle("is-sidebar", sidebarActive);
+        if (!isPageMode) {
+            document.body.classList.toggle("has-chat-sidebar", sidebarActive && !backdrop.hidden);
+        }
+        if (dockButton) {
+            const key = preferredLayout === "sidebar" ? "chatbot.undock_popup" : "chatbot.dock_sidebar";
+            const fallback = preferredLayout === "sidebar" ? "Thu về cửa sổ nổi" : "Ghim thành thanh bên";
+            const label = translateText(key, fallback);
+            dockButton.setAttribute("aria-pressed", String(preferredLayout === "sidebar"));
+            dockButton.setAttribute("data-i18n-aria-label", key);
+            dockButton.setAttribute("data-i18n-title", key);
+            dockButton.setAttribute("aria-label", label);
+            dockButton.setAttribute("title", label);
+        }
+    };
+
     const openDialog = (focusClose = true) => {
         syncApiKeysState();
         if (history.length === 0) renderWelcome();
         window.clearTimeout(closeTimer);
         widget.classList.remove("is-closing");
         backdrop.hidden = false;
+        syncLayoutState();
+        if (preferredLayout === "sidebar") saveSidebarOpenState(true);
         window.requestAnimationFrame(() => {
             if (!backdrop.hidden) {
                 widget.classList.add("is-open");
@@ -1569,25 +1632,28 @@
             }
         });
         if (focusClose) {
-            (hasConfiguredModels() && !messageInput.disabled ? messageInput : closeButton).focus();
+            const fallbackTarget = closeButton || messageInput;
+            (hasConfiguredModels() && !messageInput.disabled ? messageInput : fallbackTarget)?.focus();
         }
     };
 
     const closeDialog = (restoreFocus = true) => {
-        if (backdrop.hidden) return;
+        if (isPageMode || backdrop.hidden) return;
         stopGeneration();
         stopListening({ abortRecognition: true });
         stopWaveLoop();
         smoothedBars.fill(0);
         closeVoicePopover();
 
+        saveSidebarOpenState(false);
         widget.classList.remove("is-open");
         widget.classList.add("is-closing");
+        document.body.classList.remove("has-chat-sidebar");
         window.clearTimeout(closeTimer);
         closeTimer = window.setTimeout(() => {
             backdrop.hidden = true;
             widget.classList.remove("is-closing");
-            if (restoreFocus) launcher.focus();
+            if (restoreFocus) launcher?.focus();
         }, 220);
     };
 
@@ -1611,10 +1677,31 @@
         if (widget.classList.contains("is-voice-mode")) ensureWaveLoop();
     }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
-    launcher.addEventListener("click", () => openDialog(true));
-    closeButton.addEventListener("click", () => closeDialog(true));
+    launcher?.addEventListener("click", () => openDialog(true));
+    closeButton?.addEventListener("click", () => closeDialog(true));
     clearButton?.addEventListener("click", clearChat);
     stopButton?.addEventListener("click", () => stopGeneration());
+    dockButton?.addEventListener("click", () => {
+        preferredLayout = preferredLayout === "sidebar" ? "popup" : "sidebar";
+        try {
+            window.localStorage.setItem(LAYOUT_STORAGE_KEY, preferredLayout);
+        } catch {
+            // localStorage unavailable
+        }
+        saveSidebarOpenState(preferredLayout === "sidebar" && !backdrop.hidden);
+        syncLayoutState();
+        if (widget.classList.contains("is-voice-mode")) ensureWaveLoop();
+    });
+
+    const onViewportChange = () => {
+        syncLayoutState();
+        if (widget.classList.contains("is-voice-mode")) ensureWaveLoop();
+    };
+    if (typeof desktopQuery.addEventListener === "function") {
+        desktopQuery.addEventListener("change", onViewportChange);
+    } else if (typeof desktopQuery.addListener === "function") {
+        desktopQuery.addListener(onViewportChange);
+    }
 
     modelSelect?.addEventListener("change", () => {
         const value = modelSelect.value;
@@ -1693,10 +1780,28 @@
     history = loadHistory();
     renderHistory();
     syncApiKeysState();
+    syncLayoutState();
+
+    if (isPageMode) {
+        backdrop.hidden = false;
+        widget.classList.add("is-open");
+        scrollToBottom();
+    } else if (desktopQuery.matches && preferredLayout === "sidebar") {
+        let shouldRestoreOpen = false;
+        try {
+            shouldRestoreOpen = window.sessionStorage.getItem(SIDEBAR_OPEN_STORAGE_KEY) === "1";
+        } catch {
+            shouldRestoreOpen = false;
+        }
+        if (shouldRestoreOpen) {
+            openDialog(false);
+        }
+    }
 
     window.addEventListener("app:apikeyschange", syncApiKeysState);
     window.addEventListener("app:languagechange", () => {
         syncApiKeysState();
+        syncLayoutState();
         syncMessageSpeakButtons();
         if (history.length === 0) renderWelcome();
     });
@@ -1719,7 +1824,9 @@
             micButton.focus();
             return;
         }
-        closeDialog(true);
+        if (!isPageMode) {
+            closeDialog(true);
+        }
     });
 
     document.addEventListener("click", (event) => {
@@ -1730,8 +1837,10 @@
             closeVoicePopover();
         }
 
-        if (!backdrop.hidden
-            && window.matchMedia("(min-width: 761px)").matches
+        if (!isPageMode
+            && !isSidebarActive()
+            && !backdrop.hidden
+            && desktopQuery.matches
             && !isInside(dialog)
             && !isInside(launcher)
             && !event.target.closest("[data-preferences-menu], [data-theme-toggle], [data-language-toggle], [data-api-key-confirm-dialog]")) {

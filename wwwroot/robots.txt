@@ -10,6 +10,7 @@ Disallow: /PracticeTest
 Disallow: /TrialTest
 Disallow: /Ranking
 Disallow: /CreateQuiz
+Disallow: /Chat
 Disallow: /Account/Profile
 
 # Account and auth workflows
